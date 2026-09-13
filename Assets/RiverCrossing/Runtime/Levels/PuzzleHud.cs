@@ -122,9 +122,12 @@ namespace RiverCrossing.Levels
         }
         private void ShowComplete()
         {
-            terminal=true; BeginOverlay("puzzle-complete","THE ORIGINAL · COMPLETE");
+            terminal=true; BeginOverlay("puzzle-complete",game.definition.displayTitle+" · COMPLETE");
             Text(card,"★","reward-star"); Text(card,"EVERYONE IS SAFE!","result-heading");
-            Text(card,"Farmer, wolf, sheep and cabbage.\nAll together on the right bank.","result-copy");
+            string company="Farmer";
+            for(int i=0;i<game.Puzzle.passengers.Length;i++)
+                company+=(i==game.Puzzle.passengers.Length-1?" and ":", ")+game.Puzzle.passengers[i].displayName.ToLowerInvariant();
+            Text(card,company+".\nAll together on the right bank.","result-copy");
             Text(card,game.Session.Crossings+" CROSSINGS  ·  NICELY DONE","result-stat");
             Button(card,"PLAY AGAIN  ↻","replay-level",game.Restart,"action-button");
             Button(card,"BACK TO THE RIVERBANK","completion-home",game.GoToMenu,"secondary-button");
@@ -133,7 +136,7 @@ namespace RiverCrossing.Levels
         }
         private void ShowPause()
         {
-            BeginOverlay("puzzle-paused",rulesRequested?"THE ORIGINAL · RULES":"TAKE A BREATHER");
+            BeginOverlay("puzzle-paused",rulesRequested?game.definition.displayTitle+" · RULES":"TAKE A BREATHER");
             if(rulesRequested)
             {
                 Text(card,"BOAT CAPACITY: FARMER + 1 ITEM","result-stat");

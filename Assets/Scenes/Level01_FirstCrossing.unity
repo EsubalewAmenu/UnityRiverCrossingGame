@@ -146,7 +146,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8b86d3166284ac2409a562fe3c452de8, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.TutorialCrossing
   definition: {fileID: 11400000, guid: 3402fac8d77387644860fc80ef999f75, type: 2}
   environment: {fileID: 5486122404010496987}
@@ -204,7 +204,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 20c6295b65201b041950f8f96d461ae1, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.TutorialHud
 --- !u!114 &314984700
 MonoBehaviour:
@@ -216,7 +216,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: c14e0b2813c030a48a3815a68f6ad684, type: 2}
   m_ParentUI: {fileID: 0}
@@ -350,7 +350,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ee3a8c5257507f4eab23bbe0091366d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.RiverEnvironment
 --- !u!1001 &7680008487246860935
 PrefabInstance:
@@ -418,7 +418,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c13c24725a3ef143b04c32629078948, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.CrossingBoat
 --- !u!1001 &8697393610939556860
 PrefabInstance:
@@ -486,7 +486,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 65974337ca065c841a5afb9cf75aa1a7, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.CrossingCharacter
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
