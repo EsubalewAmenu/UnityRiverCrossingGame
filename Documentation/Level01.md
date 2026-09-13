@@ -22,7 +22,9 @@ The user-supplied video is a visual reference, not a runtime dependency or sourc
 | `Runtime/Levels/CrossingBoat.cs` | Boat movement, bobbing, rowing and saved boat colour selection |
 | `Runtime/Levels/CrossingCharacter.cs` | Walking, seated, rowing and celebration poses |
 | `Runtime/Levels/CrossingLevelDefinition.cs` | Level metadata, durations, completion key, menu and next-scene links |
-| `Runtime/Levels/TutorialCrossing.cs` | Input and orchestration; one pausable movement clock |
+| `Runtime/Levels/CrossingLevelController.cs` | Shared input, camera, pause, audio and movement clock for both levels |
+| `Runtime/Levels/TutorialCrossing.cs` | Intro-specific boarding, crossing and disembarking flow |
+| `Prefabs/RiverValley.prefab` | Shared environment, river, camera, audio, lighting and improved trees |
 | `Runtime/Levels/TutorialHud.cs` | Step guidance, progress, action buttons, pause and completion panels |
 | `Resources/TutorialHud.uss` | Reusable HUD styling |
 | `Shaders/StylizedRiver.shader` | Flowing faceted water, controlled by the pause/reduced-motion clock |
@@ -31,15 +33,15 @@ Paths above are relative to `Assets/RiverCrossing/`.
 
 `Levels/Level01.asset` exposes boarding, crossing and disembarking durations. Select **Level 01 Controller** in the scene to inspect the definition, camera, HUD, traveller, boat and shore anchors. Moving the four anchors changes the crossing route without changing animation code. The rowboat and traveller are saved as prefab instances. Environment meshes and materials are saved assets, authored by editor helpers; no landscape generation runs during gameplay.
 
-The crossing session currently represents one traveller and a left-to-right introduction. Additional passengers, capacities, return journeys, bank safety rules and failure conditions should be added when later levels require them. The current components provide the movement and interaction foundation without claiming those puzzle rules are implemented.
+The intro crossing session represents one traveller and a left-to-right introduction. Level 2 uses the separate reusable `RiverPuzzleSession` for single-item capacity, return journeys, bank safety rules and failure conditions, while sharing the environment and movement foundation. See `Level02.md`.
 
 ## Integration
 
 - Landing page `First Level Scene` points to `Level01_FirstCrossing`.
-- Both scenes are in Build Settings, with LandingPage first.
+- LandingPage and both playable level scenes are in Build Settings, with LandingPage first.
 - Level completion uses `RiverCrossing.Progress.Level1`.
 - Music, effects, mute, reduced-motion and boat-colour choices reuse existing `RiverCrossing.Menu.*` preferences.
-- `nextLevelScene` stays empty until a playable Level 2 is available. The completion screen offers Replay and Home in the meantime.
+- `nextLevelScene` points to `Level02_TheOriginal`; the completion screen now offers Next Level.
 - The existing how-to-play panel now explains the introductory crossing instead of prematurely describing the wolf/goat/cabbage puzzle.
 
 ## Verification and preview recording

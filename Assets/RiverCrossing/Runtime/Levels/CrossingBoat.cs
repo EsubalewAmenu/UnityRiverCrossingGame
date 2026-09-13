@@ -5,6 +5,7 @@ namespace RiverCrossing.Levels
     public sealed class CrossingBoat : MonoBehaviour
     {
         public Transform visuals, seat, nearOar, farOar;
+        public Transform cargoSeat;
         public Renderer hull;
         private Material skinMaterial;
         public float TravelProgress { get; private set; }

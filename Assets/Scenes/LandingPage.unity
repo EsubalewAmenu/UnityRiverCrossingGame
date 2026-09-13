@@ -150,6 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.LandingPage
   firstLevelScene: Level01_FirstCrossing
+  levelCatalog: {fileID: 11400000, guid: 8a165a3e60f62944fb62ef1aa333775f, type: 2}
   music: {fileID: 8300000, guid: 9387cb221968a0d479879ce66fdd0880, type: 3}
   ambience: {fileID: 8300000, guid: bfb33281e7f41b24491beaf10845942a, type: 3}
 --- !u!114 &1024411975

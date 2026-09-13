@@ -1,0 +1,5 @@
+PASS: one-item capacity, opposite-bank selection, both predation rules, both banks, farmer protection, undo, invalid/repeated inputs, pause, restart, actor click targets, saved completion and UI solution. BFS minimum: 7 crossings.
+Recorded 683 frames at 15 fps.
+PASS: intro actor raycasts; Home → landing → Level 1; intro completion → Next Level → Level 2; Level 2 Home → landing → Level 2; fresh level state.
+PASS: intro state transitions, repeated/invalid input, actor attachment, pause, mid-trip restart, arrival/disembark distinction, saved completion, shared environment and Level 2 connection.
+PASS: right-bank actor click targets, Rules pause/resume, landscape rules panel, portrait action and modal bounds.

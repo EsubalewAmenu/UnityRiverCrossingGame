@@ -20,6 +20,28 @@ namespace RiverCrossing.Editor.Levels
         private static double nextTime;
         private static readonly int[] Captures = { 25, 110, 235, 315, 390 };
 
+        [MenuItem("River Crossing/Levels/Verify Intro Regression (Play Mode)")]
+        public static void VerifyRegression()
+        {
+            if(!EditorApplication.isPlaying) return;
+            game=UnityEngine.Object.FindFirstObjectByType<TutorialCrossing>();
+            hadCompletion=PlayerPrefs.HasKey(game.definition.CompletionKey);
+            originalCompletion=PlayerPrefs.GetInt(game.definition.CompletionKey);
+            try
+            {
+                VerifyRules(); VerifyController();
+                Require(game.environment!=null&&game.HasNextLevel,"Shared environment and next level connected");
+                Directory.CreateDirectory("work/level01-verification");
+                File.WriteAllText("work/level01-verification/regression.txt","PASS: intro state transitions, repeated/invalid input, actor attachment, pause, mid-trip restart, arrival/disembark distinction, saved completion, shared environment and Level 2 connection.\n");
+                Debug.Log("INTRO REGRESSION PASSED.");
+            }
+            finally
+            {
+                if(hadCompletion) PlayerPrefs.SetInt(game.definition.CompletionKey,originalCompletion); else PlayerPrefs.DeleteKey(game.definition.CompletionKey);
+                PlayerPrefs.Save(); game.Restart(); game.enabled=true;
+            }
+        }
+
         [MenuItem("River Crossing/Levels/Verify and Record First Crossing (Play Mode)")]
         public static void Run()
         {

@@ -13,6 +13,7 @@ namespace RiverCrossing
         [SerializeField, Tooltip("Leave empty until the first puzzle scene is ready and added to Build Settings.")]
         private string firstLevelScene = "";
         public string FirstLevelScene => firstLevelScene;
+        [SerializeField] private RiverCrossing.Levels.LevelCatalog levelCatalog;
         [SerializeField] private AudioClip music;
         [SerializeField] private AudioClip ambience;
 
@@ -118,11 +119,15 @@ namespace RiverCrossing
             for (int i = 1; i <= 12; i++)
             {
                 if ((i - 1) % 6 == 0) row = Element(grid, "level-row");
-                bool first = i == 1;
-                bool completed = first && PlayerPrefs.GetInt("RiverCrossing.Progress.Level1", 0) == 1;
-                var tile = ActionButton(row, first ? (completed ? "1\nREPLAY" : "1\nSTART HERE") : i + "\nLOCKED", "level-tile", OpenFirstLevel);
+                int number = i;
+                var entry = levelCatalog != null ? levelCatalog.Find(number) : null;
+                bool available = entry != null ? Application.CanStreamedLevelBeLoaded(entry.sceneName) : number == 1;
+                bool completed = PlayerPrefs.GetInt("RiverCrossing.Progress.Level" + number, 0) == 1;
+                string caption = !available ? "LOCKED" : completed ? "REPLAY" : number == 1 ? "START HERE" : "PLAY";
+                var tile = ActionButton(row, number + "\n" + caption, "level-tile", () => OpenLevel(number));
                 tile.name = "level-" + i;
-                if (first) tile.AddToClassList("available");
+                tile.tooltip = entry != null ? entry.title : "More crossings coming soon";
+                if (available) tile.AddToClassList("available");
                 else tile.SetEnabled(false);
             }
             Text(dialog, "More crossings will open as the adventure grows.", "panel-note");
@@ -142,6 +147,14 @@ namespace RiverCrossing
             Text(dialog, "The riverbank is ready. The first puzzle is coming next.", "body-copy");
             Text(dialog, "For now, explore the menu and pick your favourite boat.", "muted-copy");
             ActionButton(dialog, "BACK TO LEVELS", "primary-button", OpenLevels);
+        }
+
+        public void OpenLevel(int number)
+        {
+            var entry = levelCatalog != null ? levelCatalog.Find(number) : null;
+            if (entry != null && Application.CanStreamedLevelBeLoaded(entry.sceneName))
+                SceneManager.LoadSceneAsync(entry.sceneName);
+            else if (number == 1) OpenFirstLevel();
         }
 
         public void OpenSettings()

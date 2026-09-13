@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace RiverCrossing.Levels
 {
     [RequireComponent(typeof(UIDocument))]
-    public sealed class TutorialHud : MonoBehaviour
+    public sealed class TutorialHud : MonoBehaviour, ICrossingHud
     {
         private UIDocument document;
         private TutorialCrossing game;

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RiverCrossing.Levels
 {
     [CreateAssetMenu(menuName = "River Crossing/Level Definition")]
-    public sealed class CrossingLevelDefinition : ScriptableObject
+    public class CrossingLevelDefinition : ScriptableObject
     {
         [Min(1)] public int levelNumber = 1;
         public string displayTitle = "THE FIRST CROSSING";

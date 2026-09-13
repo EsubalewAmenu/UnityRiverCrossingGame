@@ -19,4 +19,4 @@ MonoBehaviour:
   crossingDuration: 6
   disembarkingDuration: 1.4
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level02_TheOriginal

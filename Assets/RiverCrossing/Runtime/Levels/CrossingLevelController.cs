@@ -1,0 +1,141 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace RiverCrossing.Levels
+{
+    public interface ICrossingHud
+    {
+        bool HasFocusedButton { get; }
+        bool BlocksWorldPointer(Vector2 screen);
+        void Refresh();
+        void ResetPanels();
+    }
+
+    /// <summary>Shared level lifecycle, camera framing, pointer input, audio, pause and actor animation.</summary>
+    public abstract class CrossingLevelController : MonoBehaviour
+    {
+        public CrossingLevelDefinition definition;
+        public RiverEnvironment environment;
+        public CrossingCharacter traveller;
+        public CrossingBoat boat;
+        // These serialized names preserve existing Level 1 scene references during migration.
+        [HideInInspector] public Camera levelCamera;
+        [HideInInspector] public Transform leftLanding, rightLanding, leftMooring, rightMooring;
+        [HideInInspector] public AudioSource music, ambience;
+        [HideInInspector] public Renderer river;
+        public bool Paused { get; private set; }
+        public float Progress { get; protected set; }
+        public bool ReducedMotion { get; private set; }
+        protected float elapsed, animationClock;
+        protected Vector3 movementStart;
+        protected bool leaving;
+        private Material riverMaterial;
+        private AudioSource effects;
+        private AudioClip arrivalChime;
+        protected abstract ICrossingHud Hud { get; }
+        protected abstract bool IsFinished { get; }
+        protected abstract bool IsRowing { get; }
+        protected abstract bool IsWalking { get; }
+        protected abstract bool IsSeated { get; }
+        protected abstract bool IsCelebrating { get; }
+        protected abstract void BindHud();
+        protected abstract void Advance(float deltaTime);
+        protected abstract void HandleHit(Collider hit);
+        public abstract void PrimaryAction();
+
+        protected virtual void Awake()
+        {
+            if (environment != null)
+            {
+                levelCamera=environment.levelCamera; river=environment.river;
+                leftLanding=environment.leftLanding; rightLanding=environment.rightLanding;
+                leftMooring=environment.leftMooring; rightMooring=environment.rightMooring;
+                music=environment.music; ambience=environment.ambience;
+            }
+            ReducedMotion=PlayerPrefs.GetInt("RiverCrossing.Menu.ReducedMotion",0)==1;
+            riverMaterial=new Material(river.sharedMaterial); river.sharedMaterial=riverMaterial;
+            effects=gameObject.AddComponent<AudioSource>(); arrivalChime=MakeChime();
+            bool muted=PlayerPrefs.GetInt("RiverCrossing.Menu.Muted",0)==1;
+            float volume=muted?0:PlayerPrefs.GetFloat("RiverCrossing.Menu.Music",.5f);
+            music.volume=volume*.65f; ambience.volume=volume*.4f;
+            effects.volume=muted?0:PlayerPrefs.GetFloat("RiverCrossing.Menu.Effects",.7f);
+            Restart();
+        }
+        protected virtual void Start() => BindHud();
+        protected virtual void Update()
+        {
+            if(levelCamera.orthographic) levelCamera.orthographicSize=Mathf.Max(7.8f,13.8f/levelCamera.aspect);
+            else levelCamera.fieldOfView=2*Mathf.Atan(Mathf.Tan(45*Mathf.Deg2Rad/2)*Mathf.Max(1,(16f/9)/levelCamera.aspect))*Mathf.Rad2Deg;
+            if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame&&!leaving) SetPaused(!Paused);
+            if(!Paused&&!leaving)
+            {
+                var pointer=Pointer.current;
+                if(pointer!=null&&pointer.press.wasPressedThisFrame&&!Hud.BlocksWorldPointer(pointer.position.ReadValue())
+                    &&Physics.Raycast(levelCamera.ScreenPointToRay(pointer.position.ReadValue()),out var hit,200)) HandleHit(hit.collider);
+                if(Keyboard.current!=null&&Keyboard.current.spaceKey.wasPressedThisFrame&&!Hud.HasFocusedButton) PrimaryAction();
+                Tick(Time.deltaTime);
+            }
+            Hud.Refresh();
+        }
+        public void Tick(float deltaTime)
+        {
+            if(Paused||leaving) return;
+            elapsed+=Mathf.Max(0,deltaTime); animationClock+=Mathf.Max(0,deltaTime);
+            Advance(Mathf.Max(0,deltaTime));
+            traveller.Pose(IsSeated,IsWalking||IsRowing,IsCelebrating,animationClock,ReducedMotion);
+            boat.Animate(IsRowing,animationClock,ReducedMotion);
+            riverMaterial.SetFloat("_FlowTime",ReducedMotion?0:animationClock);
+        }
+        public virtual void Restart()
+        {
+            elapsed=animationClock=Progress=0; Paused=false;
+            traveller.transform.SetParent(null,true); traveller.transform.position=leftLanding.position;
+            traveller.transform.rotation=Quaternion.Euler(0,90,0);
+            boat.MoveBetween(leftMooring.position,rightMooring.position,0);
+            traveller.Pose(false,false,false,0,true); boat.Animate(false,0,true);
+            if(music!=null) music.UnPause(); if(ambience!=null) ambience.UnPause();
+            Hud?.ResetPanels();
+        }
+        public void SetPaused(bool paused)
+        {
+            if(IsFinished||leaving) return;
+            Paused=paused;
+            if(paused) { music.Pause(); ambience.Pause(); }
+            else { music.UnPause(); ambience.UnPause(); }
+        }
+        protected void CompleteLevel()
+        {
+            PlayerPrefs.SetInt(definition.CompletionKey,1); PlayerPrefs.Save();
+            effects.PlayOneShot(arrivalChime); traveller.transform.rotation=Quaternion.Euler(0,165,0);
+        }
+        protected static void MoveArc(Transform actor,Vector3 from,Vector3 to,float progress,float height)
+        {
+            float t=Mathf.Clamp01(progress);
+            actor.position=Vector3.Lerp(from,to,Mathf.SmoothStep(0,1,t))+Vector3.up*Mathf.Sin(t*Mathf.PI)*height;
+        }
+        public void GoToMenu() => LoadScene(definition.menuScene);
+        public void GoToNextLevel() => LoadScene(definition.nextLevelScene);
+        public bool HasNextLevel => !string.IsNullOrEmpty(definition.nextLevelScene)&&Application.CanStreamedLevelBeLoaded(definition.nextLevelScene);
+        private void LoadScene(string scene)
+        {
+            if(leaving||string.IsNullOrEmpty(scene)||!Application.CanStreamedLevelBeLoaded(scene)) return;
+            leaving=true; SceneManager.LoadSceneAsync(scene);
+        }
+        private static AudioClip MakeChime()
+        {
+            const int rate=22050; var samples=new float[rate]; float[] notes={523.25f,659.25f,783.99f};
+            for(int i=0;i<samples.Length;i++) for(int n=0;n<notes.Length;n++)
+            {
+                float t=i/(float)rate-n*.14f;
+                if(t>=0) samples[i]+=Mathf.Sin(t*2*Mathf.PI*notes[n])*Mathf.Exp(-t*7)*Mathf.Min(t*100,1)*.12f;
+            }
+            var clip=AudioClip.Create("Crossing complete",rate,1,rate,false); clip.SetData(samples,0); return clip;
+        }
+        protected virtual void OnDestroy()
+        {
+            if(riverMaterial!=null) Destroy(riverMaterial);
+            if(arrivalChime!=null) Destroy(arrivalChime);
+        }
+    }
+}

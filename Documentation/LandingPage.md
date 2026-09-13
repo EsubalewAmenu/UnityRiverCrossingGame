@@ -15,7 +15,7 @@ The editor also provides **River Crossing > Open Landing Page**. The create comm
 - Saved music/effects volumes, reduced motion, mute state and boat selection using `RiverCrossing.Menu.*` PlayerPrefs keys.
 - Pointer/touch-compatible Unity UI Toolkit controls, keyboard navigation, dialog focus containment, Escape/Android Back dismissal, safe-area layout and landscape/portrait styles.
 
-**Scope:** Play opens the level selector. Level 1 now launches the playable introductory crossing; levels 2–12 remain disabled previews. Boat looks are free choices, with no currency, purchases, rewards or ads implemented. The selected hull colour is used by the Level 1 rowboat. The menu landscape remains an illustration with animated UI accents; the level has its own interactive 3D scene. See `Documentation/Level01.md`.
+**Scope:** Play opens the level selector. Level 1 launches the introductory crossing and Level 2 launches The Original; levels 3–12 remain disabled previews. Boat looks are free choices, with no currency, purchases, rewards or ads implemented. The selected hull colour is used by the shared rowboat in both levels. The menu landscape remains an illustration with animated UI accents; the levels use an interactive shared 3D valley. See `Documentation/Level01.md` and `Documentation/Level02.md`.
 
 ## Where to change things
 
@@ -32,14 +32,14 @@ The UI is constructed at runtime. Select the **Landing Page** scene object to as
 
 ## Connecting levels
 
-Level 1 is already connected as `Level01_FirstCrossing`. For a future replacement scene:
+The first two levels are connected through `Assets/RiverCrossing/Levels/LevelCatalog.asset`. For a future scene:
 
 1. Create and save the scene.
 2. Add it to Build Settings / the active Build Profile scene list.
-3. Set **First Level Scene** on the Landing Page component to the scene name or path.
-4. Play → Level 1 will then load that scene asynchronously. Empty or unavailable scene references retain the preview message.
+3. Add its number, title and scene name to the level catalog assigned to the Landing Page component.
+4. The corresponding level tile will load that scene asynchronously. Unavailable scenes remain disabled. **First Level Scene** remains a fallback for the intro when no catalog entry exists.
 
-Level 1 saves completion and offers Replay. Future puzzle rules and level unlocking will be added with later levels.
+Both levels save completion and offer Replay. Both implemented levels are available immediately; later levels will be added as they are developed.
 
 ## Verification
 

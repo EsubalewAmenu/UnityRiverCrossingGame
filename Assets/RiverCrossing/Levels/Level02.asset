@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd3876f1c83f2e94e984a383042a9668, type: 3}
+  m_Name: Level02
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.RiverPuzzleDefinition
+  levelNumber: 2
+  displayTitle: THE ORIGINAL
+  objective: Bring the farmer, wolf, sheep and cabbage to the right bank.
+  boardingDuration: 0.95
+  crossingDuration: 3.6
+  disembarkingDuration: 0.95
+  menuScene: LandingPage
+  nextLevelScene: 
+  passengers:
+  - id: wolf
+    displayName: Wolf
+    prefab: {fileID: 5850960839649299261, guid: 60d17ab2c8a7cb847b229a9fb483888b, type: 3}
+  - id: sheep
+    displayName: Sheep
+    prefab: {fileID: 1429925450104832489, guid: 24b17c1c2865f7c4cb406fdb420dfb6f, type: 3}
+  - id: cabbage
+    displayName: Cabbage
+    prefab: {fileID: 7177982988953471724, guid: f903a13b06220a5438ea50b5bf1c5fa6, type: 3}
+  unattendedRules:
+  - predator: wolf
+    prey: sheep
+    explanation: Without the farmer, the wolf eats the sheep.
+  - predator: sheep
+    prey: cabbage
+    explanation: Without the farmer, the sheep eats the cabbage.
