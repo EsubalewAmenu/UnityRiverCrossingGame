@@ -37,3 +37,4 @@ outputs/3d/*
 
 # Local Android SDK downloads and device builds
 work/*
+.local-tools/
