@@ -15,7 +15,7 @@ The editor also provides **River Crossing > Open Landing Page**. The create comm
 - Saved music/effects volumes, reduced motion, mute state and boat selection using `RiverCrossing.Menu.*` PlayerPrefs keys.
 - Pointer/touch-compatible Unity UI Toolkit controls, keyboard navigation, dialog focus containment, Escape/Android Back dismissal, safe-area layout and landscape/portrait styles.
 
-**Scope:** this is the landing-page foundation. Play opens the level selector. Level 1 explains that gameplay is coming next; levels 2–12 are disabled previews. Boat looks are free previews, with no currency, purchases, rewards or ads implemented. Selecting a look currently changes and saves the menu selection only. The landscape is an illustration with animated UI accents, not a playable 3D environment.
+**Scope:** Play opens the level selector. Level 1 now launches the playable introductory crossing; levels 2–12 remain disabled previews. Boat looks are free choices, with no currency, purchases, rewards or ads implemented. The selected hull colour is used by the Level 1 rowboat. The menu landscape remains an illustration with animated UI accents; the level has its own interactive 3D scene. See `Documentation/Level01.md`.
 
 ## Where to change things
 
@@ -30,18 +30,20 @@ The editor also provides **River Crossing > Open Landing Page**. The create comm
 
 The UI is constructed at runtime. Select the **Landing Page** scene object to assign music, ambience or the future level scene. Use Unity's runtime UI Toolkit debugger to inspect controls while playing.
 
-## Connecting the first level later
+## Connecting levels
 
-1. Create and save the first puzzle scene.
+Level 1 is already connected as `Level01_FirstCrossing`. For a future replacement scene:
+
+1. Create and save the scene.
 2. Add it to Build Settings / the active Build Profile scene list.
 3. Set **First Level Scene** on the Landing Page component to the scene name or path.
 4. Play → Level 1 will then load that scene asynchronously. Empty or unavailable scene references retain the preview message.
 
-Progression, puzzle rules, boat appearance in gameplay and a gameplay save model should be implemented with the levels; the preview grid does not pretend that those systems already exist.
+Level 1 saves completion and offers Replay. Future puzzle rules and level unlocking will be added with later levels.
 
 ## Verification
 
-In Play mode, run **River Crossing > Verify Landing Page (Play Mode)**. It submits navigation events to actual runtime buttons, checks locked levels and preference persistence, and renders the UI at 1280×720, 1920×1080, 1080×1920 and 2560×1080. It checks that level tiles remain inside their dialog and important controls remain inside the viewport. Captures and the result are written to `work/verification/` (ignored by Git).
+In Play mode, run **River Crossing > Verify Landing Page (Play Mode)**. It submits navigation events to actual runtime buttons, checks first-level configuration, locked levels and preference persistence, and renders the UI at 1280×720, 1920×1080, 1080×1920 and 2560×1080. It checks that level tiles remain inside their dialog and important controls remain inside the viewport. Captures and the result are written to `work/verification/` (ignored by Git).
 
 Visual review is still required; geometry and navigation checks do not judge artwork. Device touch input and a packaged player build have not been tested. Desktop UI capture was unavailable on this Windows installation; validation used Unity's own render textures and runtime UI events.
 

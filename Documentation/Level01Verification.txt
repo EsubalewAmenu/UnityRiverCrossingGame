@@ -1,0 +1,2 @@
+PASS: invalid/repeated actions, boarding, pause, restart mid-crossing, arrival before completion, saved completion, and full UI-button playthrough. 435 frames rendered at 1280x720 / 30 fps.
+PASS: traveller/boat raycast targets, Level 1 Home → landing Play → Level 1, and fresh tutorial state.

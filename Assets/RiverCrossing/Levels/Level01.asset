@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed5d474d9f3c9d645a83598292fae833, type: 3}
+  m_Name: Level01
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.CrossingLevelDefinition
+  levelNumber: 1
+  displayTitle: THE FIRST CROSSING
+  objective: Help the traveller reach the right bank.
+  boardingDuration: 1.4
+  crossingDuration: 6
+  disembarkingDuration: 1.4
+  menuScene: LandingPage
+  nextLevelScene: 

@@ -37,8 +37,7 @@ namespace RiverCrossing.Editor
             originalBoat = PlayerPrefs.GetString("RiverCrossing.Menu.Boat", "Classic");
             SetSize(1280, 720);
             Steps.Enqueue(() => { Capture("01-home-1280x720"); Submit("play-button"); });
-            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("levels-dialog") != null, "Play opens level selection"); Require(!document.rootVisualElement.Q<Button>("level-2").enabledInHierarchy, "Future levels are locked"); CheckLevelBounds(); Capture("02-levels"); Submit("level-1"); });
-            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("first-level-dialog") != null, "Unconfigured level opens honest placeholder"); Capture("03-first-level"); menu.CloseDialog(); Submit("settings-button"); });
+            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("levels-dialog") != null, "Play opens level selection"); Require(!document.rootVisualElement.Q<Button>("level-2").enabledInHierarchy, "Future levels are locked"); Require(Application.CanStreamedLevelBeLoaded(menu.FirstLevelScene), "First crossing is configured in Build Settings"); CheckLevelBounds(); Capture("02-levels"); menu.CloseDialog(); Submit("settings-button"); });
             Steps.Enqueue(() =>
             {
                 var root = document.rootVisualElement;
@@ -80,7 +79,7 @@ namespace RiverCrossing.Editor
             {
                 if (Steps.Count == 0)
                 {
-                    File.WriteAllText(Path.Combine(output, "result.txt"), "PASS: menu navigation, locked levels, level placeholder, settings persistence, boat selection, portrait bounds, ultrawide bounds, and 12 rendered captures.\n");
+                    File.WriteAllText(Path.Combine(output, "result.txt"), "PASS: menu navigation, locked levels, first level wiring, settings persistence, boat selection, portrait bounds, ultrawide bounds, and 11 rendered captures.\n");
                     Debug.Log("LANDING VERIFICATION PASSED. Captures: " + output);
                     Cleanup(); return;
                 }

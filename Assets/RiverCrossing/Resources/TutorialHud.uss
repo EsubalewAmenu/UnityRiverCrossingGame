@@ -1,0 +1,48 @@
+.tutorial-root { flex-grow: 1; color: white; }
+.safe-frame { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+Button { margin: 0; padding: 0; border-width: 0; color: white; -unity-font-style: bold; -unity-text-align: middle-center; transition-property: background-color; transition-duration: 0.12s; }
+Button:focus { border-width: 3px; border-color: rgb(255,226,132); }
+Button:hover { background-color: rgb(92,167,160); }
+Button:active { background-color: rgb(50,119,112); }
+.level-header { position: absolute; top: 22px; left: 26px; right: 26px; flex-direction: row; justify-content: space-between; align-items: flex-start; }
+.level-heading { position: absolute; left: 30%; right: 30%; align-items: center; }
+.level-number { font-size: 19px; -unity-font-definition: url("../Fonts/Roboto-Black.ttf"); -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgb(33,72,77); margin-bottom: 8px; }
+.progress-track { width: 240px; height: 12px; background-color: rgba(20,55,62,.7); border-radius: 8px; border-width: 2px; border-color: rgba(229,251,224,.65); overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background-color: rgb(147,222,67); border-radius: 6px; }
+.utilities { flex-direction: row; }
+.utility-button { min-width: 45px; height: 43px; padding-left: 14px; padding-right: 14px; margin-left: 8px; border-radius: 14px; background-color: rgba(28,77,85,.83); border-width: 1px; border-color: rgba(223,251,229,.6); font-size: 17px; }
+#home-level { margin-left: 0; font-size: 12px; letter-spacing: 1px; }
+.instruction-card { position: absolute; top: 98px; align-self: center; background-color: rgba(23,64,68,.86); border-radius: 17px; padding: 13px 25px; align-items: center; border-width: 1px; border-color: rgba(228,251,212,.36); max-width: 90%; }
+.instruction-title { font-size: 17px; -unity-font-style: bold; color: rgb(252,246,204); -unity-text-align: middle-center; white-space: normal; }
+.instruction-description { font-size: 14px; margin-top: 4px; -unity-text-align: middle-center; white-space: normal; }
+.world-cue { position: absolute; width: 170px; height: 46px; font-size: 12px; white-space: normal; background-color: rgba(251,243,181,.94); color: rgb(50,78,56); border-radius: 16px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border-width: 2px; border-color: white; }
+.world-cue:hover { background-color: white; }
+.bottom-controls { position: absolute; bottom: 22px; left: 5%; right: 5%; align-items: center; }
+.steps { flex-direction: row; margin-bottom: 10px; background-color: rgba(17,65,73,.75); border-radius: 16px; padding: 4px; }
+.step { font-size: 11px; letter-spacing: 1px; color: rgb(174,202,196); padding: 6px 14px; border-radius: 12px; }
+.step.current { color: rgb(42,81,56); background-color: rgb(242,235,181); -unity-font-style: bold; }
+.step.finished { color: rgb(191,236,119); }
+.action-button { width: 265px; height: 59px; border-radius: 19px; border-width: 2px; border-color: rgb(247,255,209); border-bottom-width: 6px; border-bottom-color: rgb(59,117,38); background-color: rgb(110,184,54); font-size: 19px; -unity-font-definition: url("../Fonts/Roboto-Black.ttf"); }
+.action-button:hover { background-color: rgb(136,207,70); }
+.action-button:disabled { opacity: .8; background-color: rgb(53,116,116); border-bottom-color: rgb(24,70,74); }
+.input-caption { font-size: 9px; margin-top: 8px; letter-spacing: 1px; -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgb(29,67,71); -unity-text-align: middle-center; }
+.tutorial-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(14,44,53,.57); align-items: center; justify-content: center; }
+.result-card { width: 450px; max-width: 91%; background-color: rgb(43,135,173); border-radius: 27px; border-width: 4px; border-color: rgb(208,245,241); border-bottom-width: 10px; border-bottom-color: rgb(26,77,104); padding: 24px; align-items: center; }
+.result-title { padding: 12px 23px; background-color: rgb(163,102,55); border-radius: 13px; border-bottom-width: 5px; border-bottom-color: rgb(106,64,39); font-size: 24px; -unity-font-definition: url("../Fonts/Roboto-Black.ttf"); -unity-text-align: middle-center; white-space: normal; }
+.reward-star { color: rgb(255,214,68); font-size: 94px; -unity-text-outline-width: 2px; -unity-text-outline-color: rgb(213,142,30); margin: 9px 0; }
+.result-heading { font-size: 24px; -unity-font-style: bold; }
+.result-copy { font-size: 16px; white-space: normal; -unity-text-align: middle-center; margin-top: 12px; margin-bottom: 16px; color: rgb(231,248,241); }
+.result-stat { font-size: 11px; letter-spacing: 2px; margin-bottom: 21px; color: rgb(215,241,204); }
+.secondary-button { width: 265px; height: 40px; border-radius: 12px; background-color: rgb(29,103,141); margin-top: 10px; font-size: 12px; }
+.result-note { font-size: 11px; color: rgb(201,230,232); margin-top: 17px; }
+.portrait-level .level-header { left: 14px; right: 14px; }
+.portrait-level .level-heading { top: 58px; left: 20%; right: 20%; }
+.portrait-level .instruction-card { top: 150px; padding: 12px; }
+.portrait-level .instruction-title { font-size: 14px; }
+.portrait-level .instruction-description { font-size: 12px; }
+.portrait-level .level-number { font-size: 18px; }
+.portrait-level .progress-track { width: 180px; }
+.portrait-level .input-caption { font-size: 7px; letter-spacing: 0; }
+.portrait-level .step { font-size: 9px; padding: 5px 10px; }
+.portrait-level .world-cue { width: 170px; font-size: 10px; }
+.portrait-level .result-title { font-size: 20px; }

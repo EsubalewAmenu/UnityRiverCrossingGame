@@ -12,6 +12,7 @@ namespace RiverCrossing
     {
         [SerializeField, Tooltip("Leave empty until the first puzzle scene is ready and added to Build Settings.")]
         private string firstLevelScene = "";
+        public string FirstLevelScene => firstLevelScene;
         [SerializeField] private AudioClip music;
         [SerializeField] private AudioClip ambience;
 
@@ -111,14 +112,15 @@ namespace RiverCrossing
             Text(chapter, "01", "chapter-number");
             var copy = Element(chapter, "chapter-copy");
             Text(copy, "THE RIVERBANK", "chapter-title");
-            Text(copy, "A wolf, a goat, a cabbage. One clever crossing.", "muted-copy");
+            Text(copy, "Start simple. Help a traveller reach the other side.", "muted-copy");
             var grid = Element(dialog, "level-grid");
             VisualElement row = null;
             for (int i = 1; i <= 12; i++)
             {
                 if ((i - 1) % 6 == 0) row = Element(grid, "level-row");
                 bool first = i == 1;
-                var tile = ActionButton(row, first ? "1\nSTART HERE" : i + "\nLOCKED", "level-tile", OpenFirstLevel);
+                bool completed = first && PlayerPrefs.GetInt("RiverCrossing.Progress.Level1", 0) == 1;
+                var tile = ActionButton(row, first ? (completed ? "1\nREPLAY" : "1\nSTART HERE") : i + "\nLOCKED", "level-tile", OpenFirstLevel);
                 tile.name = "level-" + i;
                 if (first) tile.AddToClassList("available");
                 else tile.SetEnabled(false);
@@ -164,10 +166,10 @@ namespace RiverCrossing
         public void OpenHelp()
         {
             OpenDialog("A BOAT. A RIVER. A LITTLE LOGIC.", "Get everyone safely to the other side.", "help-dialog");
-            HelpRow("01", "Choose your passenger", "The boat carries you and one passenger at a time.");
-            HelpRow("02", "Think before you leave", "Don't leave the wolf alone with the goat, or the goat with the cabbage.");
-            HelpRow("03", "Bring everyone across", "Go back and forth. Sometimes the clever move is to bring someone back.");
-            Text(dialog, "These are the rules for the first planned puzzle. Later levels may add new twists.", "panel-note");
+            HelpRow("01", "Get on board", "Tap the traveller on the left bank to help him into the boat.");
+            HelpRow("02", "Cross the river", "Tap the boat to row across. You can also use the green action button.");
+            HelpRow("03", "Step ashore", "Tap the traveller again at the dock to finish the crossing.");
+            Text(dialog, "Level 1 teaches the basics. Later crossings will introduce passengers and puzzles.", "panel-note");
             ActionButton(dialog, "GOT IT", "primary-button", CloseDialog);
         }
 

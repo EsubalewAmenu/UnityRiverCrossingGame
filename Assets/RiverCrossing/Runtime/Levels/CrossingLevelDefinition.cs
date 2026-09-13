@@ -1,0 +1,19 @@
+using UnityEngine;
+
+namespace RiverCrossing.Levels
+{
+    [CreateAssetMenu(menuName = "River Crossing/Level Definition")]
+    public sealed class CrossingLevelDefinition : ScriptableObject
+    {
+        [Min(1)] public int levelNumber = 1;
+        public string displayTitle = "THE FIRST CROSSING";
+        [TextArea] public string objective = "Help the traveller reach the right bank.";
+        [Min(.1f)] public float boardingDuration = 1.4f;
+        [Min(.1f)] public float crossingDuration = 6f;
+        [Min(.1f)] public float disembarkingDuration = 1.4f;
+        public string menuScene = "LandingPage";
+        [Tooltip("Leave empty until the next level exists in Build Settings.")]
+        public string nextLevelScene;
+        public string CompletionKey => "RiverCrossing.Progress.Level" + levelNumber;
+    }
+}
