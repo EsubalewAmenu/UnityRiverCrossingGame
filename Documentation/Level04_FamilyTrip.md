@@ -9,3 +9,5 @@ The shared population puzzle now supports optional passenger weights and a weigh
 The minimum-move replay goal is computed by the shared hint search. Completion and personal-best scores are saved; unfinished sessions are not saved.
 
 Open Assets/Scenes/Level04_FamilyTrip.unity, choose Level 4 in the gallery, or complete The Jealous Husbands and choose Next Level. The rules panel appears on entry.
+
+Validation completed: the 9-crossing solution and challenge, overweight rejection, empty-boat rejection, all four rowers, hand/oar alignment, passenger click targets, Undo, parent-first recovery hints, previous-level regressions, and menu/Next navigation through Level 4 pass. Tests restore completion and personal-best preferences.

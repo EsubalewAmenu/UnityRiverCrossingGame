@@ -1,0 +1,3 @@
+PASS: contextual hints solve Original in 7 crossings both six-person puzzles in 11, and Family Trip in 9; reveal is optional and does not mutate state; staged passengers fit; selection rings; rowing/pause; personal-best persistence and worse-score rejection; optional challenge and normal replay. Completion preferences restored.
+PASS: Home/menu and Next Level navigation through levels 0–4; Family opens with instructions, zero crossings and an empty 80 kg boat.
+PASS: menu navigation, locked levels, first level wiring, settings persistence, boat selection, landscape-hd bounds, ultrawide bounds, and 11 rendered captures.
