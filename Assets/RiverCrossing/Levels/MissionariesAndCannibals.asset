@@ -20,24 +20,31 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level03_JealousHusbands
   capacity: 2
+  jealousCouples: 0
   people:
   - id: M1
     role: 0
+    spouseId:
     prefab: {fileID: 903993578371901195, guid: f64350e70e8ea7f42bfa5b66f5e28575, type: 3}
   - id: M2
     role: 0
+    spouseId:
     prefab: {fileID: 903993578371901195, guid: f64350e70e8ea7f42bfa5b66f5e28575, type: 3}
   - id: M3
     role: 0
+    spouseId:
     prefab: {fileID: 903993578371901195, guid: f64350e70e8ea7f42bfa5b66f5e28575, type: 3}
   - id: C1
     role: 1
+    spouseId:
     prefab: {fileID: 479223479895853547, guid: f2db5aeb2dcd0194c8b163624b5b391f, type: 3}
   - id: C2
     role: 1
+    spouseId:
     prefab: {fileID: 479223479895853547, guid: f2db5aeb2dcd0194c8b163624b5b391f, type: 3}
   - id: C3
     role: 1
+    spouseId:
     prefab: {fileID: 479223479895853547, guid: f2db5aeb2dcd0194c8b163624b5b391f, type: 3}

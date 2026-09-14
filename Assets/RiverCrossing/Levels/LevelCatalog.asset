@@ -22,3 +22,6 @@ MonoBehaviour:
   - number: 2
     title: Missionaries and Cannibals
     sceneName: Level02_MissionariesAndCannibals
+  - number: 3
+    title: The Jealous Husbands
+    sceneName: Level03_JealousHusbands

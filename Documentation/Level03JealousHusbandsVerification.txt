@@ -1,0 +1,2 @@
+PASS: capacity two; no empty boat; either spouse rows; spouse-specific bank safety; wife-only bank safe; invalid inputs; wait for GO; unload and reseat; pause; undo; restart; all actor click targets; hand/oar alignment; saved completion; shared Rules/Help/GO/Undo UI. BFS minimum: 11 crossings. Landscape player and runtime settings verified.
+PASS: Home/menu selection for levels 0 through 3; completion/Next through levels 0, 1, 2 into Level 3; fresh state.

@@ -24,11 +24,11 @@ namespace RiverCrossing.Levels
         public bool CanUndo=>Session.CanUndo&&Animation==FerryAnimation.Idle&&!Paused;
         public string CounterNoun=>"PEOPLE";
         public string FailureReason=>Session.FailureReason;
-        public string FailureAdvice=>"On each bank, missionaries must never be outnumbered. A bank with no missionaries is safe.";
-        public string CompletionCopy=>"All three missionaries and all three cannibals\nare safely on the right bank.";
+        public string FailureAdvice=>Puzzle.jealousCouples?"Keep each wife with her husband whenever another husband is on the same bank.":"On each bank, missionaries must never be outnumbered. A bank with no missionaries is safe.";
+        public string CompletionCopy=>Puzzle.jealousCouples?"All three couples are safely\non the right bank.":"All three missionaries and all three cannibals\nare safely on the right bank.";
         public string CapacityCopy=>"BOAT CAPACITY: 2 PEOPLE";
-        public string[] RuleCopy=>new[]{"If cannibals outnumber missionaries on either bank, the missionaries are eaten.","A bank with no missionaries is safe.","At least one person must be in the boat. Either group can row."};
-        public string[] HelpCopy=>new[]{"Blue M badges are missionaries. Red C badges are cannibals.","Tap one or two people to board. Tap an aboard person to step off. If both seats are taken, unload someone first.","Press GO to cross. Everyone steps ashore on arrival. UNDO takes back the last crossing."};
+        public string[] RuleCopy=>Puzzle.jealousCouples?new[]{"No wife can be on a bank with another husband unless her own husband is also present.","A bank containing only wives is safe.","At least one person must be in the boat. Either spouse can row."}:new[]{"If cannibals outnumber missionaries on either bank, the missionaries are eaten.","A bank with no missionaries is safe.","At least one person must be in the boat. Either group can row."};
+        public string[] HelpCopy=>Puzzle.jealousCouples?new[]{"H1 and W1 are a couple, as are H2/W2 and H3/W3. Matching colors identify partners.","Tap one or two people to board, then press GO. Tap an aboard person to step off.","Everyone steps ashore on arrival. Check both banks before leaving. UNDO takes back the last crossing."}:new[]{"Blue M badges are missionaries. Red C badges are cannibals.","Tap one or two people to board. Tap an aboard person to step off. If both seats are taken, unload someone first.","Press GO to cross. Everyone steps ashore on arrival. UNDO takes back the last crossing."};
         protected override ICrossingHud Hud=>hud;
         protected override bool IsFinished=>Phase==PuzzlePhase.Completed||Phase==PuzzlePhase.Failed;
         protected override bool IsRowing=>Animation==FerryAnimation.Rowing;

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace RiverCrossing.Levels
 {
-    public enum FerryRole { Missionary, Cannibal }
+    public enum FerryRole { Missionary, Cannibal, Husband, Wife }
     /// <summary>Two-group ferry state. Loading is reversible; safety is checked on departure and arrival.</summary>
     public sealed class PopulationCrossingSession
     {
@@ -12,6 +12,7 @@ namespace RiverCrossing.Levels
         private readonly List<string> aboard=new List<string>();
         private readonly Stack<Snapshot> history=new Stack<Snapshot>();
         private string departureFailure;
+        private readonly Dictionary<string,string> spouses;
         private sealed class Snapshot { public Dictionary<string,RiverBank> banks; public RiverBank boat; public int crossings; }
         public PuzzlePhase Phase { get; private set; }
         public RiverBank BoatBank { get; private set; }
@@ -23,10 +24,11 @@ namespace RiverCrossing.Levels
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&aboard.Count<=Capacity;
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2)
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
             roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;
+            this.spouses=spouses==null?null:new Dictionary<string,string>(spouses);
             foreach(var pair in roles)
             {
                 if(string.IsNullOrWhiteSpace(pair.Key)) throw new ArgumentException("Passenger IDs cannot be empty.");
@@ -62,6 +64,18 @@ namespace RiverCrossing.Levels
         }
         private string UnsafeBank(RiverBank bank,bool excludeAboard)
         {
+            if(spouses!=null)
+            {
+                var present=new HashSet<string>();
+                foreach(var pair in banks) if(pair.Value==bank&&(!excludeAboard||!aboard.Contains(pair.Key))) present.Add(pair.Key);
+                foreach(string wife in present)
+                {
+                    if(roles[wife]!=FerryRole.Wife||present.Contains(spouses[wife])) continue;
+                    foreach(string other in present) if(roles[other]==FerryRole.Husband)
+                        return (bank==RiverBank.Left?"Left":"Right")+" bank: "+wife+" is with "+other+" while her husband "+spouses[wife]+" is absent.";
+                }
+                return null;
+            }
             int missionaries=0,cannibals=0;
             foreach(var pair in banks)
             {

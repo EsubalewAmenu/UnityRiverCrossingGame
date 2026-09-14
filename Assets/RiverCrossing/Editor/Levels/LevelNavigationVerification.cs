@@ -23,7 +23,7 @@ namespace RiverCrossing.Editor.Levels
             CheckTarget(game.levelCamera,game.traveller.transform.position+Vector3.up,typeof(CrossingCharacter));
             CheckTarget(game.levelCamera,game.boat.transform.position+Vector3.up*.3f,typeof(CrossingBoat));
             Submit(game.hud.GetComponent<UIDocument>().rootVisualElement,"home-level");
-            step=0; deadline=EditorApplication.timeSinceStartup+40;
+            step=0; deadline=EditorApplication.timeSinceStartup+70;
             EditorApplication.update-=Tick; EditorApplication.update+=Tick;
         }
         private static void Tick()
@@ -87,15 +87,39 @@ namespace RiverCrossing.Editor.Levels
                     var root=ferry.hud.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("crossing-action")==null) return;
                     if(ferry.Crossings!=0||ferry.Phase!=PuzzlePhase.Ready||ferry.PassengerCount!=6) throw new InvalidOperationException("Level 2 did not start fresh.");
                     if(step==5) { Submit(root,"home-level"); step=6; return; }
-                    Directory.CreateDirectory("work/missionaries-verification");
-                    File.WriteAllText("work/missionaries-verification/navigation.txt","PASS: Home and menu selection for levels 0, 1 and 2; intro completion to Level 1; Original completion to Level 2; all scenes start fresh.\n");
-                    Application.runInBackground=oldBackground; EditorApplication.update-=Tick;
+                    bool had=PlayerPrefs.HasKey(ferry.definition.CompletionKey); int saved=PlayerPrefs.GetInt(ferry.definition.CompletionKey);
+                    try
+                    {
+                        foreach(var crew in MissionariesVerification.FindSolution(ferry.Puzzle))
+                        {
+                            foreach(string id in crew) { ferry.TapPerson(id); ferry.Tick(ferry.definition.boardingDuration+.1f); }
+                            ferry.PrimaryAction(); ferry.Tick(1); ferry.Tick(ferry.definition.crossingDuration+.1f); ferry.Tick(ferry.definition.disembarkingDuration+.1f);
+                        }
+                        ferry.hud.Refresh(); Submit(root,"next-level"); step=8;
+                    }
+                    finally { if(had) PlayerPrefs.SetInt(ferry.definition.CompletionKey,saved); else PlayerPrefs.DeleteKey(ferry.definition.CompletionKey); PlayerPrefs.Save(); }
                 }
                 else if(step==6)
                 {
                     var menu=UnityEngine.Object.FindFirstObjectByType<LandingPage>(); if(menu==null) return;
                     var root=menu.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("play-button")==null) return;
                     Submit(root,"play-button"); Submit(root,"level-2"); step=7;
+                }
+                else if(step==8||step==10)
+                {
+                    var ferry=UnityEngine.Object.FindFirstObjectByType<PopulationCrossingController>(); if(ferry==null||ferry.definition.levelNumber!=3) return;
+                    var root=ferry.hud.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("crossing-action")==null) return;
+                    if(ferry.Crossings!=0||ferry.Phase!=PuzzlePhase.Ready||!ferry.Puzzle.jealousCouples) throw new InvalidOperationException("Couples must start fresh.");
+                    if(step==8) { Submit(root,"home-level"); step=9; return; }
+                    Directory.CreateDirectory("work/couples-verification");
+                    File.WriteAllText("work/couples-verification/navigation.txt","PASS: Home/menu selection for levels 0 through 3; completion/Next through levels 0, 1, 2 into Level 3; fresh state.\n");
+                    Application.runInBackground=oldBackground; EditorApplication.update-=Tick;
+                }
+                else if(step==9)
+                {
+                    var menu=UnityEngine.Object.FindFirstObjectByType<LandingPage>(); if(menu==null) return;
+                    var root=menu.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("play-button")==null) return;
+                    Submit(root,"play-button"); Submit(root,"level-3"); step=10;
                 }
             }
             catch(Exception e) { Debug.LogException(e); Application.runInBackground=oldBackground; EditorApplication.update-=Tick; }
