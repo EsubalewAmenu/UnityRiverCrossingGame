@@ -18,7 +18,8 @@ namespace RiverCrossing.Levels
             if(game is PopulationCrossingController population)foreach(var actor in population.people)actors.Add(actor.transform);
             if(game is BridgeController bridge)foreach(var actor in bridge.people)actors.Add(actor.transform);
             foreach(var actor in actors)rings.Add(Line("Selected passenger",.045f));
-            seats=new[]{Line("Rower seat",.035f),Line("Passenger seat",.035f)};
+            int seatCount=game is PopulationCrossingController ferry?ferry.Puzzle.capacity:2;
+            seats=new LineRenderer[seatCount];for(int i=0;i<seatCount;i++)seats[i]=Line(i==0?"Rower seat":"Passenger seat",.035f);
             trails=new[]{Line("Boat wake",.035f),Line("Boat wake",.035f)};
             foreach(var trail in trails){trail.loop=false;trail.positionCount=12;}
             wake=new LineRenderer[8];centers=new Vector3[8];born=new float[8];
@@ -54,10 +55,10 @@ namespace RiverCrossing.Levels
             if(game is RiverPuzzleController original){rower=original.FarmerAboard;passenger=original.Session.SelectedItem!=null;}
             bool terminal=game is IPuzzleLevel puzzle&&(puzzle.Phase==PuzzlePhase.Completed||puzzle.Phase==PuzzlePhase.Failed);
             Transform second=game is PopulationCrossingController?game.boat.companionSeat:game.boat.cargoSeat;
-            for(int i=0;i<2;i++)
+            for(int i=0;i<seats.Length;i++)
             {
                 if(terminal||(i==1&&game is TutorialCrossing)||rowing){seats[i].enabled=false;continue;}
-                var seat=i==0?game.boat.seat:second;bool full=i==0?rower:passenger;
+                var seat=game is PopulationCrossingController?game.boat.PersonSeat(i):i==0?game.boat.seat:second;bool full=game is PopulationCrossingController?count>i:i==0?rower:passenger;
                 Ring(seats[i],seat.position+Vector3.up*.16f,.26f,.26f,full?new Color(.57f,1,.43f,.95f):new Color(.85f,.94f,.9f,.48f));
             }
             for(int side=0;side<2;side++)

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: ADifferentBoat
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 6
+  completionId: Level7
+  displayTitle: A DIFFERENT BOAT
+  objective: Bring four missionaries and four cannibals safely to the right bank.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  jealousCouples: 0
+  weightCapacityKg: 0
+  people:
+  - id: M1
+    role: 0
+    spouseId: 
+    weightKg: 0
+    prefab: {fileID: 903993578371901195, guid: f64350e70e8ea7f42bfa5b66f5e28575, type: 3}
+  - id: M2
+    role: 0
+    spouseId: 
+    weightKg: 0
+    prefab: {fileID: 903993578371901195, guid: f64350e70e8ea7f42bfa5b66f5e28575, type: 3}
+  - id: M3
+    role: 0
+    spouseId: 
+    weightKg: 0
+    prefab: {fileID: 903993578371901195, guid: f64350e70e8ea7f42bfa5b66f5e28575, type: 3}
+  - id: M4
+    role: 0
+    spouseId: 
+    weightKg: 0
+    prefab: {fileID: 903993578371901195, guid: f64350e70e8ea7f42bfa5b66f5e28575, type: 3}
+  - id: C1
+    role: 1
+    spouseId: 
+    weightKg: 0
+    prefab: {fileID: 479223479895853547, guid: f2db5aeb2dcd0194c8b163624b5b391f, type: 3}
+  - id: C2
+    role: 1
+    spouseId: 
+    weightKg: 0
+    prefab: {fileID: 479223479895853547, guid: f2db5aeb2dcd0194c8b163624b5b391f, type: 3}
+  - id: C3
+    role: 1
+    spouseId: 
+    weightKg: 0
+    prefab: {fileID: 479223479895853547, guid: f2db5aeb2dcd0194c8b163624b5b391f, type: 3}
+  - id: C4
+    role: 1
+    spouseId: 
+    weightKg: 0
+    prefab: {fileID: 479223479895853547, guid: f2db5aeb2dcd0194c8b163624b5b391f, type: 3}

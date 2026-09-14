@@ -37,3 +37,7 @@ MonoBehaviour:
     scoreInMinutes: 1
     title: The Bridge and Torch
     sceneName: Level05_BridgeAndTorch
+  - number: 6
+    scoreInMinutes: 0
+    title: A Different Boat
+    sceneName: Level06_ADifferentBoat

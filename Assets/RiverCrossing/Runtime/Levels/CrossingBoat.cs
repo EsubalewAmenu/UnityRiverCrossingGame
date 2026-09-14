@@ -7,6 +7,8 @@ namespace RiverCrossing.Levels
         public Transform visuals, seat, nearOar, farOar;
         public Transform cargoSeat;
         public Transform companionSeat;
+        public Transform[] extraPassengerSeats;
+        public Transform PersonSeat(int index) => index==0?seat:index==1?companionSeat:extraPassengerSeats[index-2];
         public Renderer hull;
         private Material skinMaterial;
         public float TravelProgress { get; private set; }
