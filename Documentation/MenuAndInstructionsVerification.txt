@@ -1,0 +1,3 @@
+PASS: menu navigation, locked levels, first level wiring, settings persistence, boat selection, landscape-hd bounds, ultrawide bounds, and 11 rendered captures.
+PASS: opening instructions on levels 0–3; pause blocks travel; dismiss resumes; Rules/Help/Undo use vector symbols and tooltips. Actual scene/UI captures reviewed.
+PASS: Home/menu selection for levels 0 through 3; completion/Next through levels 0, 1, 2 into Level 3; fresh state.

@@ -12,7 +12,7 @@ namespace RiverCrossing.Levels
         private VisualElement root,safe,overlay,card,fill;
         private Label counter;
         private Button cross,undo;
-        private bool lastPaused,rulesRequested,helpRequested,terminal;
+        private bool lastPaused,rulesRequested,helpRequested,terminal,openingRules;
         private PuzzlePhase lastPhase=(PuzzlePhase)(-1);
         public bool HasFocusedButton => root?.focusController?.focusedElement is Button;
 
@@ -29,16 +29,16 @@ namespace RiverCrossing.Levels
             fill=Box(Box(center,"progress-track"),"progress-fill");
             counter=Text(center,"","puzzle-counter");
             var tools=Box(top,"utilities");
-            Button(tools,"RULES","rules-button",()=>{ rulesRequested=true; game.SetPaused(true); },"utility-button");
-            Button(tools,"HELP","help-button",()=>{ helpRequested=true; game.SetPaused(true); },"utility-button");
-            undo=Button(tools,"UNDO","undo-crossing",game.Undo,"utility-button");
+            IconButton(tools,"rules","rules-button","Rules",()=>{ rulesRequested=true; game.SetPaused(true); });
+            IconButton(tools,"help","help-button","Help",()=>{ helpRequested=true; game.SetPaused(true); });
+            undo=IconButton(tools,"undo","undo-crossing","Undo the last crossing",game.Undo);
             undo.tooltip="Undo the last crossing";
             Button(tools,"II","pause-level",()=>game.SetPaused(true),"utility-button");
             var bottom=Box(safe,"puzzle-controls");
             cross=Button(bottom,"GO","crossing-action",game.PrimaryAction,"action-button");
             overlay=Box(root,"tutorial-overlay"); overlay.style.display=DisplayStyle.None;
             root.RegisterCallback<KeyDownEvent>(TrapFocus,TrickleDown.TrickleDown);
-            Refresh();
+            openingRules=rulesRequested=true; game.SetPaused(true); Refresh();
         }
         public bool BlocksWorldPointer(Vector2 screen)
         {
@@ -108,21 +108,24 @@ namespace RiverCrossing.Levels
             BeginOverlay("puzzle-paused",helpRequested?"HOW TO CROSS":rulesRequested?game.Definition.displayTitle+" · RULES":"TAKE A BREATHER");
             if(rulesRequested)
             {
+                card.AddToClassList("rules-card");
+                Text(card,game.Definition.objective,"result-copy");
                 Text(card,game.CapacityCopy,"result-stat");
                 foreach(var line in game.RuleCopy) Text(card,line,"result-copy");
+                if(openingRules) Text(card,"Tap passengers to board, then press GO.","result-copy");
             }
             else if(helpRequested)
             {
                 foreach(var line in game.HelpCopy) Text(card,line,"result-copy");
             }
             else Text(card,"Your crossing is paused.","result-copy");
-            Button(card,"KEEP GOING  ›","resume-level",()=>game.SetPaused(false),"action-button");
-            if(!helpRequested) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
+            Button(card,openingRules?"START CROSSING  ›":"KEEP GOING  ›","resume-level",()=>game.SetPaused(false),"action-button");
+            if(!helpRequested&&!openingRules) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
             Button(card,"BACK TO THE RIVERBANK","pause-home",game.GoToMenu,"secondary-button"); FocusFirst();
         }
         private void CloseOverlay()
         {
-            overlay.style.display=DisplayStyle.None; overlay.Clear(); safe.SetEnabled(true); rulesRequested=helpRequested=false; cross.Focus();
+            overlay.style.display=DisplayStyle.None; overlay.Clear(); safe.SetEnabled(true); openingRules=rulesRequested=helpRequested=false; cross.Focus();
         }
         public void ResetPanels()
         {
@@ -135,6 +138,11 @@ namespace RiverCrossing.Levels
             var buttons=card.Query<Button>().ToList(); int index=buttons.IndexOf(root.focusController.focusedElement as Button);
             buttons[(index+(evt.shiftKey?-1:1)+buttons.Count)%buttons.Count].Focus();
             root.focusController.IgnoreEvent(evt); evt.StopPropagation();
+        }
+        private static Button IconButton(VisualElement parent,string icon,string name,string label,Action action)
+        {
+            var button=Button(parent,"",name,action,"utility-button"); button.AddToClassList("symbol-button"); button.tooltip=label;
+            var drawing=new MenuIcon(icon); drawing.style.width=26; drawing.style.height=26; button.Add(drawing); return button;
         }
         private static VisualElement Box(VisualElement parent,string style) { var item=new VisualElement(); item.AddToClassList(style); parent.Add(item); return item; }
         private static Label Text(VisualElement parent,string text,string style) { var item=new Label(text){pickingMode=PickingMode.Ignore}; item.AddToClassList(style); parent.Add(item); return item; }

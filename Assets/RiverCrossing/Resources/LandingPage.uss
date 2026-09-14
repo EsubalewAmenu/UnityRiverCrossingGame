@@ -88,3 +88,19 @@ Button:focus { border-color: rgb(255, 224, 128); border-width: 3px; }
 .portrait .boat-select { width: 120px; margin-top: 0; }
 .portrait .volume-slider .unity-base-field__label { min-width: 185px; font-size: 13px; }
 .compact .title-block { top: 8%; }
+.level-gallery-dialog { width: 1000px; max-width: 94%; padding: 24px; }
+.gallery-navigation { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.gallery-arrow { width: 44px; height: 38px; margin-left: 8px; font-size: 26px; background-color: rgb(32,91,94); color: white; border-radius: 12px; }
+.level-gallery { height: 284px; }
+.level-card { width: 216px; height: 250px; flex-shrink: 0; margin-right: 14px; padding: 0; align-items: stretch; background-color: rgb(230,237,216); border-radius: 18px; overflow: hidden; border-width: 2px; border-color: rgb(187,206,177); }
+.level-card:hover { border-color: rgb(81,140,76); background-color: rgb(240,246,225); }
+.level-card:focus { border-width: 3px; border-color: rgb(41,109,113); }
+.level-card:disabled { opacity: 0.65; }
+.level-thumbnail { height: 120px; flex-shrink: 0; background-color: rgb(114,167,162); -unity-background-scale-mode: scale-and-crop; align-items: center; justify-content: center; }
+.thumbnail-boat { width: 84px; height: 84px; }
+.card-number { font-size: 11px; color: rgb(75,113,103); margin: 10px 12px 4px 12px; -unity-font-style: bold; }
+.card-title { font-size: 17px; white-space: normal; color: rgb(24,77,83); -unity-font-style: bold; margin: 0 12px; height: 46px; }
+.card-status { font-size: 12px; color: rgb(41,111,65); margin: 6px 12px; -unity-font-style: bold; }
+.level-gallery #unity-low-button, .level-gallery #unity-high-button { display: none; }
+.level-gallery .unity-base-slider__tracker { background-color: rgb(203,219,198); height: 7px; border-radius: 4px; }
+.level-gallery .unity-base-slider__dragger { background-color: rgb(44,108,107); border-width: 0; border-radius: 6px; min-width: 45px; }

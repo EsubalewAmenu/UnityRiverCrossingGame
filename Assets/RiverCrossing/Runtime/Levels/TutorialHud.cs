@@ -14,7 +14,7 @@ namespace RiverCrossing.Levels
         private Button primary;
         private Label cue;
         private CrossingPhase lastPhase = (CrossingPhase)(-1);
-        private bool lastPaused, showingWin;
+        private bool lastPaused, showingWin, instructionsRequested;
         private float hintUntil;
         private string temporaryHint;
         private Button priorFocus;
@@ -60,7 +60,7 @@ namespace RiverCrossing.Levels
             overlay = Box(root, "tutorial-overlay");
             overlay.style.display = DisplayStyle.None;
             root.RegisterCallback<KeyDownEvent>(TrapFocus, TrickleDown.TrickleDown);
-            Refresh();
+            instructionsRequested=true; game.SetPaused(true); Refresh();
         }
 
         public bool BlocksWorldPointer(Vector2 screen)
@@ -162,10 +162,10 @@ namespace RiverCrossing.Levels
         private void ShowPause()
         {
             BeginOverlay("level-paused");
-            Label(card, "TAKE A BREATHER", "result-title");
-            Label(card, "The river can wait.", "result-copy");
-            var resume = Button(card, "KEEP GOING  ›", "resume-level", () => game.SetPaused(false)); resume.AddToClassList("action-button");
-            Button(card, "START AGAIN", "pause-restart", game.Restart).AddToClassList("secondary-button");
+            Label(card, instructionsRequested?"YOUR FIRST CROSSING":"TAKE A BREATHER", "result-title");
+            Label(card, instructionsRequested?"Help the traveller reach the right bank.\n\nTap the traveller to board, then press GO.\nHe steps ashore automatically on arrival.":"The river can wait.", "result-copy");
+            var resume = Button(card, instructionsRequested?"START CROSSING  ›":"KEEP GOING  ›", "resume-level", () => game.SetPaused(false)); resume.AddToClassList("action-button");
+            if(!instructionsRequested) Button(card, "START AGAIN", "pause-restart", game.Restart).AddToClassList("secondary-button");
             Button(card, "BACK TO THE RIVERBANK", "pause-home", game.GoToMenu).AddToClassList("secondary-button");
             card.schedule.Execute(() => resume.Focus());
         }
@@ -180,7 +180,7 @@ namespace RiverCrossing.Levels
 
         private void CloseOverlay()
         {
-            overlay.style.display = DisplayStyle.None; overlay.Clear(); safe.SetEnabled(true);
+            instructionsRequested=false; overlay.style.display = DisplayStyle.None; overlay.Clear(); safe.SetEnabled(true);
             (priorFocus ?? primary)?.Focus();
         }
 

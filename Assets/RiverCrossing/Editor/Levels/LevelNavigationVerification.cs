@@ -19,6 +19,7 @@ namespace RiverCrossing.Editor.Levels
             oldBackground=Application.runInBackground; Application.runInBackground=true;
             var game=UnityEngine.Object.FindFirstObjectByType<TutorialCrossing>();
             if(game==null) throw new InvalidOperationException("Start from Level 0 in Play mode.");
+            game.SetPaused(false); game.hud.Refresh();
             Physics.SyncTransforms();
             CheckTarget(game.levelCamera,game.traveller.transform.position+Vector3.up,typeof(CrossingCharacter));
             CheckTarget(game.levelCamera,game.boat.transform.position+Vector3.up*.3f,typeof(CrossingBoat));
@@ -46,6 +47,7 @@ namespace RiverCrossing.Editor.Levels
                 {
                     var game=UnityEngine.Object.FindFirstObjectByType<TutorialCrossing>(); if(game==null) return;
                     if(game.hud.GetComponent<UIDocument>().rootVisualElement.Q<Button>("crossing-action")==null) return;
+                    game.SetPaused(false); game.hud.Refresh();
                     if(game.Session.Phase!=CrossingPhase.AwaitingBoarding) throw new InvalidOperationException("Level did not start fresh.");
                     bool had=PlayerPrefs.HasKey(game.definition.CompletionKey); int saved=PlayerPrefs.GetInt(game.definition.CompletionKey);
                     game.TapTraveller(); game.Tick(game.definition.boardingDuration+.1f);
@@ -59,6 +61,7 @@ namespace RiverCrossing.Editor.Levels
                     var puzzle=UnityEngine.Object.FindFirstObjectByType<RiverPuzzleController>(); if(puzzle==null) return;
                     var root=puzzle.hud.GetComponent<UIDocument>().rootVisualElement;
                     if(root.Q<Button>("crossing-action")==null) return;
+                    puzzle.SetPaused(false); puzzle.hud.Refresh();
                     if(puzzle.Session.Crossings!=0||puzzle.Session.Phase!=PuzzlePhase.Ready) throw new InvalidOperationException("Puzzle must start fresh.");
                     if(step==2) { Submit(root,"home-level"); step=3; return; }
                     bool had=PlayerPrefs.HasKey(puzzle.definition.CompletionKey); int saved=PlayerPrefs.GetInt(puzzle.definition.CompletionKey);
@@ -85,6 +88,7 @@ namespace RiverCrossing.Editor.Levels
                 {
                     var ferry=UnityEngine.Object.FindFirstObjectByType<PopulationCrossingController>(); if(ferry==null) return;
                     var root=ferry.hud.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("crossing-action")==null) return;
+                    ferry.SetPaused(false); ferry.hud.Refresh();
                     if(ferry.Crossings!=0||ferry.Phase!=PuzzlePhase.Ready||ferry.PassengerCount!=6) throw new InvalidOperationException("Level 2 did not start fresh.");
                     if(step==5) { Submit(root,"home-level"); step=6; return; }
                     bool had=PlayerPrefs.HasKey(ferry.definition.CompletionKey); int saved=PlayerPrefs.GetInt(ferry.definition.CompletionKey);
@@ -109,6 +113,7 @@ namespace RiverCrossing.Editor.Levels
                 {
                     var ferry=UnityEngine.Object.FindFirstObjectByType<PopulationCrossingController>(); if(ferry==null||ferry.definition.levelNumber!=3) return;
                     var root=ferry.hud.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("crossing-action")==null) return;
+                    ferry.SetPaused(false); ferry.hud.Refresh();
                     if(ferry.Crossings!=0||ferry.Phase!=PuzzlePhase.Ready||!ferry.Puzzle.jealousCouples) throw new InvalidOperationException("Couples must start fresh.");
                     if(step==8) { Submit(root,"home-level"); step=9; return; }
                     Directory.CreateDirectory("work/couples-verification");

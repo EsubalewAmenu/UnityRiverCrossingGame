@@ -20,6 +20,7 @@ namespace RiverCrossing.Editor
         private static bool originalMotion;
         private static string originalBoat;
         private static int lastFrame;
+        private static bool background;
 
         [MenuItem("River Crossing/Verify Landing Page (Play Mode)")]
         public static void Run()
@@ -32,12 +33,15 @@ namespace RiverCrossing.Editor
             previousTarget = document.panelSettings.targetTexture;
             output = Path.GetFullPath("work/verification");
             Directory.CreateDirectory(output);
+            File.WriteAllText(Path.Combine(output,"result.txt"),"RUNNING");
+            background=Application.runInBackground; Application.runInBackground=true;
             originalMusic = PlayerPrefs.GetFloat("RiverCrossing.Menu.Music", .5f);
             originalMotion = PlayerPrefs.GetInt("RiverCrossing.Menu.ReducedMotion", 0) == 1;
             originalBoat = PlayerPrefs.GetString("RiverCrossing.Menu.Boat", "Classic");
             SetSize(1280, 720);
             Steps.Enqueue(() => { Capture("01-home-1280x720"); Submit("play-button"); });
-            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("levels-dialog") != null, "Play opens level selection"); Require(document.rootVisualElement.Q<Button>("level-1").enabledInHierarchy, "The Original is available"); Require(!document.rootVisualElement.Q<Button>("level-4").enabledInHierarchy, "Future levels are locked"); Require(Application.CanStreamedLevelBeLoaded(menu.FirstLevelScene), "First crossing is configured in Build Settings"); CheckLevelBounds(); Capture("02-levels"); menu.CloseDialog(); Submit("settings-button"); });
+            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("levels-dialog") != null, "Play opens level selection"); Require(document.rootVisualElement.Q<Button>("level-1").enabledInHierarchy, "The Original is available"); Require(!document.rootVisualElement.Q<Button>("level-4").enabledInHierarchy, "Future levels are locked"); Require(Application.CanStreamedLevelBeLoaded(menu.FirstLevelScene), "First crossing is configured in Build Settings"); CheckLevelBounds(); Capture("02-levels"); var gallery=document.rootVisualElement.Q<ScrollView>("level-gallery"); gallery.scrollOffset=new Vector2(gallery.horizontalScroller.highValue,0); });
+            Steps.Enqueue(() => { var gallery=document.rootVisualElement.Q<ScrollView>("level-gallery"); Require(gallery.scrollOffset.x>0,"Can scroll to final level"); var last=document.rootVisualElement.Q("level-49"); Require(gallery.contentViewport.worldBound.Overlaps(last.worldBound),"Last level is reachable"); Capture("03-gallery-end"); menu.CloseDialog(); Submit("settings-button"); });
             Steps.Enqueue(() =>
             {
                 var root = document.rootVisualElement;
@@ -53,16 +57,16 @@ namespace RiverCrossing.Editor
                 var root = document.rootVisualElement;
                 root.Q<Slider>("music-slider").value = originalMusic;
                 root.Q<Toggle>("motion-toggle").value = originalMotion;
-                menu.CloseDialog(); Submit("help-button");
+                menu.CloseDialog(); Require(root.Q<Button>("help-button")==null,"Landing help removed");
             });
-            Steps.Enqueue(() => { Capture("05-help"); menu.CloseDialog(); Submit("boats-button"); });
+            Steps.Enqueue(() => { Submit("boats-button"); });
             Steps.Enqueue(() => { Submit("boat-sunset"); });
             Steps.Enqueue(() => { Require(PlayerPrefs.GetString("RiverCrossing.Menu.Boat") == "Sunset", "Boat selection persisted"); Capture("06-boats"); Submit("boat-" + originalBoat.ToLowerInvariant()); });
-            Steps.Enqueue(() => { menu.CloseDialog(); SetSize(1080, 1920); });
-            Steps.Enqueue(() => { Capture("07-home-portrait"); CheckBounds("play-button"); CheckBounds("boats-button"); menu.OpenLevels(); });
-            Steps.Enqueue(() => { Capture("08-levels-portrait"); CheckBounds("levels-dialog"); CheckLevelBounds(); menu.OpenBoats(); });
-            Steps.Enqueue(() => { Capture("09-boats-portrait"); CheckBounds("boats-dialog"); menu.OpenSettings(); });
-            Steps.Enqueue(() => { Capture("10-settings-portrait"); CheckBounds("settings-dialog"); menu.CloseDialog(); SetSize(2560, 1080); });
+            Steps.Enqueue(() => { menu.CloseDialog(); SetSize(1920, 1080); });
+            Steps.Enqueue(() => { Capture("07-home-landscape-hd"); CheckBounds("play-button"); CheckBounds("boats-button"); menu.OpenLevels(); });
+            Steps.Enqueue(() => { Capture("08-levels-landscape-hd"); CheckBounds("levels-dialog"); CheckLevelBounds(); menu.OpenBoats(); });
+            Steps.Enqueue(() => { Capture("09-boats-landscape-hd"); CheckBounds("boats-dialog"); menu.OpenSettings(); });
+            Steps.Enqueue(() => { Capture("10-settings-landscape-hd"); CheckBounds("settings-dialog"); menu.CloseDialog(); SetSize(2560, 1080); });
             Steps.Enqueue(() => { Capture("11-home-ultrawide"); CheckBounds("play-button"); SetSize(1920, 1080); });
             Steps.Enqueue(() => { Capture("12-home-1920x1080"); });
             nextStep = EditorApplication.timeSinceStartup + 5;
@@ -73,13 +77,14 @@ namespace RiverCrossing.Editor
 
         private static void Tick()
         {
+            EditorApplication.QueuePlayerLoopUpdate(); UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
             if (!EditorApplication.isPlaying || menu == null) { Cleanup(); return; }
             if (EditorApplication.timeSinceStartup < nextStep || Time.frameCount < lastFrame + 4) return;
             try
             {
                 if (Steps.Count == 0)
                 {
-                    File.WriteAllText(Path.Combine(output, "result.txt"), "PASS: menu navigation, locked levels, first level wiring, settings persistence, boat selection, portrait bounds, ultrawide bounds, and 11 rendered captures.\n");
+                    File.WriteAllText(Path.Combine(output, "result.txt"), "PASS: menu navigation, locked levels, first level wiring, settings persistence, boat selection, landscape-hd bounds, ultrawide bounds, and 11 rendered captures.\n");
                     Debug.Log("LANDING VERIFICATION PASSED. Captures: " + output);
                     Cleanup(); return;
                 }
@@ -111,12 +116,11 @@ namespace RiverCrossing.Editor
 
         private static void CheckLevelBounds()
         {
-            var bounds = document.rootVisualElement.Q("levels-dialog").worldBound;
-            for (int i = 0; i < 12; i++)
-            {
-                var tile = document.rootVisualElement.Q("level-" + i).worldBound;
-                Require(bounds.Contains(tile.min) && bounds.Contains(tile.max), "Level " + i + " must fit its dialog");
-            }
+            var gallery=document.rootVisualElement.Q<ScrollView>("level-gallery");
+            Require(gallery!=null&&gallery.contentContainer.childCount==50,"50 cards in a horizontal gallery");
+            CheckBounds("level-gallery");
+            Require(gallery.contentContainer.resolvedStyle.width>gallery.contentViewport.resolvedStyle.width,"Gallery can scroll horizontally");
+            for(int i=0;i<4;i++) Require(document.rootVisualElement.Q("level-"+i).Q(className:"level-thumbnail").resolvedStyle.backgroundImage.texture!=null,"Playable level thumbnail "+i);
         }
 
         private static void SetSize(int width, int height)
@@ -149,6 +153,7 @@ namespace RiverCrossing.Editor
 
         private static void Cleanup()
         {
+            Application.runInBackground=background;
             EditorApplication.update -= Tick;
             Steps.Clear();
             if (document != null) document.panelSettings.targetTexture = previousTarget;

@@ -91,7 +91,6 @@ namespace RiverCrossing
             var footer = Element(home, "footer");
             var left = Element(footer, "footer-group");
             MenuButton(left, "settings-button", "gear", "SETTINGS", OpenSettings);
-            MenuButton(left, "help-button", "help", "HOW TO PLAY", OpenHelp);
             var right = Element(footer, "footer-group");
             MenuButton(right, "levels-button", "levels", "LEVELS", OpenLevels);
             MenuButton(right, "boats-button", "boat", "BOAT SHOP", OpenBoats);
@@ -109,28 +108,34 @@ namespace RiverCrossing
         public void OpenLevels()
         {
             OpenDialog("CHOOSE YOUR CROSSING", "Every great journey starts with one small boat.", "levels-dialog");
-            var chapter = Element(dialog, "chapter-banner");
-            Text(chapter, "01", "chapter-number");
-            var copy = Element(chapter, "chapter-copy");
-            Text(copy, "THE RIVERBANK", "chapter-title");
-            Text(copy, "Start simple. Help a traveller reach the other side.", "muted-copy");
-            var grid = Element(dialog, "level-grid");
-            VisualElement row = null;
-            for (int i = 0; i < 12; i++)
+            dialog.AddToClassList("level-gallery-dialog");
+            var nav=Element(dialog,"gallery-navigation"); Text(nav,"EXPLORE THE RIVER", "chapter-title");
+            var arrows=Element(nav,"footer-group");
+            var gallery=new ScrollView(ScrollViewMode.Horizontal){name="level-gallery"}; gallery.AddToClassList("level-gallery");
+            gallery.verticalScrollerVisibility=ScrollerVisibility.Hidden; gallery.horizontalScrollerVisibility=ScrollerVisibility.AlwaysVisible;
+            ActionButton(arrows,"‹","gallery-arrow",()=>gallery.scrollOffset-=new Vector2(240,0)).tooltip="Previous levels";
+            ActionButton(arrows,"›","gallery-arrow",()=>gallery.scrollOffset+=new Vector2(240,0)).tooltip="Next levels";
+            dialog.Add(gallery);
+            int total=50;
+            if(levelCatalog!=null&&levelCatalog.levels!=null) foreach(var item in levelCatalog.levels) total=Mathf.Max(total,item.number+1);
+            for(int i=0;i<total;i++)
             {
-                if (i % 6 == 0) row = Element(grid, "level-row");
-                int number = i;
-                var entry = levelCatalog != null ? levelCatalog.Find(number) : null;
-                bool available = entry != null ? Application.CanStreamedLevelBeLoaded(entry.sceneName) : number == 0;
-                bool completed = PlayerPrefs.GetInt("RiverCrossing.Progress.Level" + (number + 1), 0) == 1;
-                string caption = !available ? "LOCKED" : completed ? "REPLAY" : number == 0 ? "INTRO" : "PLAY";
-                var tile = ActionButton(row, number + "\n" + caption, "level-tile", () => OpenLevel(number));
-                tile.name = "level-" + i;
-                tile.tooltip = entry != null ? entry.title : "More crossings coming soon";
-                if (available) tile.AddToClassList("available");
-                else tile.SetEnabled(false);
+                int number=i; var entry=levelCatalog!=null?levelCatalog.Find(number):null;
+                bool available=entry!=null&&Application.CanStreamedLevelBeLoaded(entry.sceneName);
+                bool completed=PlayerPrefs.GetInt("RiverCrossing.Progress.Level"+(number+1),0)==1;
+                var tile=ActionButton(gallery,"","level-card",()=>OpenLevel(number)); tile.name="level-"+number;
+                var thumbnail=Element(tile,"level-thumbnail"); thumbnail.pickingMode=PickingMode.Ignore;
+                var texture=Resources.Load<Texture2D>("LevelThumbnails/Level"+number);
+                if(texture!=null) thumbnail.style.backgroundImage=texture;
+                else { var icon=new MenuIcon("boat"); icon.AddToClassList("thumbnail-boat"); thumbnail.Add(icon); }
+                Text(tile,"LEVEL "+number,"card-number").pickingMode=PickingMode.Ignore;
+                Text(tile,entry!=null?entry.title:"Uncharted crossing","card-title").pickingMode=PickingMode.Ignore;
+                Text(tile,!available?"COMING SOON":completed?"REPLAY":"PLAY  ›","card-status").pickingMode=PickingMode.Ignore;
+                tile.tooltip=entry!=null?entry.title:"This crossing is still being built"; tile.SetEnabled(available);
+                tile.RegisterCallback<FocusInEvent>(_=>gallery.ScrollTo(tile));
             }
-            Text(dialog, "More crossings will open as the adventure grows.", "panel-note");
+            Text(dialog,"Swipe, scroll, or use the arrows to explore. New crossings are on the way.","panel-note");
+            gallery.RegisterCallback<WheelEvent>(evt=>{ gallery.scrollOffset+=new Vector2(evt.delta.y*35+evt.delta.x*35,0); evt.StopPropagation(); });
         }
 
         private void OpenFirstLevel()

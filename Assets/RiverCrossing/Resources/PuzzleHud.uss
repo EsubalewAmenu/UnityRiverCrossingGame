@@ -13,3 +13,5 @@
 .portrait-level.puzzle-root .level-heading { left: 5%; right: 5%; }
 .portrait-level .puzzle-controls { left: 3%; right: 3%; bottom: 20px; }
 .portrait-level.puzzle-root .utilities .utility-button { min-width: 34px; padding-left: 8px; padding-right: 8px; margin-left: 4px; font-size: 10px; }
+.puzzle-root .utilities .symbol-button { width: 44px; min-width: 44px; padding: 0; align-items: center; justify-content: center; }
+.rules-card .result-copy { margin-top: 10px; margin-bottom: 10px; }

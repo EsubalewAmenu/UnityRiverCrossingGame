@@ -42,6 +42,12 @@ namespace RiverCrossing
             Color white = new Color(.95f, .99f, 1), navy = new Color(.09f, .26f, .34f), gold = new Color(1, .79f, .30f);
             switch (kind)
             {
+                case "rules":
+                    Line(white,4,new Vector2(14,12),new Vector2(50,12),new Vector2(50,52),new Vector2(14,52),new Vector2(14,12));
+                    for(int y=23;y<=43;y+=10) Line(white,3,new Vector2(23,y),new Vector2(41,y)); break;
+                case "undo":
+                    Line(white,4,new Vector2(16,27),new Vector2(39,27),new Vector2(48,34),new Vector2(48,44),new Vector2(40,50),new Vector2(27,50));
+                    Line(white,4,new Vector2(26,16),new Vector2(15,27),new Vector2(26,38)); break;
                 case "boat":
                     Line(new Color(.50f, .86f, .97f), 3, new Vector2(5, 55), new Vector2(20, 57), new Vector2(40, 56), new Vector2(58, 54));
                     Polygon(navy, new Vector2(6, 38), new Vector2(60, 38), new Vector2(49, 53), new Vector2(19, 53));
