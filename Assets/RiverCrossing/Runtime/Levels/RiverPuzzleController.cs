@@ -42,7 +42,7 @@ namespace RiverCrossing.Levels
         protected override ICrossingHud Hud => hud;
         protected override bool IsFinished => Session.Phase==PuzzlePhase.Completed||Session.Phase==PuzzlePhase.Failed;
         protected override bool IsRowing => Animation==TripAnimation.Rowing;
-        protected override bool IsWalking => Animation==TripAnimation.Boarding||Animation==TripAnimation.Unboarding||Animation==TripAnimation.Landing;
+        protected override bool IsWalking => Animation==TripAnimation.Boarding||Animation==TripAnimation.Unboarding||Animation==TripAnimation.Landing||Animation==TripAnimation.LoadingCargo||Animation==TripAnimation.UnloadingCargo;
         protected override bool IsSeated => FarmerAboard;
         protected override bool IsCelebrating => Session.Phase==PuzzlePhase.Completed;
         protected override void Awake() { Session=Puzzle.CreateSession(); base.Awake(); }
@@ -69,7 +69,8 @@ namespace RiverCrossing.Levels
         }
         public void SelectPassenger(string id)
         {
-            if(!CanLoad || (id!=null&&!Session.CanSelect(id))) return;
+            if(!CanLoad) return;
+            if(id!=null&&!Session.CanSelect(id)) { hud.ShowFeedback("That passenger is on the other bank."); return; }
             pendingCargo=id;
             if(cargo!=null)
             {

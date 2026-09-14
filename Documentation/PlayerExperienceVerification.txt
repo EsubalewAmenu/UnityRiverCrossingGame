@@ -1,0 +1,2 @@
+PASS: contextual hints solve Original in 7 crossings and both six-person puzzles in 11; reveal is optional and does not mutate state; staged passengers fit; selection rings; rowing/pause; personal-best persistence and worse-score rejection; optional challenge and normal replay. Completion preferences restored.
+PASS: introduction boarding, pause, completion and shared feedback. Personal best restored.

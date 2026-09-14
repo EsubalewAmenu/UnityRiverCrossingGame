@@ -151,7 +151,7 @@ namespace RiverCrossing.Levels
             Label(card, "★", "reward-star");
             Label(card, "YOU MADE IT!", "result-heading");
             Label(card, "From one bank to the other.\nYour first adventure is complete.", "result-copy");
-            Label(card, game.Session.Crossings + " CROSSING  •  SAFE & SOUND", "result-stat");
+            Label(card, "1 CROSSING · PERSONAL BEST "+CrossingRecords.Best(game.definition), "result-stat");
             var replay = Button(card, "PLAY AGAIN  ↻", "replay-level", game.Restart); replay.AddToClassList("action-button");
             Button(card, "BACK TO THE RIVERBANK", "completion-home", game.GoToMenu).AddToClassList("secondary-button");
             if (game.HasNextLevel) Button(card, "NEXT LEVEL  ›", "next-level", game.GoToNextLevel).AddToClassList("secondary-button");

@@ -10,7 +10,10 @@ namespace RiverCrossing.Levels
         private IPuzzleLevel game;
         private UIDocument document;
         private VisualElement root,safe,overlay,card,fill;
-        private Label counter;
+        private Label counter,feedback;
+        private float feedbackUntil;
+        private CrossingLevelController Controller => (CrossingLevelController)game;
+        public void ShowFeedback(string message){if(feedback==null)return;feedback.text=message;feedbackUntil=Time.unscaledTime+2.5f;}
         private Button cross,undo;
         private bool lastPaused,rulesRequested,helpRequested,terminal,openingRules;
         private PuzzlePhase lastPhase=(PuzzlePhase)(-1);
@@ -36,6 +39,7 @@ namespace RiverCrossing.Levels
             Button(tools,"II","pause-level",()=>game.SetPaused(true),"utility-button");
             var bottom=Box(safe,"puzzle-controls");
             cross=Button(bottom,"GO","crossing-action",game.PrimaryAction,"action-button");
+            feedback=Text(safe,"","feedback-toast");
             overlay=Box(root,"tutorial-overlay"); overlay.style.display=DisplayStyle.None;
             root.RegisterCallback<KeyDownEvent>(TrapFocus,TrickleDown.TrickleDown);
             openingRules=rulesRequested=true; game.SetPaused(true); Refresh();
@@ -61,6 +65,8 @@ namespace RiverCrossing.Levels
 
             fill.style.width=Length.Percent(game.Progress*100);
             counter.text=game.DeliveredCount+" / "+game.PassengerCount+" "+game.CounterNoun+" ACROSS  ·  "+game.Crossings+" CROSSINGS";
+            feedback.style.display=Time.unscaledTime<feedbackUntil?DisplayStyle.Flex:DisplayStyle.None;
+            if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             cross.SetEnabled(game.CanGo); cross.text="GO";
             undo.SetEnabled(game.CanUndo);
             if(game.Phase!=lastPhase)
@@ -97,8 +103,11 @@ namespace RiverCrossing.Levels
             terminal=true; BeginOverlay("puzzle-complete",game.Definition.displayTitle+" · COMPLETE");
             Text(card,"★","reward-star"); Text(card,"EVERYONE IS SAFE!","result-heading");
             Text(card,game.CompletionCopy,"result-copy");
-            Text(card,game.Crossings+" CROSSINGS  ·  NICELY DONE","result-stat");
-            Button(card,"PLAY AGAIN  ↻","replay-level",game.Restart,"action-button");
+            int best=CrossingRecords.Best(game.Definition),minimum=Controller.MinimumCrossings;
+            Text(card,game.Crossings+" CROSSINGS · PERSONAL BEST "+best,"result-stat");
+            if(Controller.ChallengeMode) Text(card,game.Crossings<=minimum?"MINIMUM-MOVE CHALLENGE COMPLETE!":"GOAL: "+minimum+" CROSSINGS · TRY ANOTHER ROUTE","result-copy");
+            if(minimum>0) Button(card,"TRY THE "+minimum+"-CROSSING CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
+            Button(card,"PLAY AGAIN  ↻","replay-level",Controller.ReplayNormally,"action-button");
             Button(card,"BACK TO THE RIVERBANK","completion-home",game.GoToMenu,"secondary-button");
             if(game.HasNextLevel) Button(card,"NEXT LEVEL  ›","next-level",game.GoToNextLevel,"secondary-button");
             else Text(card,"More river puzzles are on the way.","result-note"); FocusFirst();
@@ -116,9 +125,18 @@ namespace RiverCrossing.Levels
             }
             else if(helpRequested)
             {
-                foreach(var line in game.HelpCopy) Text(card,line,"result-copy");
+                card.AddToClassList("hint-card");
+                var advice=CrossingHints.For(game);
+                var hint=Text(card,advice.nudge,"result-copy");
+                Button(card,"SHOW A SUGGESTED CROSSING","reveal-hint",()=>{hint.text=advice.move;},"secondary-button");
+                Button(card,"SHOW CONTROLS","hint-controls",()=>{hint.text=string.Join("\n\n",game.HelpCopy);},"secondary-button");
             }
-            else Text(card,"Your crossing is paused.","result-copy");
+            else
+            {
+                Text(card,"Your crossing is paused.","result-copy");
+                if(PlayerPrefs.GetInt(game.Definition.CompletionKey,0)==1&&Controller.MinimumCrossings>0)
+                    Button(card,"TRY THE "+Controller.MinimumCrossings+"-CROSSING CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
+            }
             Button(card,openingRules?"START CROSSING  ›":"KEEP GOING  ›","resume-level",()=>game.SetPaused(false),"action-button");
             if(!helpRequested&&!openingRules) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
             Button(card,"BACK TO THE RIVERBANK","pause-home",game.GoToMenu,"secondary-button"); FocusFirst();

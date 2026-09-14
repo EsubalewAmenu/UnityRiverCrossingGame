@@ -1,0 +1,90 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+namespace RiverCrossing.Levels
+{
+    /// <summary>Bounded breadth-first search of bank states; never mutates the live puzzle.</summary>
+    public static class CrossingHints
+    {
+        public sealed class Advice { public string nudge,move; public int remaining; public string[] crew; }
+        private sealed class Node { public int mask,bank; public List<int> path; }
+        public static Advice For(IPuzzleLevel level)
+        {
+            if(level.Phase!=PuzzlePhase.Ready) return new Advice{nudge="Finish this crossing, or undo an unsafe arrival, before planning the next move.",move="Resume the game to finish the crossing."};
+            if(level is RiverPuzzleController original)
+            {
+                int mask=0; for(int i=0;i<original.Puzzle.passengers.Length;i++) if(original.Session.BankOf(original.Puzzle.passengers[i].id)==RiverBank.Right) mask|=1<<i;
+                return Solve(original.Puzzle,mask,(int)original.Session.FarmerBank);
+            }
+            if(level is PopulationCrossingController population)
+            {
+                int mask=0;for(int i=0;i<population.Puzzle.people.Length;i++)if(population.Session.BankOf(population.Puzzle.people[i].id)==RiverBank.Right)mask|=1<<i;
+                return Solve(population.Puzzle,mask,(int)population.Session.BoatBank);
+            }
+            return new Advice{nudge="Board the traveller before pressing GO.",move="Tap the traveller, then press GO."};
+        }
+        public static int Minimum(CrossingLevelDefinition definition)=>definition.levelNumber==0?1:Solve(definition,0,0).remaining;
+        private static Advice Solve(CrossingLevelDefinition definition,int mask,int bank)
+        {
+            var original=definition as RiverPuzzleDefinition; var population=definition as PopulationLevelDefinition;
+            if(original==null&&population==null)return new Advice{remaining=0,nudge="Check the rules before choosing your passengers.",move="No hint is available for this level yet."};
+            string[] ids=original!=null?Array.ConvertAll(original.passengers,p=>p.id):Array.ConvertAll(population.people,p=>p.id);
+            if(ids.Length>12)return new Advice{remaining=0,nudge="Check both banks before leaving.",move="This larger puzzle has no automatic hint yet."};
+            int all=(1<<ids.Length)-1;
+            bool Safe(int shore)
+            {
+                if(original!=null)
+                {
+                    foreach(var rule in original.unattendedRules)if((shore&(1<<Array.IndexOf(ids,rule.predator)))!=0&&(shore&(1<<Array.IndexOf(ids,rule.prey)))!=0)return false;
+                    return true;
+                }
+                int m=0,c=0;
+                for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)
+                {
+                    var person=population.people[i];
+                    if(population.jealousCouples)
+                    {
+                        if(person.role!=FerryRole.Wife||(shore&(1<<Array.IndexOf(ids,person.spouseId)))!=0)continue;
+                        for(int j=0;j<ids.Length;j++)if((shore&(1<<j))!=0&&population.people[j].role==FerryRole.Husband)return false;
+                    }
+                    else if(person.role==FerryRole.Missionary)m++;else c++;
+                }
+                return population.jealousCouples||m==0||m>=c;
+            }
+            var queue=new Queue<Node>();var seen=new HashSet<int>();queue.Enqueue(new Node{mask=mask,bank=bank,path=new List<int>()});
+            while(queue.Count>0)
+            {
+                var node=queue.Dequeue();if(!seen.Add(node.mask|(node.bank<<ids.Length)))continue;
+                if(node.mask==all&&node.bank==1)
+                {
+                    if(node.path.Count==0)return new Advice{remaining=0,nudge="Everyone is already safe.",move="The crossing is complete."};
+                    int first=node.path[0];var crew=new List<string>();var names=new List<string>();if(original!=null){crew.Add("farmer");names.Add("the farmer");}
+                    for(int i=0;i<ids.Length;i++)if((first&(1<<i))!=0){crew.Add(ids[i]);names.Add(original!=null?original.passengers[i].displayName:ids[i]);}
+                    return new Advice{remaining=node.path.Count,crew=crew.ToArray(),nudge=bank==1?"A return trip can be useful. Think about who needs to come back to keep both banks safe.":original!=null?"Think about which passenger belongs to both unsafe pairs. Plan who can safely stay behind.":population.jealousCouples?"Check each wife's partner on the bank you will leave. A wives-only bank is safe.":"Count both groups on the bank you will leave. A bank with no missionaries is safe.",move="Set the boat to "+string.Join(" + ",names)+" only, then press GO to the "+(bank==0?"right":"left")+" bank. Unload anyone else first."};
+                }
+                int shore=node.bank==1?node.mask:all^node.mask;
+                for(int crew=0;crew<=all;crew++)
+                {
+                    if((crew&shore)!=crew)continue;int count=0;for(int bits=crew;bits!=0;bits>>=1)count+=bits&1;
+                    if(original!=null?count>1:count<1||count>population.capacity)continue;
+                    int left=(all^node.mask)&~crew,right=node.mask&~crew;
+                    if(!Safe(left)||!Safe(right))continue;
+                    int next=node.bank==0?node.mask|crew:node.mask&~crew;
+                    if(population!=null&&(!Safe(next)||!Safe(all^next)))continue;
+                    var path=new List<int>(node.path){crew};queue.Enqueue(new Node{mask=next,bank=1-node.bank,path=path});
+                }
+            }
+            return new Advice{nudge="This position has no safe continuation. Undo the last crossing.",move="Use Undo to return to a safe position."};
+        }
+    }
+    public static class CrossingRecords
+    {
+        public static string Key(CrossingLevelDefinition definition)=>definition.CompletionKey+".BestCrossings";
+        public static int Best(CrossingLevelDefinition definition)=>PlayerPrefs.GetInt(Key(definition),0);
+        public static bool Record(CrossingLevelDefinition definition,int crossings)
+        {
+            if(crossings<1)return false;int best=Best(definition);if(best>0&&crossings>=best)return false;
+            PlayerPrefs.SetInt(Key(definition),crossings);PlayerPrefs.Save();return true;
+        }
+    }
+}

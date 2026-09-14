@@ -130,7 +130,7 @@ namespace RiverCrossing
                 else { var icon=new MenuIcon("boat"); icon.AddToClassList("thumbnail-boat"); thumbnail.Add(icon); }
                 Text(tile,"LEVEL "+number,"card-number").pickingMode=PickingMode.Ignore;
                 Text(tile,entry!=null?entry.title:"Uncharted crossing","card-title").pickingMode=PickingMode.Ignore;
-                Text(tile,!available?"COMING SOON":completed?"REPLAY":"PLAY  ›","card-status").pickingMode=PickingMode.Ignore;
+                Text(tile,!available?"COMING SOON":completed?(PlayerPrefs.GetInt("RiverCrossing.Progress.Level"+(number+1)+".BestCrossings",0)>0?"BEST "+PlayerPrefs.GetInt("RiverCrossing.Progress.Level"+(number+1)+".BestCrossings")+" CROSSINGS · REPLAY":"REPLAY"):"PLAY  ›","card-status").pickingMode=PickingMode.Ignore;
                 tile.tooltip=entry!=null?entry.title:"This crossing is still being built"; tile.SetEnabled(available);
                 tile.RegisterCallback<FocusInEvent>(_=>gallery.ScrollTo(tile));
             }

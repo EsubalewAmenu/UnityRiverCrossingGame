@@ -47,7 +47,8 @@ namespace RiverCrossing.Levels
         { for(int i=0;i<Session.Aboard.Count;i++) if(Session.Aboard[i]==id) return i; return -1; }
         public void TapPerson(string id)
         {
-            if(Paused||leaving||LandscapeOnly.Blocked||Animation!=FerryAnimation.Idle||!Session.Toggle(id)) return;
+            if(Paused||leaving||LandscapeOnly.Blocked||Animation!=FerryAnimation.Idle) return;
+            if(!Session.Toggle(id)) { hud.ShowFeedback(Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
             changed=id;
             for(int i=0;i<people.Length;i++)
             {

@@ -33,6 +33,12 @@ namespace RiverCrossing.Levels
         private Material riverMaterial;
         private AudioSource effects;
         private AudioClip arrivalChime;
+        private CrossingFeedback atmosphere;
+        public bool ChallengeMode { get; private set; }
+        private int minimum;
+        public int MinimumCrossings => minimum>0?minimum:(minimum=CrossingHints.Minimum(definition));
+        public void StartChallenge(){Restart();ChallengeMode=true;Hud.Refresh();}
+        public void ReplayNormally(){ChallengeMode=false;Restart();Hud.Refresh();}
         protected abstract ICrossingHud Hud { get; }
         protected abstract bool IsFinished { get; }
         protected abstract bool IsRowing { get; }
@@ -62,7 +68,7 @@ namespace RiverCrossing.Levels
             effects.volume=muted?0:PlayerPrefs.GetFloat("RiverCrossing.Menu.Effects",.7f);
             Restart();
         }
-        protected virtual void Start() => BindHud();
+        protected virtual void Start() { atmosphere=gameObject.AddComponent<CrossingFeedback>(); atmosphere.Bind(this); BindHud(); }
         protected virtual void Update()
         {
             if(LandscapeOnly.Blocked) return;
@@ -90,6 +96,7 @@ namespace RiverCrossing.Levels
             Advance(Mathf.Max(0,deltaTime));
             boat.Animate(IsRowing,animationClock,ReducedMotion);
             AnimateActors();
+            atmosphere?.Tick(animationClock,IsRowing,IsWalking,ReducedMotion);
             riverMaterial.SetFloat("_FlowTime",ReducedMotion?0:animationClock);
         }
         protected virtual void AnimateActors()
@@ -100,7 +107,7 @@ namespace RiverCrossing.Levels
         }
         public virtual void Restart()
         {
-            elapsed=animationClock=Progress=0; Paused=false;
+            elapsed=animationClock=Progress=0; Paused=false; atmosphere?.ResetEffects();
             if(traveller!=null)
             {
                 traveller.transform.SetParent(null,true); traveller.transform.position=leftLanding.position;
@@ -115,12 +122,13 @@ namespace RiverCrossing.Levels
         public void SetPaused(bool paused)
         {
             if(IsFinished||leaving) return;
-            Paused=paused;
+            Paused=paused; atmosphere?.SetPaused(paused);
             if(paused) { music.Pause(); ambience.Pause(); }
             else { music.UnPause(); ambience.UnPause(); }
         }
         protected void CompleteLevel()
         {
+            CrossingRecords.Record(definition,this is IPuzzleLevel puzzle?puzzle.Crossings:1);
             PlayerPrefs.SetInt(definition.CompletionKey,1); PlayerPrefs.Save();
             effects.PlayOneShot(arrivalChime); if(traveller!=null) traveller.transform.rotation=Quaternion.Euler(0,165,0);
         }
