@@ -68,6 +68,7 @@ namespace RiverCrossing.Levels
             feedback.style.display=Time.unscaledTime<feedbackUntil?DisplayStyle.Flex:DisplayStyle.None;
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
+            if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / 17 MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / 4 ACROSS"+(Controller.ChallengeMode?" · GOAL 15 MIN":"");
             cross.SetEnabled(game.CanGo); cross.text="GO";
             undo.SetEnabled(game.CanUndo);
             if(game.Phase!=lastPhase)
@@ -91,7 +92,7 @@ namespace RiverCrossing.Levels
         private void FocusFirst() => card.schedule.Execute(()=>card.Q<Button>()?.Focus());
         private void ShowFailure()
         {
-            terminal=true; BeginOverlay("puzzle-failed","A BANK WAS LEFT UNSAFE");
+            terminal=true; BeginOverlay("puzzle-failed",game is BridgeController?"THE TORCH RAN OUT":"A BANK WAS LEFT UNSAFE");
             Text(card,"!","failure-mark");
             Text(card,game.FailureReason,"result-copy");
             Text(card,game.FailureAdvice,"result-copy");
@@ -105,9 +106,10 @@ namespace RiverCrossing.Levels
             Text(card,"★","reward-star"); Text(card,"EVERYONE IS SAFE!","result-heading");
             Text(card,game.CompletionCopy,"result-copy");
             int best=CrossingRecords.Best(game.Definition),minimum=Controller.MinimumCrossings;
-            Text(card,game.Crossings+" CROSSINGS · PERSONAL BEST "+best,"result-stat");
-            if(Controller.ChallengeMode) Text(card,game.Crossings<=minimum?"MINIMUM-MOVE CHALLENGE COMPLETE!":"GOAL: "+minimum+" CROSSINGS · TRY ANOTHER ROUTE","result-copy");
-            if(minimum>0) Button(card,"TRY THE "+minimum+"-CROSSING CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
+            int score=game is BridgeController bridge?bridge.Session.UsedMinutes:game.Crossings;string unit=game is BridgeController?"MINUTES":"CROSSINGS";
+            Text(card,score+" "+unit+" · PERSONAL BEST "+best,"result-stat");
+            if(Controller.ChallengeMode) Text(card,score<=minimum?"OPTIMAL CHALLENGE COMPLETE!":"GOAL: "+minimum+" "+unit+" · TRY ANOTHER ROUTE","result-copy");
+            if(minimum>0) Button(card,"TRY THE "+minimum+(game is BridgeController?"-MINUTE":"-CROSSING")+" CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
             Button(card,"PLAY AGAIN  ↻","replay-level",Controller.ReplayNormally,"action-button");
             Button(card,"BACK TO THE RIVERBANK","completion-home",game.GoToMenu,"secondary-button");
             if(game.HasNextLevel) Button(card,"NEXT LEVEL  ›","next-level",game.GoToNextLevel,"secondary-button");
@@ -122,7 +124,7 @@ namespace RiverCrossing.Levels
                 Text(card,game.Definition.objective,"result-copy");
                 Text(card,game.CapacityCopy,"result-stat");
                 foreach(var line in game.RuleCopy) Text(card,line,"result-copy");
-                if(openingRules) Text(card,"Tap passengers to board, then press GO.","result-copy");
+                if(openingRules) Text(card,game is BridgeController?"Tap one or two people to select, then press GO. Planning does not use battery.":"Tap passengers to board, then press GO.","result-copy");
             }
             else if(helpRequested)
             {
@@ -136,7 +138,7 @@ namespace RiverCrossing.Levels
             {
                 Text(card,"Your crossing is paused.","result-copy");
                 if(PlayerPrefs.GetInt(game.Definition.CompletionKey,0)==1&&Controller.MinimumCrossings>0)
-                    Button(card,"TRY THE "+Controller.MinimumCrossings+"-CROSSING CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
+                    Button(card,"TRY THE "+Controller.MinimumCrossings+(game is BridgeController?"-MINUTE":"-CROSSING")+" CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
             }
             Button(card,openingRules?"START CROSSING  ›":"KEEP GOING  ›","resume-level",()=>game.SetPaused(false),"action-button");
             if(!helpRequested&&!openingRules) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");

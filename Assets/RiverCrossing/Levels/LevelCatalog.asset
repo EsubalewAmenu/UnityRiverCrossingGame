@@ -14,17 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.LevelCatalog
   levels:
   - number: 0
+    scoreInMinutes: 0
     title: Introduction
     sceneName: Level00_Introduction
   - number: 1
+    scoreInMinutes: 0
     title: The Original
     sceneName: Level01_TheOriginal
   - number: 2
+    scoreInMinutes: 0
     title: Missionaries and Cannibals
     sceneName: Level02_MissionariesAndCannibals
   - number: 3
+    scoreInMinutes: 0
     title: The Jealous Husbands
     sceneName: Level03_JealousHusbands
   - number: 4
+    scoreInMinutes: 0
     title: The Family Trip
     sceneName: Level04_FamilyTrip
+  - number: 5
+    scoreInMinutes: 1
+    title: The Bridge and Torch
+    sceneName: Level05_BridgeAndTorch

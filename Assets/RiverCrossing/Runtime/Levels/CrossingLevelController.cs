@@ -94,7 +94,7 @@ namespace RiverCrossing.Levels
             if(Paused||leaving||LandscapeOnly.Blocked) return;
             elapsed+=Mathf.Max(0,deltaTime); animationClock+=Mathf.Max(0,deltaTime);
             Advance(Mathf.Max(0,deltaTime));
-            boat.Animate(IsRowing,animationClock,ReducedMotion);
+            boat?.Animate(IsRowing,animationClock,ReducedMotion);
             AnimateActors();
             atmosphere?.Tick(animationClock,IsRowing,IsWalking,ReducedMotion);
             riverMaterial.SetFloat("_FlowTime",ReducedMotion?0:animationClock);
@@ -114,8 +114,8 @@ namespace RiverCrossing.Levels
                 traveller.transform.rotation=Quaternion.Euler(0,90,0);
                 traveller.Pose(false,false,false,0,true);
             }
-            boat.MoveBetween(leftMooring.position,rightMooring.position,0);
-            boat.Animate(false,0,true);
+            boat?.MoveBetween(leftMooring.position,rightMooring.position,0);
+            boat?.Animate(false,0,true);
             if(music!=null) music.UnPause(); if(ambience!=null) ambience.UnPause();
             Hud?.ResetPanels();
         }
@@ -128,7 +128,7 @@ namespace RiverCrossing.Levels
         }
         protected void CompleteLevel()
         {
-            CrossingRecords.Record(definition,this is IPuzzleLevel puzzle?puzzle.Crossings:1);
+            CrossingRecords.Record(definition,this is BridgeController bridge?bridge.Session.UsedMinutes:this is IPuzzleLevel puzzle?puzzle.Crossings:1);
             PlayerPrefs.SetInt(definition.CompletionKey,1); PlayerPrefs.Save();
             effects.PlayOneShot(arrivalChime); if(traveller!=null) traveller.transform.rotation=Quaternion.Euler(0,165,0);
         }

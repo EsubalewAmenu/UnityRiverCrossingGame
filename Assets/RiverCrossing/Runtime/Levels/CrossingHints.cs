@@ -10,6 +10,7 @@ namespace RiverCrossing.Levels
         private sealed class Node { public int mask,bank; public List<int> path; }
         public static Advice For(IPuzzleLevel level)
         {
+            if(level is BridgeController bridge)return bridge.Hint();
             if(level.Phase!=PuzzlePhase.Ready) return new Advice{nudge="Finish this crossing, or undo an unsafe arrival, before planning the next move.",move="Resume the game to finish the crossing."};
             if(level is RiverPuzzleController original)
             {
@@ -23,7 +24,7 @@ namespace RiverCrossing.Levels
             }
             return new Advice{nudge="Board the traveller before pressing GO.",move="Tap the traveller, then press GO."};
         }
-        public static int Minimum(CrossingLevelDefinition definition)=>definition.levelNumber==0?1:Solve(definition,0,0).remaining;
+        public static int Minimum(CrossingLevelDefinition definition)=>definition is BridgeDefinition?BridgeSession.Plan(0,0).minutes:definition.levelNumber==0?1:Solve(definition,0,0).remaining;
         private static Advice Solve(CrossingLevelDefinition definition,int mask,int bank)
         {
             var original=definition as RiverPuzzleDefinition; var population=definition as PopulationLevelDefinition;
@@ -85,7 +86,7 @@ namespace RiverCrossing.Levels
     }
     public static class CrossingRecords
     {
-        public static string Key(CrossingLevelDefinition definition)=>definition.CompletionKey+".BestCrossings";
+        public static string Key(CrossingLevelDefinition definition)=>definition.CompletionKey+(definition is BridgeDefinition?".BestMinutes":".BestCrossings");
         public static int Best(CrossingLevelDefinition definition)=>PlayerPrefs.GetInt(Key(definition),0);
         public static bool Record(CrossingLevelDefinition definition,int crossings)
         {

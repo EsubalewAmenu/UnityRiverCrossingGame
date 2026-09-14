@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level05_BridgeAndTorch
   capacity: 2
   jealousCouples: 0
   weightCapacityKg: 80

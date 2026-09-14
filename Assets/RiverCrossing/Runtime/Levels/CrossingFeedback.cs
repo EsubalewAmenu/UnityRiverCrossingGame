@@ -16,6 +16,7 @@ namespace RiverCrossing.Levels
             if(game.traveller!=null)actors.Add(game.traveller.transform);
             if(game is RiverPuzzleController original)foreach(var actor in original.passengers)actors.Add(actor.transform);
             if(game is PopulationCrossingController population)foreach(var actor in population.people)actors.Add(actor.transform);
+            if(game is BridgeController bridge)foreach(var actor in bridge.people)actors.Add(actor.transform);
             foreach(var actor in actors)rings.Add(Line("Selected passenger",.045f));
             seats=new[]{Line("Rower seat",.035f),Line("Passenger seat",.035f)};
             trails=new[]{Line("Boat wake",.035f),Line("Boat wake",.035f)};
@@ -35,6 +36,7 @@ namespace RiverCrossing.Levels
         }
         private bool Selected(Transform actor)
         {
+            if(game is BridgeController bridge)return bridge.Session.Selected(System.Array.IndexOf(bridge.people,actor.GetComponent<FerryPerson>()));
             if(game is PopulationCrossingController population){var person=actor.GetComponent<FerryPerson>();return person!=null&&population.Session.IsAboard(person.id);}
             if(game is RiverPuzzleController original){var passenger=actor.GetComponent<CrossingPassenger>();return passenger!=null?original.Session.SelectedItem==passenger.id:original.FarmerAboard||original.Animation==TripAnimation.Boarding;}
             return game is TutorialCrossing tutorial&&tutorial.Session.IsAboard;
@@ -47,6 +49,7 @@ namespace RiverCrossing.Levels
                 bool selected=Selected(actors[i]);rings[i].enabled=selected;if(!selected)continue;count++;
                 Ring(rings[i],actors[i].position+Vector3.up*.07f,.42f,.42f,new Color(1,.82f,.28f,.95f));
             }
+            if(game is BridgeController){if(walking&&clock-lastStep>.28f){sound.PlayOneShot(step);lastStep=clock;}return;}
             bool rower=count>0,passenger=count>1;
             if(game is RiverPuzzleController original){rower=original.FarmerAboard;passenger=original.Session.SelectedItem!=null;}
             bool terminal=game is IPuzzleLevel puzzle&&(puzzle.Phase==PuzzlePhase.Completed||puzzle.Phase==PuzzlePhase.Failed);

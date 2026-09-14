@@ -24,6 +24,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Level04_FamilyTrip.unity
     guid: 1114a308cfb1df6429124566864afbde
   - enabled: 1
+    path: Assets/Scenes/Level05_BridgeAndTorch.unity
+    guid: b8a47068ef515c345bb010d8c7f60ede
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
