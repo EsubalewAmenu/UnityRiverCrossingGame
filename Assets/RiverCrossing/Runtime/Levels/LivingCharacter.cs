@@ -29,7 +29,7 @@ namespace RiverCrossing.Levels
                 var t=renderer.transform; string n=t.name.ToLowerInvariant();
                 bool eye=n.Contains("eye")||n.Contains("pupil");
                 bool ear=n=="ear"||n=="soft ear"||n=="pointed ear"||n=="warm ear lining";
-                bool face=eye||n.Contains("brow")||ear||n=="head"||n=="nose"||n=="muzzle"||n=="hair"||n=="beard"||n.Contains("hat")||n=="friendly smile"||n=="forehead wool";
+                bool face=eye||n.Contains("brow")||ear||n=="head"||n=="nose"||n=="muzzle"||n.Contains("hair")||n=="beard"||n.Contains("hat")||n=="friendly smile"||n=="forehead wool";
                 if(face) t.SetParent(head,true);
                 if(eye&&t.gameObject.activeSelf) eyes.Add(new Part(t));
                 if(ear) ears.Add(new Part(t));

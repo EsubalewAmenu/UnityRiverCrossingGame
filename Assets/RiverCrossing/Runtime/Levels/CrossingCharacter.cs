@@ -9,7 +9,11 @@ namespace RiverCrossing.Levels
         public float idleOffset;
         private Vector3 bodyRest;
         private LivingCharacter life;
-        private void Awake() { bodyRest = body.localPosition; life=new LivingCharacter(body,"farmer"); }
+        private Transform skirt;
+        private void Awake() { bodyRest = body.localPosition; life=new LivingCharacter(body,"farmer");
+            Renderer shirt=null, skirtRenderer=null;
+            foreach(var renderer in body.GetComponentsInChildren<Renderer>()) { if(renderer.name=="Green shirt") shirt=renderer; if(renderer.name=="Skirt") skirtRenderer=renderer; }
+            if(skirtRenderer!=null) { skirt=skirtRenderer.transform; if(shirt!=null) skirtRenderer.sharedMaterial=shirt.sharedMaterial; } }
 
         public void Pose(bool seated, bool moving, bool celebrate, float clock, bool reducedMotion)
         {
@@ -21,6 +25,7 @@ namespace RiverCrossing.Levels
             float row = seated && moving && !reducedMotion ? Mathf.Sin(clock * 4) * 18 : 0;
             leftArm.localRotation = Quaternion.Euler(seated ? -58 + row : -swing, 0, celebrate ? -145 : -7);
             rightArm.localRotation = Quaternion.Euler(seated ? -58 + row : swing, 0, celebrate ? 145 : 7);
+            if(skirt!=null) skirt.localRotation=Quaternion.Euler(seated?-70:0,0,0);
             life?.Animate(clock+idleOffset,moving||celebrate,reducedMotion);
         }
 
