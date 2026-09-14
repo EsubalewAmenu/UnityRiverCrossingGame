@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+
+namespace RiverCrossing.Levels
+{
+    public enum FerryRole { Missionary, Cannibal }
+    /// <summary>Two-group ferry state. Loading is reversible; safety is checked on departure and arrival.</summary>
+    public sealed class PopulationCrossingSession
+    {
+        private readonly Dictionary<string,FerryRole> roles;
+        private readonly Dictionary<string,RiverBank> banks=new Dictionary<string,RiverBank>();
+        private readonly List<string> aboard=new List<string>();
+        private readonly Stack<Snapshot> history=new Stack<Snapshot>();
+        private string departureFailure;
+        private sealed class Snapshot { public Dictionary<string,RiverBank> banks; public RiverBank boat; public int crossings; }
+        public PuzzlePhase Phase { get; private set; }
+        public RiverBank BoatBank { get; private set; }
+        public int Capacity { get; }
+        public int Crossings { get; private set; }
+        public string FailureReason { get; private set; }
+        public IReadOnlyList<string> Aboard => aboard.AsReadOnly();
+        public int PassengerCount => banks.Count;
+        public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
+        public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
+        public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&aboard.Count<=Capacity;
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2)
+        {
+            if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
+            roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;
+            foreach(var pair in roles)
+            {
+                if(string.IsNullOrWhiteSpace(pair.Key)) throw new ArgumentException("Passenger IDs cannot be empty.");
+                banks.Add(pair.Key,RiverBank.Left);
+            }
+            Reset();
+        }
+        public RiverBank BankOf(string id)=>banks[id];
+        public bool IsAboard(string id)=>aboard.Contains(id);
+        public bool Toggle(string id)
+        {
+            if(Phase!=PuzzlePhase.Ready||id==null||!banks.ContainsKey(id)) return false;
+            if(aboard.Remove(id)) return true;
+            if(banks[id]!=BoatBank||aboard.Count>=Capacity) return false;
+            aboard.Add(id); return true;
+        }
+        public bool BeginTrip()
+        {
+            if(!CanGo) return false;
+            history.Push(new Snapshot{banks=new Dictionary<string,RiverBank>(banks),boat=BoatBank,crossings=Crossings});
+            departureFailure=UnsafeBank(RiverBank.Left,true)??UnsafeBank(RiverBank.Right,true);
+            Phase=PuzzlePhase.Travelling; return true;
+        }
+        public bool FinishTrip()
+        {
+            if(Phase!=PuzzlePhase.Travelling) return false;
+            BoatBank=BoatBank==RiverBank.Left?RiverBank.Right:RiverBank.Left;
+            foreach(string id in aboard) banks[id]=BoatBank;
+            aboard.Clear(); Crossings++;
+            FailureReason=departureFailure??UnsafeBank(RiverBank.Left,false)??UnsafeBank(RiverBank.Right,false);
+            Phase=FailureReason!=null?PuzzlePhase.Failed:DeliveredCount==PassengerCount?PuzzlePhase.Completed:PuzzlePhase.Ready;
+            return true;
+        }
+        private string UnsafeBank(RiverBank bank,bool excludeAboard)
+        {
+            int missionaries=0,cannibals=0;
+            foreach(var pair in banks)
+            {
+                if(pair.Value!=bank||(excludeAboard&&aboard.Contains(pair.Key))) continue;
+                if(roles[pair.Key]==FerryRole.Missionary) missionaries++; else cannibals++;
+            }
+            return missionaries>0&&cannibals>missionaries?
+                (bank==RiverBank.Left?"Left":"Right")+" bank: "+cannibals+" cannibals outnumber "+missionaries+" missionaries.":null;
+        }
+        public bool Undo()
+        {
+            if(!CanUndo) return false;
+            var previous=history.Pop(); foreach(var pair in previous.banks) banks[pair.Key]=pair.Value;
+            BoatBank=previous.boat; Crossings=previous.crossings; aboard.Clear(); Phase=PuzzlePhase.Ready; FailureReason=departureFailure=null; return true;
+        }
+        public void Reset()
+        {
+            foreach(string id in new List<string>(banks.Keys)) banks[id]=RiverBank.Left;
+            BoatBank=RiverBank.Left; Crossings=0; Phase=PuzzlePhase.Ready; aboard.Clear(); history.Clear(); FailureReason=departureFailure=null;
+        }
+    }
+}

@@ -19,3 +19,6 @@ MonoBehaviour:
   - number: 1
     title: The Original
     sceneName: Level01_TheOriginal
+  - number: 2
+    title: Missionaries and Cannibals
+    sceneName: Level02_MissionariesAndCannibals

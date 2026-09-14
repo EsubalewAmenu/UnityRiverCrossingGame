@@ -6,6 +6,7 @@ namespace RiverCrossing.Levels
     {
         public Transform visuals, seat, nearOar, farOar;
         public Transform cargoSeat;
+        public Transform companionSeat;
         public Renderer hull;
         private Material skinMaterial;
         public float TravelProgress { get; private set; }

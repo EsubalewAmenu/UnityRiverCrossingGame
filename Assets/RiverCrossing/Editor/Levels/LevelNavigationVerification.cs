@@ -61,17 +61,41 @@ namespace RiverCrossing.Editor.Levels
                     if(root.Q<Button>("crossing-action")==null) return;
                     if(puzzle.Session.Crossings!=0||puzzle.Session.Phase!=PuzzlePhase.Ready) throw new InvalidOperationException("Puzzle must start fresh.");
                     if(step==2) { Submit(root,"home-level"); step=3; return; }
-                    Directory.CreateDirectory("work/level02-verification");
-                    File.WriteAllText("work/level02-verification/navigation.txt","PASS: intro actor raycasts; Home → landing → Level 0; intro completion → Next Level → Level 1; Level 1 Home → landing → Level 1; fresh level state.\n");
-                    Debug.Log("LEVEL NAVIGATION VERIFICATION PASSED.");
-                    Application.runInBackground=oldBackground;
-                    EditorApplication.update-=Tick;
+                    bool had=PlayerPrefs.HasKey(puzzle.definition.CompletionKey); int saved=PlayerPrefs.GetInt(puzzle.definition.CompletionKey);
+                    try
+                    {
+                        foreach(string item in new string[]{"sheep",null,"wolf","sheep","cabbage",null,"sheep"})
+                        {
+                            puzzle.TapFarmer(); puzzle.Tick(puzzle.definition.boardingDuration+.1f);
+                            if(item!=null) { puzzle.SelectPassenger(item); puzzle.Tick(puzzle.definition.boardingDuration+.1f); }
+                            puzzle.PrimaryAction(); puzzle.Tick(1); puzzle.Tick(puzzle.definition.crossingDuration+.1f); puzzle.Tick(puzzle.definition.disembarkingDuration+.1f);
+                        }
+                        if(puzzle.Phase!=PuzzlePhase.Completed) throw new InvalidOperationException("Original solution failed.");
+                        puzzle.hud.Refresh(); Submit(root,"next-level"); step=5;
+                    }
+                    finally { if(had) PlayerPrefs.SetInt(puzzle.definition.CompletionKey,saved); else PlayerPrefs.DeleteKey(puzzle.definition.CompletionKey); PlayerPrefs.Save(); }
                 }
                 else if(step==3)
                 {
                     var menu=UnityEngine.Object.FindFirstObjectByType<LandingPage>(); if(menu==null) return;
                     var root=menu.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("play-button")==null) return;
                     Submit(root,"play-button"); Submit(root,"level-1"); step=4;
+                }
+                else if(step==5||step==7)
+                {
+                    var ferry=UnityEngine.Object.FindFirstObjectByType<PopulationCrossingController>(); if(ferry==null) return;
+                    var root=ferry.hud.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("crossing-action")==null) return;
+                    if(ferry.Crossings!=0||ferry.Phase!=PuzzlePhase.Ready||ferry.PassengerCount!=6) throw new InvalidOperationException("Level 2 did not start fresh.");
+                    if(step==5) { Submit(root,"home-level"); step=6; return; }
+                    Directory.CreateDirectory("work/missionaries-verification");
+                    File.WriteAllText("work/missionaries-verification/navigation.txt","PASS: Home and menu selection for levels 0, 1 and 2; intro completion to Level 1; Original completion to Level 2; all scenes start fresh.\n");
+                    Application.runInBackground=oldBackground; EditorApplication.update-=Tick;
+                }
+                else if(step==6)
+                {
+                    var menu=UnityEngine.Object.FindFirstObjectByType<LandingPage>(); if(menu==null) return;
+                    var root=menu.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("play-button")==null) return;
+                    Submit(root,"play-button"); Submit(root,"level-2"); step=7;
                 }
             }
             catch(Exception e) { Debug.LogException(e); Application.runInBackground=oldBackground; EditorApplication.update-=Tick; }

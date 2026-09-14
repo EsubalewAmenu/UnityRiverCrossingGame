@@ -1,0 +1,132 @@
+using System.Collections.Generic;
+using UnityEngine;
+namespace RiverCrossing.Levels
+{
+    public enum FerryAnimation { Idle, Loading, Turning, Rowing, Landing }
+    public sealed class PopulationCrossingController : CrossingLevelController,IPuzzleLevel
+    {
+        public PuzzleHud hud;
+        public FerryPerson[] people;
+        public PopulationCrossingSession Session { get; private set; }
+        public FerryAnimation Animation { get; private set; }
+        private Vector3[] starts;
+        private string changed;
+        private string[] crew;
+        private RiverBank departure,destination;
+        private Quaternion turnStart;
+        public PopulationLevelDefinition Puzzle => (PopulationLevelDefinition)definition;
+        public CrossingLevelDefinition Definition=>definition;
+        public PuzzlePhase Phase=>Session.Phase;
+        public int DeliveredCount=>Session.DeliveredCount;
+        public int PassengerCount=>Session.PassengerCount;
+        public int Crossings=>Session.Crossings;
+        public bool CanGo=>Session.CanGo&&Animation==FerryAnimation.Idle&&!Paused&&!LandscapeOnly.Blocked;
+        public bool CanUndo=>Session.CanUndo&&Animation==FerryAnimation.Idle&&!Paused;
+        public string CounterNoun=>"PEOPLE";
+        public string FailureReason=>Session.FailureReason;
+        public string FailureAdvice=>"On each bank, missionaries must never be outnumbered. A bank with no missionaries is safe.";
+        public string CompletionCopy=>"All three missionaries and all three cannibals\nare safely on the right bank.";
+        public string CapacityCopy=>"BOAT CAPACITY: 2 PEOPLE";
+        public string[] RuleCopy=>new[]{"If cannibals outnumber missionaries on either bank, the missionaries are eaten.","A bank with no missionaries is safe.","At least one person must be in the boat. Either group can row."};
+        public string[] HelpCopy=>new[]{"Blue M badges are missionaries. Red C badges are cannibals.","Tap one or two people to board. Tap an aboard person to step off. If both seats are taken, unload someone first.","Press GO to cross. Everyone steps ashore on arrival. UNDO takes back the last crossing."};
+        protected override ICrossingHud Hud=>hud;
+        protected override bool IsFinished=>Phase==PuzzlePhase.Completed||Phase==PuzzlePhase.Failed;
+        protected override bool IsRowing=>Animation==FerryAnimation.Rowing;
+        protected override bool IsWalking=>Animation==FerryAnimation.Loading||Animation==FerryAnimation.Landing;
+        protected override bool IsSeated=>false;
+        protected override bool IsCelebrating=>Phase==PuzzlePhase.Completed;
+        protected override void Awake() { Session=Puzzle.CreateSession(); starts=new Vector3[people.Length]; base.Awake(); }
+        protected override void BindHud()=>hud.Bind(this);
+        protected override void HandleHit(Collider hit)
+        {
+            var person=hit.GetComponentInParent<FerryPerson>(); if(person!=null) TapPerson(person.id);
+        }
+        private Transform Seat(int index)=>index==0?boat.seat:boat.companionSeat;
+        private Vector3 Mooring(RiverBank bank)=>(bank==RiverBank.Left?leftMooring:rightMooring).position;
+        private int SeatIndex(string id)
+        { for(int i=0;i<Session.Aboard.Count;i++) if(Session.Aboard[i]==id) return i; return -1; }
+        public void TapPerson(string id)
+        {
+            if(Paused||leaving||LandscapeOnly.Blocked||Animation!=FerryAnimation.Idle||!Session.Toggle(id)) return;
+            changed=id;
+            for(int i=0;i<people.Length;i++)
+            {
+                starts[i]=people[i].transform.position;
+                if(Session.IsAboard(people[i].id)||people[i].id==changed) people[i].transform.SetParent(null,true);
+            }
+            elapsed=0; Animation=FerryAnimation.Loading;
+        }
+        public override void PrimaryAction()
+        {
+            if(!CanGo||leaving||!Session.BeginTrip()) return;
+            crew=new List<string>(Session.Aboard).ToArray(); departure=Session.BoatBank; destination=departure==RiverBank.Left?RiverBank.Right:RiverBank.Left;
+            turnStart=boat.transform.rotation; elapsed=0; Animation=FerryAnimation.Turning;
+        }
+        protected override void Advance(float deltaTime)
+        {
+            if(Animation==FerryAnimation.Loading)
+            {
+                float t=Mathf.Clamp01(elapsed/definition.boardingDuration);
+                for(int i=0;i<people.Length;i++)
+                {
+                    int seat=SeatIndex(people[i].id);
+                    if(seat>=0||people[i].id==changed) MoveArc(people[i].transform,starts[i],seat>=0?Seat(seat).position:people[i].Slot(Session.BoatBank),t,.16f);
+                    if(t>=1) { if(seat>=0) people[i].Sit(Seat(seat)); else if(people[i].id==changed) people[i].Place(Session.BoatBank); }
+                }
+                if(t>=1) { Animation=FerryAnimation.Idle; changed=null; }
+            }
+            else if(Animation==FerryAnimation.Turning)
+            {
+                float t=Mathf.Clamp01(elapsed/.85f);
+                boat.transform.rotation=Quaternion.Slerp(turnStart,Quaternion.Euler(0,departure==RiverBank.Left?0:180,0),Mathf.SmoothStep(0,1,t));
+                if(t>=1) { Animation=FerryAnimation.Rowing; elapsed=0; }
+            }
+            else if(Animation==FerryAnimation.Rowing)
+            {
+                float t=Mathf.Clamp01(elapsed/definition.crossingDuration); boat.MoveBetween(Mooring(departure),Mooring(destination),t);
+                if(t>=1)
+                {
+                    for(int i=0;i<people.Length;i++) if(Session.IsAboard(people[i].id)) { people[i].transform.SetParent(null,true); starts[i]=people[i].transform.position; }
+                    Animation=FerryAnimation.Landing; elapsed=0;
+                }
+            }
+            else if(Animation==FerryAnimation.Landing)
+            {
+                float t=Mathf.Clamp01(elapsed/definition.disembarkingDuration);
+                for(int i=0;i<people.Length;i++) if(Session.IsAboard(people[i].id)) MoveArc(people[i].transform,starts[i],people[i].Slot(destination),t,.16f);
+                if(t>=1)
+                {
+                    Session.FinishTrip(); Animation=FerryAnimation.Idle;
+                    foreach(var person in people) person.Place(Session.BankOf(person.id)); crew=null;
+                    if(Phase==PuzzlePhase.Completed) CompleteLevel();
+                }
+            }
+            Progress=DeliveredCount/(float)PassengerCount;
+        }
+        protected override void AnimateActors()
+        {
+            foreach(var person in people)
+            {
+                int index=SeatIndex(person.id);
+                bool seated=index>=0&&(Animation==FerryAnimation.Idle||Animation==FerryAnimation.Turning||Animation==FerryAnimation.Rowing);
+                bool walking=(Animation==FerryAnimation.Loading&&(index>=0||person.id==changed))||(Animation==FerryAnimation.Landing&&index>=0);
+                person.Character.Pose(seated,walking||(seated&&index==0&&IsRowing),IsCelebrating,animationClock,ReducedMotion);
+                if(seated&&index==0) person.Character.HoldOars(boat);
+                person.FaceBadge(levelCamera);
+            }
+        }
+        public override void Restart()
+        {
+            Session.Reset(); Animation=FerryAnimation.Idle; changed=null; crew=null; base.Restart(); boat.transform.rotation=Quaternion.identity;
+            foreach(var person in people) { person.Place(RiverBank.Left); person.Character.Pose(false,false,false,0,true); person.FaceBadge(levelCamera); }
+        }
+        public void Undo()
+        {
+            if(!CanUndo||leaving||!Session.Undo()) return;
+            changed=null; crew=null; elapsed=0;
+            boat.transform.rotation=Quaternion.Euler(0,Session.BoatBank==RiverBank.Left?0:180,0); boat.MoveBetween(Mooring(Session.BoatBank),Mooring(Session.BoatBank),0);
+            foreach(var person in people) { person.Place(Session.BankOf(person.id)); person.Character.Pose(false,false,false,0,true); person.FaceBadge(levelCamera); }
+            Progress=DeliveredCount/(float)PassengerCount; hud.ResetPanels();
+        }
+    }
+}

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RiverCrossing.Levels
 {
     public enum TripAnimation { Idle, Boarding, Unboarding, LoadingCargo, UnloadingCargo, Turning, Rowing, Landing }
-    public sealed class RiverPuzzleController : CrossingLevelController
+    public sealed class RiverPuzzleController : CrossingLevelController, IPuzzleLevel
     {
         public PuzzleHud hud;
         public CrossingPassenger[] passengers;
@@ -13,6 +13,27 @@ namespace RiverCrossing.Levels
         public bool FarmerAboard { get; private set; }
         public bool CanGo => FarmerAboard && Animation==TripAnimation.Idle && Session.Phase==PuzzlePhase.Ready && !Paused;
         public bool CanLoad => Animation==TripAnimation.Idle && Session.Phase==PuzzlePhase.Ready && !Paused && !leaving;
+        public CrossingLevelDefinition Definition => definition;
+        public PuzzlePhase Phase => Session.Phase;
+        public int DeliveredCount => Session.DeliveredCount;
+        public int PassengerCount => Session.PassengerCount;
+        public int Crossings => Session.Crossings;
+        public bool CanUndo => Session.CanUndo&&Animation==TripAnimation.Idle&&!Paused;
+        public string CounterNoun => "ITEMS";
+        public string FailureReason => Session.FailureReason;
+        public string FailureAdvice => "The farmer protects the items only on his own bank.";
+        public string CapacityCopy => "BOAT CAPACITY: FARMER + 1 ITEM";
+        public string[] RuleCopy => System.Array.ConvertAll(Puzzle.unattendedRules,r=>r.explanation);
+        public string[] HelpCopy => new[]{"Tap the farmer and one item to board, in either order.","Tap an aboard passenger to step off. Choose another item to swap the load.","Press GO when the farmer is seated. You can return alone. UNDO takes back the last crossing."};
+        public string CompletionCopy
+        {
+            get
+            {
+                string company="Farmer";
+                for(int i=0;i<Puzzle.passengers.Length;i++) company+=(i==Puzzle.passengers.Length-1?" and ":", ")+Puzzle.passengers[i].displayName.ToLowerInvariant();
+                return company+".\nAll together on the right bank.";
+            }
+        }
         private CrossingPassenger cargo;
         private string pendingCargo;
         private Vector3 cargoStart,farmerStart;

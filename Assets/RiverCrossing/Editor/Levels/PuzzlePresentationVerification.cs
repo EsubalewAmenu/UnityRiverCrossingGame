@@ -47,7 +47,7 @@ namespace RiverCrossing.Editor.Levels
                 if(step==0)
                 {
                     Bounds("puzzle-paused"); capture.Save("work/level02-verification/08-rules.png"); Submit("resume-level");
-                    Require(!game.Paused,"Rules resume the game"); capture.Dispose(); capture=new LevelRenderCapture(game,ui,720,1280);
+                    Require(!game.Paused,"Rules resume the game"); capture.Dispose(); capture=new LevelRenderCapture(game,ui,1920,1080);
                 }
                 else if(step==1)
                 {

@@ -6,6 +6,7 @@ namespace RiverCrossing.Levels
     public sealed class CrossingCharacter : MonoBehaviour
     {
         public Transform leftArm, rightArm, leftLeg, rightLeg, body;
+        public float idleOffset;
         private Vector3 bodyRest;
         private LivingCharacter life;
         private void Awake() { bodyRest = body.localPosition; life=new LivingCharacter(body,"farmer"); }
@@ -20,7 +21,7 @@ namespace RiverCrossing.Levels
             float row = seated && moving && !reducedMotion ? Mathf.Sin(clock * 4) * 18 : 0;
             leftArm.localRotation = Quaternion.Euler(seated ? -58 + row : -swing, 0, celebrate ? -145 : -7);
             rightArm.localRotation = Quaternion.Euler(seated ? -58 + row : swing, 0, celebrate ? 145 : 7);
-            life?.Animate(clock,moving||celebrate,reducedMotion);
+            life?.Animate(clock+idleOffset,moving||celebrate,reducedMotion);
         }
 
         public void HoldOars(CrossingBoat boat)
@@ -32,7 +33,8 @@ namespace RiverCrossing.Levels
         {
             var hand=arm.Find("Hand"); if(hand==null) return;
             Vector3 rest=hand.localPosition, delta=target-arm.position;
-            float length=Mathf.Sqrt(Mathf.Max(.01f,delta.sqrMagnitude-rest.x*rest.x-rest.z*rest.z));
+            float worldScale=Mathf.Max(.01f,arm.parent.lossyScale.x);
+            float length=Mathf.Sqrt(Mathf.Max(.01f,delta.sqrMagnitude/(worldScale*worldScale)-rest.x*rest.x-rest.z*rest.z));
             arm.localScale=new Vector3(1,length/Mathf.Max(.01f,Mathf.Abs(rest.y)),1);
             arm.rotation=Quaternion.FromToRotation(hand.position-arm.position,delta)*arm.rotation;
         }

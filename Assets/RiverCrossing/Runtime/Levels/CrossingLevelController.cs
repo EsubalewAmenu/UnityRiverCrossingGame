@@ -65,6 +65,7 @@ namespace RiverCrossing.Levels
         protected virtual void Start() => BindHud();
         protected virtual void Update()
         {
+            if(LandscapeOnly.Blocked) return;
             FrameCamera();
             if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame&&!leaving) SetPaused(!Paused);
             if(!Paused&&!leaving)
@@ -84,21 +85,30 @@ namespace RiverCrossing.Levels
         }
         public void Tick(float deltaTime)
         {
-            if(Paused||leaving) return;
+            if(Paused||leaving||LandscapeOnly.Blocked) return;
             elapsed+=Mathf.Max(0,deltaTime); animationClock+=Mathf.Max(0,deltaTime);
             Advance(Mathf.Max(0,deltaTime));
-            traveller.Pose(IsSeated,IsWalking||IsRowing,IsCelebrating,animationClock,ReducedMotion);
             boat.Animate(IsRowing,animationClock,ReducedMotion);
-            if(IsSeated) traveller.HoldOars(boat);
+            AnimateActors();
             riverMaterial.SetFloat("_FlowTime",ReducedMotion?0:animationClock);
+        }
+        protected virtual void AnimateActors()
+        {
+            if(traveller==null) return;
+            traveller.Pose(IsSeated,IsWalking||IsRowing,IsCelebrating,animationClock,ReducedMotion);
+            if(IsSeated) traveller.HoldOars(boat);
         }
         public virtual void Restart()
         {
             elapsed=animationClock=Progress=0; Paused=false;
-            traveller.transform.SetParent(null,true); traveller.transform.position=leftLanding.position;
-            traveller.transform.rotation=Quaternion.Euler(0,90,0);
+            if(traveller!=null)
+            {
+                traveller.transform.SetParent(null,true); traveller.transform.position=leftLanding.position;
+                traveller.transform.rotation=Quaternion.Euler(0,90,0);
+                traveller.Pose(false,false,false,0,true);
+            }
             boat.MoveBetween(leftMooring.position,rightMooring.position,0);
-            traveller.Pose(false,false,false,0,true); boat.Animate(false,0,true);
+            boat.Animate(false,0,true);
             if(music!=null) music.UnPause(); if(ambience!=null) ambience.UnPause();
             Hud?.ResetPanels();
         }
@@ -112,7 +122,7 @@ namespace RiverCrossing.Levels
         protected void CompleteLevel()
         {
             PlayerPrefs.SetInt(definition.CompletionKey,1); PlayerPrefs.Save();
-            effects.PlayOneShot(arrivalChime); traveller.transform.rotation=Quaternion.Euler(0,165,0);
+            effects.PlayOneShot(arrivalChime); if(traveller!=null) traveller.transform.rotation=Quaternion.Euler(0,165,0);
         }
         protected static void MoveArc(Transform actor,Vector3 from,Vector3 to,float progress,float height)
         {

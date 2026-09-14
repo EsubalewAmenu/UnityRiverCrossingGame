@@ -75,9 +75,9 @@ namespace RiverCrossing.Editor.Levels
 
                 steps.Enqueue(()=>{ Save("05-return"); game.Tick(4); Settle(); game.Restart(); Submit("rules-button"); });
 
-                steps.Enqueue(()=>{ Save("06-rules"); Submit("resume-level"); capture.Dispose(); capture=new LevelRenderCapture(game,ui,720,1280); });
+                steps.Enqueue(()=>{ Save("06-rules"); Submit("resume-level"); capture.Dispose(); capture=new LevelRenderCapture(game,ui,1920,1080); });
 
-                steps.Enqueue(()=>{ Save("07-portrait"); CheckToolbar(); File.WriteAllText(Folder+"result.txt","PASS: farmer-first and item-first boarding wait indefinitely; GO requires farmer; cargo swap/unload; no predation before GO; 180-degree return turn; hands at oar grips in both directions; both hazards; undo; pause; restart; seven-trip solution; one GO control; no guidance labels; Help pause/resume; top-right Undo; idle motion, reduced-motion reset and pause; portrait toolbar bounds; Rules UI.\n"); Cleanup(); });
+                steps.Enqueue(()=>{ Save("07-landscape-hd"); CheckToolbar(); File.WriteAllText(Folder+"result.txt","PASS: farmer-first and item-first boarding wait indefinitely; GO requires farmer; cargo swap/unload; no predation before GO; 180-degree return turn; hands at oar grips in both directions; both hazards; undo; pause; restart; seven-trip solution; one GO control; no guidance labels; Help pause/resume; top-right Undo; idle motion, reduced-motion reset and pause; landscape toolbar bounds; Rules UI.\n"); Cleanup(); });
 
                 lastFrame=Time.frameCount; due=EditorApplication.timeSinceStartup+3; EditorApplication.update+=Update;
 

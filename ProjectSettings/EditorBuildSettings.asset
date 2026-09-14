@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Level01_TheOriginal.unity
     guid: 63d505083482d5c4c893f0c43637ecc5
   - enabled: 1
+    path: Assets/Scenes/Level02_MissionariesAndCannibals.unity
+    guid: e7eb2ff42f5c8ee48a1f786b52fd1d6e
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:

@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.6
   disembarkingDuration: 0.95
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level02_MissionariesAndCannibals
   passengers:
   - id: wolf
     displayName: Wolf
