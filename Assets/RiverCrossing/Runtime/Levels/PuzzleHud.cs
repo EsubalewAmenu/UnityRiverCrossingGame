@@ -11,9 +11,7 @@ namespace RiverCrossing.Levels
         private UIDocument document;
         private VisualElement root,safe,overlay,card,fill;
         private Label status,manifest,counter;
-        private Button cross,undo;
-        private Button[] choices;
-        private Label[] choiceDetails;
+        private Button cross;
         private bool lastPaused,rulesRequested,terminal;
         private PuzzlePhase lastPhase=(PuzzlePhase)(-1);
         public bool HasFocusedButton => root?.focusController?.focusedElement is Button;
@@ -34,23 +32,12 @@ namespace RiverCrossing.Levels
             Button(tools,"RULES","rules-button",()=>{ rulesRequested=true; game.SetPaused(true); },"utility-button");
             Button(tools,"II","pause-level",()=>game.SetPaused(true),"utility-button");
             var info=Box(safe,"instruction-card"); info.pickingMode=PickingMode.Ignore;
-            Text(info,"ONE FARMER. ONE ITEM. THINK AHEAD.","instruction-title");
+            Text(info,"PACK THE BOAT. PLAN YOUR CROSSING.","instruction-title");
             status=Text(info,"","instruction-description");
             var bottom=Box(safe,"puzzle-controls");
             manifest=Text(bottom,"","cargo-manifest");
-            var row=Box(bottom,"passenger-choices");
-            choices=new Button[game.Puzzle.passengers.Length+1]; choiceDetails=new Label[choices.Length];
-            for(int i=0;i<choices.Length;i++)
-            {
-                string id=i==0?null:game.Puzzle.passengers[i-1].id;
-                var button=Button(row,"","passenger-"+(id??"none"),()=>game.SelectPassenger(id),"passenger-choice");
-                Text(button,id==null?"FARMER ONLY":game.Puzzle.NameOf(id).ToUpperInvariant(),"passenger-name");
-                choiceDetails[i]=Text(button,"","passenger-location"); choices[i]=button;
-            }
-            var actions=Box(bottom,"puzzle-actions");
-            undo=Button(actions,"↶ UNDO","undo-crossing",game.Undo,"small-action");
-            cross=Button(actions,"CROSS TO RIGHT  ›","crossing-action",game.PrimaryAction,"action-button");
-            Button(actions,"↻ RESTART","restart-level",game.Restart,"small-action");
+            cross=Button(bottom,"GO","crossing-action",game.PrimaryAction,"action-button");
+            Text(bottom,"Tap a passenger to board · Tap again to step off","input-caption");
             overlay=Box(root,"tutorial-overlay"); overlay.style.display=DisplayStyle.None;
             root.RegisterCallback<KeyDownEvent>(TrapFocus,TrickleDown.TrickleDown);
             Refresh();
@@ -76,21 +63,13 @@ namespace RiverCrossing.Levels
             var session=game.Session;
             fill.style.width=Length.Percent(game.Progress*100);
             counter.text=session.DeliveredCount+" / "+session.PassengerCount+" ITEMS ACROSS  ·  "+session.Crossings+" CROSSINGS";
-            bool ready=session.Phase==PuzzlePhase.Ready&&!game.Paused;
-            cross.SetEnabled(ready); undo.SetEnabled(ready&&session.CanUndo);
-            cross.text=session.Phase==PuzzlePhase.Travelling?"CROSSING…":session.FarmerBank==RiverBank.Left?"CROSS TO RIGHT  ›":"‹  CROSS TO LEFT";
-            status.text=session.Phase==PuzzlePhase.Travelling?
-                (game.Animation==TripAnimation.Boarding?"All aboard!":game.Animation==TripAnimation.Landing?"Stepping ashore…":"Keep an eye on the unattended bank."):
-                "Choose one item, or take the farmer back alone.";
+            cross.SetEnabled(game.CanGo); cross.text="GO";
+            status.text=session.Phase==PuzzlePhase.Travelling?"Across the river we go…":
+                game.Animation!=TripAnimation.Idle?"Getting settled…":
+                !game.FarmerAboard?"Tap the farmer to board. Choose an item, then press GO.":
+                "Ready when you are. Tap an item to change the load, then GO.";
             string cargo=session.Phase==PuzzlePhase.Travelling?session.TravellingItem:session.SelectedItem;
-            manifest.text=cargo==null?"BOAT: FARMER  +  EMPTY ITEM SEAT":"BOAT: FARMER  +  "+game.Puzzle.NameOf(cargo).ToUpperInvariant();
-            for(int i=0;i<choices.Length;i++)
-            {
-                string id=i==0?null:game.Puzzle.passengers[i-1].id;
-                choices[i].SetEnabled(ready&&(id==null||session.CanSelect(id)));
-                choices[i].EnableInClassList("chosen",cargo==id);
-                choiceDetails[i].text=id==null?"No item aboard":cargo==id?"Selected":session.BankOf(id)==RiverBank.Left?"Left bank":"Right bank";
-            }
+            manifest.text=(game.FarmerAboard?"FARMER ABOARD":"FARMER ON BANK")+"  ·  "+(cargo==null?"EMPTY CARGO SEAT":game.Puzzle.NameOf(cargo).ToUpperInvariant());
             if(session.Phase!=lastPhase)
             {
                 lastPhase=session.Phase;
@@ -144,6 +123,7 @@ namespace RiverCrossing.Levels
                 Text(card,"The farmer keeps his bank safe. You may cross alone and bring items back.","result-copy");
             }
             else Text(card,"Your crossing is paused.","result-copy");
+            Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
             Button(card,"KEEP GOING  ›","resume-level",()=>game.SetPaused(false),"action-button");
             Button(card,"BACK TO THE RIVERBANK","pause-home",game.GoToMenu,"secondary-button"); FocusFirst();
         }

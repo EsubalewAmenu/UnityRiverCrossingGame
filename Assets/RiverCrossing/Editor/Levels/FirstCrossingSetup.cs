@@ -14,7 +14,7 @@ namespace RiverCrossing.Editor.Levels
 {
     public static class FirstCrossingSetup
     {
-        public const string ScenePath = "Assets/Scenes/Level01_FirstCrossing.unity";
+        public const string ScenePath = "Assets/Scenes/Level00_Introduction.unity";
 
         [MenuItem("River Crossing/Levels/Polish First Crossing Camera")]
         public static void Polish()
@@ -179,6 +179,7 @@ namespace RiverCrossing.Editor.Levels
             var controllerObject=new GameObject("Level 01 Controller",typeof(TutorialCrossing));
             var controller=controllerObject.GetComponent<TutorialCrossing>();
             var definition=ScriptableObject.CreateInstance<CrossingLevelDefinition>();
+            definition.levelNumber=0; definition.completionId="Level1";
             AssetDatabase.CreateAsset(definition,"Assets/RiverCrossing/Levels/Level01.asset");
             controller.definition=definition; controller.traveller=traveller; controller.boat=boat; controller.levelCamera=camera;
             controller.leftLanding=Anchor("Left traveller start",new Vector3(-6.85f,.34f,0));
@@ -271,7 +272,7 @@ namespace RiverCrossing.Editor.Levels
             {
                 var landing=root.GetComponent<LandingPage>(); if(landing==null) continue;
                 var serialized=new SerializedObject(landing);
-                serialized.FindProperty("firstLevelScene").stringValue="Level01_FirstCrossing";
+                serialized.FindProperty("firstLevelScene").stringValue="Level00_Introduction";
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
             EditorSceneManager.SaveScene(landingScene);

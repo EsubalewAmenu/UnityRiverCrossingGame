@@ -116,14 +116,14 @@ namespace RiverCrossing
             Text(copy, "Start simple. Help a traveller reach the other side.", "muted-copy");
             var grid = Element(dialog, "level-grid");
             VisualElement row = null;
-            for (int i = 1; i <= 12; i++)
+            for (int i = 0; i < 12; i++)
             {
-                if ((i - 1) % 6 == 0) row = Element(grid, "level-row");
+                if (i % 6 == 0) row = Element(grid, "level-row");
                 int number = i;
                 var entry = levelCatalog != null ? levelCatalog.Find(number) : null;
-                bool available = entry != null ? Application.CanStreamedLevelBeLoaded(entry.sceneName) : number == 1;
-                bool completed = PlayerPrefs.GetInt("RiverCrossing.Progress.Level" + number, 0) == 1;
-                string caption = !available ? "LOCKED" : completed ? "REPLAY" : number == 1 ? "START HERE" : "PLAY";
+                bool available = entry != null ? Application.CanStreamedLevelBeLoaded(entry.sceneName) : number == 0;
+                bool completed = PlayerPrefs.GetInt("RiverCrossing.Progress.Level" + (number + 1), 0) == 1;
+                string caption = !available ? "LOCKED" : completed ? "REPLAY" : number == 0 ? "INTRO" : "PLAY";
                 var tile = ActionButton(row, number + "\n" + caption, "level-tile", () => OpenLevel(number));
                 tile.name = "level-" + i;
                 tile.tooltip = entry != null ? entry.title : "More crossings coming soon";
@@ -154,7 +154,7 @@ namespace RiverCrossing
             var entry = levelCatalog != null ? levelCatalog.Find(number) : null;
             if (entry != null && Application.CanStreamedLevelBeLoaded(entry.sceneName))
                 SceneManager.LoadSceneAsync(entry.sceneName);
-            else if (number == 1) OpenFirstLevel();
+            else if (number == 0) OpenFirstLevel();
         }
 
         public void OpenSettings()
@@ -179,9 +179,9 @@ namespace RiverCrossing
         public void OpenHelp()
         {
             OpenDialog("A BOAT. A RIVER. A LITTLE LOGIC.", "Get everyone safely to the other side.", "help-dialog");
-            HelpRow("01", "Get on board", "Tap the traveller on the left bank to help him into the boat.");
-            HelpRow("02", "Cross the river", "Tap the boat to row across. You can also use the green action button.");
-            HelpRow("03", "Step ashore", "Tap the traveller again at the dock to finish the crossing.");
+            HelpRow("01", "Get on board", "Tap the farmer and an item to board. They will wait for you.");
+            HelpRow("02", "Ready? GO!", "Change the load by tapping items. Press GO when the farmer is seated.");
+            HelpRow("03", "Arrive safely", "Passengers step ashore automatically. Keep both banks safe and bring items back when needed.");
             Text(dialog, "Level 1 teaches the basics. Later crossings will introduce passengers and puzzles.", "panel-note");
             ActionButton(dialog, "GOT IT", "primary-button", CloseDialog);
         }

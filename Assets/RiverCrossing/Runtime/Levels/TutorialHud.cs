@@ -11,7 +11,8 @@ namespace RiverCrossing.Levels
         private TutorialCrossing game;
         private VisualElement root, safe, fill, overlay, card, steps;
         private Label instruction, description, levelLabel;
-        private Button primary, cue;
+        private Button primary;
+        private Label cue;
         private CrossingPhase lastPhase = (CrossingPhase)(-1);
         private bool lastPaused, showingWin;
         private float hintUntil;
@@ -45,7 +46,7 @@ namespace RiverCrossing.Levels
             info.pickingMode = PickingMode.Ignore;
             instruction = Label(info, "", "instruction-title");
             description = Label(info, "", "instruction-description");
-            cue = Button(safe, "TAP THE TRAVELLER\n▼", "world-cue", game.PrimaryAction);
+            cue = Label(safe, "TAP THE FARMER\n▼", "world-cue");
             cue.AddToClassList("world-cue");
             var bottom = Box(safe, "bottom-controls");
             bottom.pickingMode = PickingMode.Ignore;
@@ -55,7 +56,7 @@ namespace RiverCrossing.Levels
             Label(steps, "3  ARRIVE", "step");
             primary = Button(bottom, "BOARD THE BOAT  ›", "crossing-action", game.PrimaryAction);
             primary.AddToClassList("action-button");
-            Label(bottom, "TAP THE HIGHLIGHTED OBJECT OR USE THE BUTTON", "input-caption");
+            Label(bottom, "TAP THE FARMER TO BOARD, THEN PRESS GO", "input-caption");
             overlay = Box(root, "tutorial-overlay");
             overlay.style.display = DisplayStyle.None;
             root.RegisterCallback<KeyDownEvent>(TrapFocus, TrickleDown.TrickleDown);
@@ -94,7 +95,7 @@ namespace RiverCrossing.Levels
                 {
                     case CrossingPhase.AwaitingBoarding: SetCopy("A SMALL STEP. A NEW ADVENTURE.", "Tap the traveller to get into the boat.", "BOARD THE BOAT  ›", "TAP THE TRAVELLER\n▼", 0); break;
                     case CrossingPhase.Boarding: SetCopy("ALL ABOARD!", "Your traveller is getting into the boat.", "BOARDING…", "", 0); break;
-                    case CrossingPhase.Aboard: SetCopy("READY WHEN YOU ARE", "Tap the boat to row to the right bank.", "CROSS THE RIVER  ›", "TAP THE BOAT\n▼", 1); break;
+                    case CrossingPhase.Aboard: SetCopy("READY WHEN YOU ARE", "Press GO when you are ready to cross.", "CROSS THE RIVER  ›", "TAP THE BOAT\n▼", 1); break;
                     case CrossingPhase.Crossing: SetCopy("YOU'RE ON YOUR WAY", "One little boat. One big adventure.", "CROSSING…", "", 1); break;
                     case CrossingPhase.Arrived: SetCopy("THE OTHER SIDE!", "Tap the traveller to step onto the right bank.", "STEP ASHORE  ›", "TAP TO STEP ASHORE\n▼", 2); break;
                     case CrossingPhase.Disembarking: SetCopy("A SAFE LANDING", "Just a few steps to finish your first crossing.", "STEPPING ASHORE…", "", 2); break;
@@ -104,8 +105,9 @@ namespace RiverCrossing.Levels
             if (temporaryHint != null && Time.unscaledTime < hintUntil) description.text = temporaryHint;
             else if (temporaryHint != null) { temporaryHint = null; lastPhase = (CrossingPhase)(-1); }
             bool interactable = phase == CrossingPhase.AwaitingBoarding || phase == CrossingPhase.Aboard || phase == CrossingPhase.Arrived;
-            primary.SetEnabled(interactable && !game.Paused);
-            cue.style.display = interactable && !game.Paused ? DisplayStyle.Flex : DisplayStyle.None;
+            primary.text = "GO";
+            primary.SetEnabled(phase == CrossingPhase.Aboard && !game.Paused);
+            cue.style.display = phase == CrossingPhase.AwaitingBoarding && !game.Paused ? DisplayStyle.Flex : DisplayStyle.None;
             if (interactable)
             {
                 Vector3 point = phase == CrossingPhase.Aboard ? game.boat.transform.position + Vector3.up * 2.35f : game.traveller.transform.position + Vector3.up * 2.7f;

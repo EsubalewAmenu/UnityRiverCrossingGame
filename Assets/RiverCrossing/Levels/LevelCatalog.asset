@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: LevelCatalog
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.LevelCatalog
   levels:
+  - number: 0
+    title: Introduction
+    sceneName: Level00_Introduction
   - number: 1
-    title: The First Crossing
-    sceneName: Level01_FirstCrossing
-  - number: 2
     title: The Original
-    sceneName: Level02_TheOriginal
+    sceneName: Level01_TheOriginal

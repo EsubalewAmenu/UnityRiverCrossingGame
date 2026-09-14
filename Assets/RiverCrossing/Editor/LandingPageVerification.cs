@@ -37,7 +37,7 @@ namespace RiverCrossing.Editor
             originalBoat = PlayerPrefs.GetString("RiverCrossing.Menu.Boat", "Classic");
             SetSize(1280, 720);
             Steps.Enqueue(() => { Capture("01-home-1280x720"); Submit("play-button"); });
-            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("levels-dialog") != null, "Play opens level selection"); Require(document.rootVisualElement.Q<Button>("level-2").enabledInHierarchy, "The Original is available"); Require(!document.rootVisualElement.Q<Button>("level-3").enabledInHierarchy, "Future levels are locked"); Require(Application.CanStreamedLevelBeLoaded(menu.FirstLevelScene), "First crossing is configured in Build Settings"); CheckLevelBounds(); Capture("02-levels"); menu.CloseDialog(); Submit("settings-button"); });
+            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("levels-dialog") != null, "Play opens level selection"); Require(document.rootVisualElement.Q<Button>("level-1").enabledInHierarchy, "The Original is available"); Require(!document.rootVisualElement.Q<Button>("level-2").enabledInHierarchy, "Future levels are locked"); Require(Application.CanStreamedLevelBeLoaded(menu.FirstLevelScene), "First crossing is configured in Build Settings"); CheckLevelBounds(); Capture("02-levels"); menu.CloseDialog(); Submit("settings-button"); });
             Steps.Enqueue(() =>
             {
                 var root = document.rootVisualElement;
@@ -112,7 +112,7 @@ namespace RiverCrossing.Editor
         private static void CheckLevelBounds()
         {
             var bounds = document.rootVisualElement.Q("levels-dialog").worldBound;
-            for (int i = 1; i <= 12; i++)
+            for (int i = 0; i < 12; i++)
             {
                 var tile = document.rootVisualElement.Q("level-" + i).worldBound;
                 Require(bounds.Contains(tile.min) && bounds.Contains(tile.max), "Level " + i + " must fit its dialog");

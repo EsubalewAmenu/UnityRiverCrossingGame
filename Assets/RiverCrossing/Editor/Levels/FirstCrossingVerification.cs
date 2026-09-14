@@ -47,7 +47,7 @@ namespace RiverCrossing.Editor.Levels
         {
             if (!EditorApplication.isPlaying || running) return;
             game = UnityEngine.Object.FindFirstObjectByType<TutorialCrossing>();
-            if (game == null) { Debug.LogError("Open Level01_FirstCrossing and enter Play mode."); return; }
+            if (game == null) { Debug.LogError("Open Level00_Introduction and enter Play mode."); return; }
             folder=Path.GetFullPath("work/level01-verification"); Directory.CreateDirectory(folder);
             Directory.CreateDirectory(Path.Combine(folder,"frames"));
             hadCompletion=PlayerPrefs.HasKey(game.definition.CompletionKey);
@@ -104,10 +104,12 @@ namespace RiverCrossing.Editor.Levels
             Require(game.boat.transform.position==position&&game.Session.Phase==CrossingPhase.Crossing,"Pause freezes crossing");
             game.SetPaused(false); game.Restart();
             Require(game.traveller.transform.parent==null&&game.boat.transform.position==game.leftMooring.position,"Mid-crossing restart resets transforms");
-            game.PrimaryAction(); game.Tick(game.definition.boardingDuration+.1f); game.PrimaryAction(); game.Tick(game.definition.crossingDuration+.1f);
-            Require(game.Session.Phase==CrossingPhase.Arrived&&game.Progress<1,"Arrival alone is not completion");
-            game.PrimaryAction(); game.Tick(game.definition.disembarkingDuration+.1f);
-            Require(game.Session.Phase==CrossingPhase.Completed&&game.traveller.transform.position==game.rightLanding.position,"Traveller completes on right bank");
+            game.TapTraveller(); game.Tick(game.definition.boardingDuration+.1f);
+            game.Tick(30); Require(game.Session.Phase==CrossingPhase.Aboard,"Intro waits for GO");
+            game.PrimaryAction(); game.Tick(game.definition.crossingDuration+.1f);
+            Require(game.Session.Phase==CrossingPhase.Disembarking,"Arrival starts automatic disembark");
+            game.Tick(game.definition.disembarkingDuration+.1f);
+            Require(game.Session.Phase==CrossingPhase.Completed&&game.traveller.transform.position==game.rightLanding.position,"Intro completes on right bank");
             Require(PlayerPrefs.GetInt(game.definition.CompletionKey)==1,"Completion persists");
             game.Restart();
         }
@@ -119,7 +121,7 @@ namespace RiverCrossing.Editor.Levels
             lastFrame=Time.frameCount;
             try
             {
-                if(frame==60||frame==315) Submit("crossing-action");
+                if(frame==60) game.TapTraveller();
                 if(frame==120) Submit("crossing-action");
                 if(frame<435)
                 {

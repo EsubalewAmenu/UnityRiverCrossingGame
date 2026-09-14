@@ -19,6 +19,8 @@ namespace RiverCrossing.Editor.Levels
             scene=new RenderTexture(width,height,24); scene.Create();
             output=new RenderTexture(width,height,24); output.Create();
             camera.targetTexture=scene; camera.aspect=width/(float)height; ui.panelSettings.targetTexture=output;
+            game.FrameCamera();
+            foreach(var component in ui.GetComponents<MonoBehaviour>()) if(component is ICrossingHud hud) hud.Refresh();
             backdrop=new VisualElement{pickingMode=PickingMode.Ignore};
             backdrop.style.position=Position.Absolute; backdrop.style.left=0; backdrop.style.top=0;
             backdrop.style.width=Length.Percent(100); backdrop.style.height=Length.Percent(100);

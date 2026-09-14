@@ -51,7 +51,7 @@ namespace RiverCrossing.Editor.Levels
                 }
                 else if(step==1)
                 {
-                    foreach(string name in new[]{"passenger-none","passenger-wolf","passenger-sheep","passenger-cabbage","crossing-action","home-level","rules-button"}) Bounds(name);
+                    foreach(string name in new[]{"crossing-action","home-level","rules-button"}) Bounds(name);
                     capture.Save("work/level02-verification/09-portrait.png"); Submit("rules-button");
                 }
                 else

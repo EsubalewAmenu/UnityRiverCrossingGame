@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed5d474d9f3c9d645a83598292fae833, type: 3}
   m_Name: Level01
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.CrossingLevelDefinition
-  levelNumber: 1
-  displayTitle: THE FIRST CROSSING
+  levelNumber: 0
+  completionId: Level1
+  displayTitle: INTRODUCTION
   objective: Help the traveller reach the right bank.
   boardingDuration: 1.4
   crossingDuration: 6
   disembarkingDuration: 1.4
   menuScene: LandingPage
-  nextLevelScene: Level02_TheOriginal
+  nextLevelScene: Level01_TheOriginal

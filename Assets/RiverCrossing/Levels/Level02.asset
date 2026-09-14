@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd3876f1c83f2e94e984a383042a9668, type: 3}
   m_Name: Level02
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.RiverPuzzleDefinition
-  levelNumber: 2
+  levelNumber: 1
+  completionId: Level2
   displayTitle: THE ORIGINAL
   objective: Bring the farmer, wolf, sheep and cabbage to the right bank.
   boardingDuration: 0.95

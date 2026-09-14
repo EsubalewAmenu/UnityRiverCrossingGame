@@ -20,8 +20,7 @@ namespace RiverCrossing.Levels
         }
         public override void PrimaryAction()
         {
-            if (Session.Phase == CrossingPhase.AwaitingBoarding || Session.Phase == CrossingPhase.Arrived) TapTraveller();
-            else if (Session.Phase == CrossingPhase.Aboard) TapBoat();
+            if (Session.Phase == CrossingPhase.Aboard) TapBoat();
         }
         public void TapTraveller()
         {
@@ -56,7 +55,7 @@ namespace RiverCrossing.Levels
             {
                 float t = Mathf.Clamp01(elapsed / definition.crossingDuration);
                 boat.MoveBetween(leftMooring.position, rightMooring.position, t); Progress = .18f + t * .64f;
-                if (t >= 1) Session.FinishCrossing();
+                if (t >= 1) { Session.FinishCrossing(); TapTraveller(); }
             }
             else if (phase == CrossingPhase.Disembarking)
             {

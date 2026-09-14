@@ -1,31 +1,17 @@
 @import url("TutorialHud.uss");
 .puzzle-root .level-heading { left: 22%; right: 22%; }
 .puzzle-root .level-number { font-size: 18px; }
-.puzzle-counter { font-size: 10px; letter-spacing: 1px; margin-top: 7px; -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgb(27,67,64); }
+.puzzle-counter { font-size: 11px; margin-top: 7px; color: rgb(245,237,212); }
 .puzzle-root .instruction-card { top: 111px; }
 .puzzle-root #rules-button { font-size: 11px; letter-spacing: 1px; }
-.puzzle-controls { position: absolute; bottom: 18px; left: 8%; right: 8%; align-items: center; }
-.cargo-manifest { font-size: 12px; -unity-font-style: bold; letter-spacing: 1px; background-color: rgba(20,60,60,0.88); padding: 7px 20px; border-radius: 13px; margin-bottom: 8px; }
-.passenger-choices { flex-direction: row; margin-bottom: 10px; }
-.passenger-choice { width: 130px; height: 56px; margin-left: 4px; margin-right: 4px; border-radius: 14px; border-width: 2px; border-color: rgba(212,239,218,0.7); background-color: rgb(29,104,119); justify-content: center; align-items: center; }
-.passenger-choice.chosen { background-color: rgb(236,231,167); border-color: white; color: rgb(40,77,57); }
-.passenger-choice:disabled { opacity: 0.5; }
-.passenger-name { font-size: 13px; -unity-font-style: bold; }
-.passenger-location { font-size: 10px; margin-top: 3px; }
-.puzzle-actions { flex-direction: row; align-items: center; }
-.puzzle-actions .action-button { width: 266px; height: 54px; margin-left: 10px; margin-right: 10px; font-size: 18px; }
-.small-action { height: 42px; width: 124px; background-color: rgba(28,76,80,0.94); border-radius: 13px; font-size: 11px; }
-.small-action:disabled { opacity: 0.42; }
+.puzzle-controls { position: absolute; bottom: 24px; left: 8%; right: 8%; align-items: center; }
+.cargo-manifest { font-size: 11px; color: rgb(246,239,215); letter-spacing: 1px; background-color: rgba(24,58,57,.85); padding: 8px 20px; border-radius: 15px; margin-bottom: 12px; }
+.puzzle-controls .action-button { width: 156px; height: 62px; font-size: 26px; border-radius: 28px; }
 .puzzle-root .result-card { width: 480px; }
 .puzzle-root .result-title { font-size: 21px; }
 .puzzle-root .result-stat { margin-top: 16px; margin-bottom: 6px; }
 .failure-mark { margin-top: 16px; font-size: 65px; color: rgb(255,214,102); -unity-font-style: bold; }
 .portrait-level.puzzle-root .level-heading { left: 5%; right: 5%; }
 .portrait-level.puzzle-root .instruction-card { top: 164px; }
-.portrait-level .puzzle-controls { left: 3%; right: 3%; bottom: 14px; }
-.portrait-level .passenger-choices { flex-wrap: wrap; width: 300px; justify-content: center; }
-.portrait-level .passenger-choice { width: 136px; margin-top: 5px; }
-.portrait-level .puzzle-actions { flex-wrap: wrap; width: 300px; justify-content: space-around; }
-.portrait-level .puzzle-actions .action-button { width: 155px; font-size: 12px; margin: 0; }
-.portrait-level .small-action { width: 68px; font-size: 8px; }
+.portrait-level .puzzle-controls { left: 3%; right: 3%; bottom: 20px; }
 .portrait-level .cargo-manifest { font-size: 10px; }

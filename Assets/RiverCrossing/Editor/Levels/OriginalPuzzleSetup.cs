@@ -12,7 +12,7 @@ namespace RiverCrossing.Editor.Levels
 {
     public static class OriginalPuzzleSetup
     {
-        public const string ScenePath="Assets/Scenes/Level02_TheOriginal.unity";
+        public const string ScenePath="Assets/Scenes/Level01_TheOriginal.unity";
         public const string EnvironmentPath="Assets/RiverCrossing/Prefabs/RiverValley.prefab";
         [MenuItem("River Crossing/Levels/Create The Original and Shared Valley")]
         public static void Create()
@@ -31,7 +31,7 @@ namespace RiverCrossing.Editor.Levels
             foreach(var root in intro.GetRootGameObjects()) if(root.TryGetComponent(out TutorialCrossing found)) tutorial=found;
             if(tutorial==null) throw new System.InvalidOperationException("Intro controller is missing.");
             if(!File.Exists(EnvironmentPath)) MigrateEnvironment(tutorial,intro);
-            tutorial.definition.nextLevelScene="Level02_TheOriginal"; EditorUtility.SetDirty(tutorial.definition);
+            tutorial.definition.nextLevelScene="Level01_TheOriginal"; EditorUtility.SetDirty(tutorial.definition);
             EditorSceneManager.MarkSceneDirty(intro); EditorSceneManager.SaveScene(intro);
 
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive); SceneManager.SetActiveScene(scene);
@@ -42,7 +42,7 @@ namespace RiverCrossing.Editor.Levels
             farmer.name="Farmer"; farmer.transform.position=environment.leftLanding.position; farmer.transform.rotation=Quaternion.Euler(0,90,0);
             boat.transform.position=environment.leftMooring.position;
             var definition=ScriptableObject.CreateInstance<RiverPuzzleDefinition>();
-            definition.levelNumber=2; definition.displayTitle="THE ORIGINAL";
+            definition.levelNumber=1; definition.completionId="Level2"; definition.displayTitle="THE ORIGINAL";
             definition.objective="Bring the farmer, wolf, sheep and cabbage to the right bank.";
             definition.boardingDuration=.95f; definition.crossingDuration=3.6f; definition.disembarkingDuration=.95f;
             definition.passengers=new[]
@@ -151,8 +151,8 @@ namespace RiverCrossing.Editor.Levels
             var catalog=ScriptableObject.CreateInstance<LevelCatalog>();
             catalog.levels=new[]
             {
-                new LevelCatalogEntry{number=1,title="The First Crossing",sceneName="Level01_FirstCrossing"},
-                new LevelCatalogEntry{number=2,title="The Original",sceneName="Level02_TheOriginal"}
+                new LevelCatalogEntry{number=0,title="Introduction",sceneName="Level00_Introduction"},
+                new LevelCatalogEntry{number=1,title="The Original",sceneName="Level01_TheOriginal"}
             };
             AssetDatabase.CreateAsset(catalog,"Assets/RiverCrossing/Levels/LevelCatalog.asset");
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/LandingPage.unity",OpenSceneMode.Additive);

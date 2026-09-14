@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace RiverCrossing.Levels
 {
-    public enum TripAnimation { Idle, Boarding, Rowing, Landing }
+    public enum TripAnimation { Idle, Boarding, Unboarding, LoadingCargo, UnloadingCargo, Turning, Rowing, Landing }
     public sealed class RiverPuzzleController : CrossingLevelController
     {
         public PuzzleHud hud;
@@ -10,14 +10,19 @@ namespace RiverCrossing.Levels
         public RiverPuzzleSession Session { get; private set; }
         public RiverPuzzleDefinition Puzzle => (RiverPuzzleDefinition)definition;
         public TripAnimation Animation { get; private set; }
+        public bool FarmerAboard { get; private set; }
+        public bool CanGo => FarmerAboard && Animation==TripAnimation.Idle && Session.Phase==PuzzlePhase.Ready && !Paused;
+        public bool CanLoad => Animation==TripAnimation.Idle && Session.Phase==PuzzlePhase.Ready && !Paused && !leaving;
         private CrossingPassenger cargo;
-        private Vector3 cargoStart, farmerStart;
-        private RiverBank departure, destination;
+        private string pendingCargo;
+        private Vector3 cargoStart,farmerStart;
+        private Quaternion turnStart;
+        private RiverBank departure,destination;
         protected override ICrossingHud Hud => hud;
         protected override bool IsFinished => Session.Phase==PuzzlePhase.Completed||Session.Phase==PuzzlePhase.Failed;
         protected override bool IsRowing => Animation==TripAnimation.Rowing;
-        protected override bool IsWalking => Animation==TripAnimation.Boarding||Animation==TripAnimation.Landing;
-        protected override bool IsSeated => IsRowing;
+        protected override bool IsWalking => Animation==TripAnimation.Boarding||Animation==TripAnimation.Unboarding||Animation==TripAnimation.Landing;
+        protected override bool IsSeated => FarmerAboard;
         protected override bool IsCelebrating => Session.Phase==PuzzlePhase.Completed;
         protected override void Awake() { Session=Puzzle.CreateSession(); base.Awake(); }
         protected override void BindHud() => hud.Bind(this);
@@ -25,84 +30,125 @@ namespace RiverCrossing.Levels
         {
             var passenger=hit.GetComponentInParent<CrossingPassenger>();
             if(passenger!=null) SelectPassenger(passenger.id);
-            else if(hit.GetComponentInParent<CrossingBoat>()!=null||hit.GetComponentInParent<CrossingCharacter>()!=null) PrimaryAction();
+            else if(hit.GetComponentInParent<CrossingCharacter>()!=null||hit.GetComponentInParent<CrossingBoat>()!=null) TapFarmer();
+        }
+        public void TapFarmer()
+        {
+            if(!CanLoad) return;
+            farmerStart=traveller.transform.position; elapsed=0;
+            if(FarmerAboard)
+            {
+                FarmerAboard=false; traveller.transform.SetParent(null,true); Animation=TripAnimation.Unboarding;
+            }
+            else
+            {
+                traveller.transform.rotation=Quaternion.Euler(0,Session.FarmerBank==RiverBank.Left?90:-90,0);
+                Animation=TripAnimation.Boarding;
+            }
         }
         public void SelectPassenger(string id)
         {
-            if(Paused||leaving) return;
-            if(id==Session.SelectedItem) id=null;
-            if(!Session.Select(id)) return;
-            foreach(var passenger in passengers) passenger.SetSelected(passenger.id==Session.SelectedItem);
+            if(!CanLoad || (id!=null&&!Session.CanSelect(id))) return;
+            pendingCargo=id;
+            if(cargo!=null)
+            {
+                if(id==cargo.id) pendingCargo=null;
+                cargoStart=cargo.transform.position; cargo.transform.SetParent(null,true); cargo.RestoreScale();
+                Animation=TripAnimation.UnloadingCargo; elapsed=0;
+            }
+            else if(id!=null) LoadCargo(id);
+        }
+        private void LoadCargo(string id)
+        {
+            cargo=System.Array.Find(passengers,p=>p.id==id); pendingCargo=null;
+            Session.Select(id); cargoStart=cargo.transform.position;
+            cargo.SetSelected(true); elapsed=0; Animation=TripAnimation.LoadingCargo;
         }
         public override void PrimaryAction()
         {
-            if(Paused||leaving||!Session.BeginTrip()) return;
+            if(!CanGo||leaving||!Session.BeginTrip()) return;
             departure=Session.FarmerBank; destination=departure==RiverBank.Left?RiverBank.Right:RiverBank.Left;
-            cargo=null;
-            foreach(var passenger in passengers)
-            {
-                passenger.SetSelected(false);
-                if(passenger.id==Session.TravellingItem) cargo=passenger;
-            }
-            farmerStart=traveller.transform.position;
-            if(cargo!=null) cargoStart=cargo.transform.position;
-            traveller.transform.rotation=Quaternion.Euler(0,departure==RiverBank.Left?90:-90,0);
-            elapsed=0; Animation=TripAnimation.Boarding;
+            turnStart=boat.transform.rotation; elapsed=0; Animation=TripAnimation.Turning;
         }
         private Vector3 Mooring(RiverBank bank) => (bank==RiverBank.Left?leftMooring:rightMooring).position;
         private Vector3 Landing(RiverBank bank) => (bank==RiverBank.Left?leftLanding:rightLanding).position;
         protected override void Advance(float deltaTime)
         {
+            float t=Mathf.Clamp01(elapsed/definition.boardingDuration);
             if(Animation==TripAnimation.Boarding)
             {
-                float t=Mathf.Clamp01(elapsed/definition.boardingDuration);
-                MoveArc(traveller.transform,farmerStart,boat.seat.position,t,.35f);
-                if(cargo!=null) MoveArc(cargo.transform,cargoStart,boat.cargoSeat.position,t,.25f);
+                MoveArc(traveller.transform,farmerStart,boat.seat.position,t,.20f);
                 if(t>=1)
                 {
-                    traveller.transform.SetParent(boat.seat,true); traveller.transform.localPosition=Vector3.zero;
-                    if(cargo!=null) cargo.AttachTo(boat.cargoSeat);
-                    elapsed=0; Animation=TripAnimation.Rowing;
+                    traveller.transform.SetParent(boat.seat,false); traveller.transform.localPosition=Vector3.zero;
+                    traveller.transform.localRotation=Quaternion.Euler(0,90,0);
+                    FarmerAboard=true; Animation=TripAnimation.Idle;
                 }
+            }
+            else if(Animation==TripAnimation.Unboarding)
+            {
+                MoveArc(traveller.transform,farmerStart,Landing(Session.FarmerBank),t,.20f);
+                if(t>=1) Animation=TripAnimation.Idle;
+            }
+            else if(Animation==TripAnimation.LoadingCargo)
+            {
+                MoveArc(cargo.transform,cargoStart,boat.cargoSeat.position,t,.24f);
+                if(t>=1) { cargo.AttachTo(boat.cargoSeat); Animation=TripAnimation.Idle; }
+            }
+            else if(Animation==TripAnimation.UnloadingCargo)
+            {
+                MoveArc(cargo.transform,cargoStart,cargo.Slot(Session.FarmerBank).position,t,.24f);
+                if(t>=1)
+                {
+                    cargo.PlaceOn(Session.FarmerBank); cargo=null; Session.Select(null); Animation=TripAnimation.Idle;
+                    if(pendingCargo!=null) LoadCargo(pendingCargo);
+                }
+            }
+            else if(Animation==TripAnimation.Turning)
+            {
+                float turn=Mathf.Clamp01(elapsed/.85f);
+                boat.transform.rotation=Quaternion.Slerp(turnStart,Quaternion.Euler(0,departure==RiverBank.Left?0:180,0),Mathf.SmoothStep(0,1,turn));
+                if(turn>=1) { Animation=TripAnimation.Rowing; elapsed=0; }
             }
             else if(Animation==TripAnimation.Rowing)
             {
-                float t=Mathf.Clamp01(elapsed/definition.crossingDuration);
-                boat.MoveBetween(Mooring(departure),Mooring(destination),t);
+                t=Mathf.Clamp01(elapsed/definition.crossingDuration); boat.MoveBetween(Mooring(departure),Mooring(destination),t);
                 if(t>=1)
                 {
-                    traveller.transform.SetParent(null,true); farmerStart=traveller.transform.position;
+                    FarmerAboard=false; traveller.transform.SetParent(null,true); farmerStart=traveller.transform.position;
                     if(cargo!=null) { cargo.transform.SetParent(null,true); cargoStart=cargo.transform.position; cargo.RestoreScale(); }
                     elapsed=0; Animation=TripAnimation.Landing;
                 }
             }
             else if(Animation==TripAnimation.Landing)
             {
-                float t=Mathf.Clamp01(elapsed/definition.disembarkingDuration);
-                MoveArc(traveller.transform,farmerStart,Landing(destination),t,.4f);
-                if(cargo!=null) MoveArc(cargo.transform,cargoStart,cargo.Slot(destination).position,t,.25f);
+                t=Mathf.Clamp01(elapsed/definition.disembarkingDuration);
+                MoveArc(traveller.transform,farmerStart,Landing(destination),t,.20f);
+                if(cargo!=null) MoveArc(cargo.transform,cargoStart,cargo.Slot(destination).position,t,.24f);
                 if(t>=1)
                 {
                     Animation=TripAnimation.Idle; Session.FinishTrip();
-                    if(cargo!=null) cargo.PlaceOn(destination);
+                    if(cargo!=null) cargo.PlaceOn(destination); cargo=null;
                     if(Session.Phase==PuzzlePhase.Completed) CompleteLevel();
                 }
             }
-            if(cargo!=null) cargo.Animate(IsWalking,animationClock,ReducedMotion);
+            if(cargo!=null) cargo.Animate(Animation==TripAnimation.LoadingCargo||Animation==TripAnimation.UnloadingCargo||Animation==TripAnimation.Landing,animationClock,ReducedMotion);
             Progress=Session.DeliveredCount/(float)Session.PassengerCount;
         }
         public override void Restart()
         {
-            Session.Reset(); Animation=TripAnimation.Idle; cargo=null; base.Restart();
+            Session.Reset(); Animation=TripAnimation.Idle; FarmerAboard=false; cargo=null; pendingCargo=null; base.Restart();
+            boat.transform.rotation=Quaternion.identity;
             foreach(var passenger in passengers) passenger.PlaceOn(RiverBank.Left);
         }
         public void Undo()
         {
-            if(Paused||leaving||!Session.Undo()) return;
-            Animation=TripAnimation.Idle; cargo=null; elapsed=0;
+            if(Paused||leaving||Animation!=TripAnimation.Idle||!Session.Undo()) return;
+            FarmerAboard=false; cargo=null; pendingCargo=null; elapsed=0;
             traveller.transform.SetParent(null,true); traveller.transform.position=Landing(Session.FarmerBank);
             traveller.transform.rotation=Quaternion.Euler(0,Session.FarmerBank==RiverBank.Left?90:-90,0);
             traveller.Pose(false,false,false,0,true);
+            boat.transform.rotation=Quaternion.Euler(0,Session.FarmerBank==RiverBank.Left?0:180,0);
             boat.MoveBetween(Mooring(Session.FarmerBank),Mooring(Session.FarmerBank),0);
             foreach(var passenger in passengers) passenger.PlaceOn(Session.BankOf(passenger.id));
             Progress=Session.DeliveredCount/(float)Session.PassengerCount; hud.ResetPanels();

@@ -18,7 +18,7 @@ namespace RiverCrossing.Editor.Levels
             if (!EditorApplication.isPlaying) return;
             oldBackground=Application.runInBackground; Application.runInBackground=true;
             var game=UnityEngine.Object.FindFirstObjectByType<TutorialCrossing>();
-            if(game==null) throw new InvalidOperationException("Start from Level 1 in Play mode.");
+            if(game==null) throw new InvalidOperationException("Start from Level 0 in Play mode.");
             Physics.SyncTransforms();
             CheckTarget(game.levelCamera,game.traveller.transform.position+Vector3.up,typeof(CrossingCharacter));
             CheckTarget(game.levelCamera,game.boat.transform.position+Vector3.up*.3f,typeof(CrossingBoat));
@@ -40,7 +40,7 @@ namespace RiverCrossing.Editor.Levels
                     if(root.Q<Button>("play-button")==null) return;
                     Submit(root,"play-button");
                     if(root.Q("levels-dialog")==null) throw new InvalidOperationException("Play did not open levels.");
-                    Submit(root,"level-1"); step=1;
+                    Submit(root,"level-0"); step=1;
                 }
                 else if(step==1)
                 {
@@ -48,7 +48,7 @@ namespace RiverCrossing.Editor.Levels
                     if(game.hud.GetComponent<UIDocument>().rootVisualElement.Q<Button>("crossing-action")==null) return;
                     if(game.Session.Phase!=CrossingPhase.AwaitingBoarding) throw new InvalidOperationException("Level did not start fresh.");
                     bool had=PlayerPrefs.HasKey(game.definition.CompletionKey); int saved=PlayerPrefs.GetInt(game.definition.CompletionKey);
-                    game.PrimaryAction(); game.Tick(game.definition.boardingDuration+.1f);
+                    game.TapTraveller(); game.Tick(game.definition.boardingDuration+.1f);
                     game.PrimaryAction(); game.Tick(game.definition.crossingDuration+.1f);
                     game.PrimaryAction(); game.Tick(game.definition.disembarkingDuration+.1f); game.hud.Refresh();
                     if(had) PlayerPrefs.SetInt(game.definition.CompletionKey,saved); else PlayerPrefs.DeleteKey(game.definition.CompletionKey); PlayerPrefs.Save();
@@ -62,7 +62,7 @@ namespace RiverCrossing.Editor.Levels
                     if(puzzle.Session.Crossings!=0||puzzle.Session.Phase!=PuzzlePhase.Ready) throw new InvalidOperationException("Puzzle must start fresh.");
                     if(step==2) { Submit(root,"home-level"); step=3; return; }
                     Directory.CreateDirectory("work/level02-verification");
-                    File.WriteAllText("work/level02-verification/navigation.txt","PASS: intro actor raycasts; Home → landing → Level 1; intro completion → Next Level → Level 2; Level 2 Home → landing → Level 2; fresh level state.\n");
+                    File.WriteAllText("work/level02-verification/navigation.txt","PASS: intro actor raycasts; Home → landing → Level 0; intro completion → Next Level → Level 1; Level 1 Home → landing → Level 1; fresh level state.\n");
                     Debug.Log("LEVEL NAVIGATION VERIFICATION PASSED.");
                     Application.runInBackground=oldBackground;
                     EditorApplication.update-=Tick;
@@ -71,7 +71,7 @@ namespace RiverCrossing.Editor.Levels
                 {
                     var menu=UnityEngine.Object.FindFirstObjectByType<LandingPage>(); if(menu==null) return;
                     var root=menu.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("play-button")==null) return;
-                    Submit(root,"play-button"); Submit(root,"level-2"); step=4;
+                    Submit(root,"play-button"); Submit(root,"level-1"); step=4;
                 }
             }
             catch(Exception e) { Debug.LogException(e); Application.runInBackground=oldBackground; EditorApplication.update-=Tick; }

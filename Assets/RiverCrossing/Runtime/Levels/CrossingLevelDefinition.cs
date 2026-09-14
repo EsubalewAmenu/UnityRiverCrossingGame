@@ -5,7 +5,8 @@ namespace RiverCrossing.Levels
     [CreateAssetMenu(menuName = "River Crossing/Level Definition")]
     public class CrossingLevelDefinition : ScriptableObject
     {
-        [Min(1)] public int levelNumber = 1;
+        [Min(0)] public int levelNumber = 0;
+        public string completionId;
         public string displayTitle = "THE FIRST CROSSING";
         [TextArea] public string objective = "Help the traveller reach the right bank.";
         [Min(.1f)] public float boardingDuration = 1.4f;
@@ -14,6 +15,6 @@ namespace RiverCrossing.Levels
         public string menuScene = "LandingPage";
         [Tooltip("Leave empty until the next level exists in Build Settings.")]
         public string nextLevelScene;
-        public string CompletionKey => "RiverCrossing.Progress.Level" + levelNumber;
+        public string CompletionKey => "RiverCrossing.Progress." + (string.IsNullOrEmpty(completionId)?"Level"+levelNumber:completionId);
     }
 }

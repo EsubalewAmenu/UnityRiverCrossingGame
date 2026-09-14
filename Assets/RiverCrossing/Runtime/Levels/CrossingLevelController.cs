@@ -65,8 +65,7 @@ namespace RiverCrossing.Levels
         protected virtual void Start() => BindHud();
         protected virtual void Update()
         {
-            if(levelCamera.orthographic) levelCamera.orthographicSize=Mathf.Max(7.8f,13.8f/levelCamera.aspect);
-            else levelCamera.fieldOfView=2*Mathf.Atan(Mathf.Tan(45*Mathf.Deg2Rad/2)*Mathf.Max(1,(16f/9)/levelCamera.aspect))*Mathf.Rad2Deg;
+            FrameCamera();
             if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame&&!leaving) SetPaused(!Paused);
             if(!Paused&&!leaving)
             {
@@ -78,6 +77,11 @@ namespace RiverCrossing.Levels
             }
             Hud.Refresh();
         }
+        public void FrameCamera()
+        {
+            if(levelCamera.orthographic) levelCamera.orthographicSize=Mathf.Max(7.8f,13.8f/levelCamera.aspect);
+            else levelCamera.fieldOfView=2*Mathf.Atan(Mathf.Tan(45*Mathf.Deg2Rad/2)*Mathf.Max(1,(16f/9)/levelCamera.aspect))*Mathf.Rad2Deg;
+        }
         public void Tick(float deltaTime)
         {
             if(Paused||leaving) return;
@@ -85,6 +89,7 @@ namespace RiverCrossing.Levels
             Advance(Mathf.Max(0,deltaTime));
             traveller.Pose(IsSeated,IsWalking||IsRowing,IsCelebrating,animationClock,ReducedMotion);
             boat.Animate(IsRowing,animationClock,ReducedMotion);
+            if(IsSeated) traveller.HoldOars(boat);
             riverMaterial.SetFloat("_FlowTime",ReducedMotion?0:animationClock);
         }
         public virtual void Restart()
