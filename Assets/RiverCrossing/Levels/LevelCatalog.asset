@@ -25,3 +25,6 @@ MonoBehaviour:
   - number: 3
     title: The Jealous Husbands
     sceneName: Level03_JealousHusbands
+  - number: 4
+    title: The Family Trip
+    sceneName: Level04_FamilyTrip

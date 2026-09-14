@@ -20,31 +20,38 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level04_FamilyTrip
   capacity: 2
   jealousCouples: 1
+  weightCapacityKg: 0
   people:
   - id: H1
     role: 2
     spouseId: W1
+    weightKg: 0
     prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
   - id: H2
     role: 2
     spouseId: W2
+    weightKg: 0
     prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
   - id: H3
     role: 2
     spouseId: W3
+    weightKg: 0
     prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
   - id: W1
     role: 3
     spouseId: H1
+    weightKg: 0
     prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
   - id: W2
     role: 3
     spouseId: H2
+    weightKg: 0
     prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
   - id: W3
     role: 3
     spouseId: H3
+    weightKg: 0
     prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}

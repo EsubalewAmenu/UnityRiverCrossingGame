@@ -10,12 +10,16 @@ namespace RiverCrossing.Editor.Levels
     public static class LevelNavigationVerification
     {
         private static int step;
+        private static readonly System.Collections.Generic.Dictionary<string,int> scores=new System.Collections.Generic.Dictionary<string,int>();
+        private static readonly System.Collections.Generic.HashSet<string> missingScores=new System.Collections.Generic.HashSet<string>();
+        private static void RestoreScores(){foreach(var p in scores)PlayerPrefs.SetInt(p.Key,p.Value);foreach(var key in missingScores)PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();}
         private static double deadline;
         private static bool oldBackground;
         [MenuItem("River Crossing/Levels/Verify Home and Play Navigation (Play Mode)")]
         public static void Run()
         {
             if (!EditorApplication.isPlaying) return;
+            scores.Clear();missingScores.Clear();for(int i=1;i<=5;i++){string key="RiverCrossing.Progress.Level"+i+".BestCrossings";if(PlayerPrefs.HasKey(key))scores[key]=PlayerPrefs.GetInt(key);else missingScores.Add(key);}
             oldBackground=Application.runInBackground; Application.runInBackground=true;
             var game=UnityEngine.Object.FindFirstObjectByType<TutorialCrossing>();
             if(game==null) throw new InvalidOperationException("Start from Level 0 in Play mode.");
@@ -24,7 +28,7 @@ namespace RiverCrossing.Editor.Levels
             CheckTarget(game.levelCamera,game.traveller.transform.position+Vector3.up,typeof(CrossingCharacter));
             CheckTarget(game.levelCamera,game.boat.transform.position+Vector3.up*.3f,typeof(CrossingBoat));
             Submit(game.hud.GetComponent<UIDocument>().rootVisualElement,"home-level");
-            step=0; deadline=EditorApplication.timeSinceStartup+70;
+            step=0; deadline=EditorApplication.timeSinceStartup+120;
             EditorApplication.update-=Tick; EditorApplication.update+=Tick;
         }
         private static void Tick()
@@ -116,9 +120,17 @@ namespace RiverCrossing.Editor.Levels
                     ferry.SetPaused(false); ferry.hud.Refresh();
                     if(ferry.Crossings!=0||ferry.Phase!=PuzzlePhase.Ready||!ferry.Puzzle.jealousCouples) throw new InvalidOperationException("Couples must start fresh.");
                     if(step==8) { Submit(root,"home-level"); step=9; return; }
-                    Directory.CreateDirectory("work/couples-verification");
-                    File.WriteAllText("work/couples-verification/navigation.txt","PASS: Home/menu selection for levels 0 through 3; completion/Next through levels 0, 1, 2 into Level 3; fresh state.\n");
-                    Application.runInBackground=oldBackground; EditorApplication.update-=Tick;
+                    bool had=PlayerPrefs.HasKey(ferry.definition.CompletionKey);int previous=PlayerPrefs.GetInt(ferry.definition.CompletionKey);
+                    try
+                    {
+                        for(int i=0;ferry.Phase!=PuzzlePhase.Completed&&i<20;i++)
+                        {
+                            foreach(string id in CrossingHints.For(ferry).crew){ferry.TapPerson(id);ferry.Tick(ferry.definition.boardingDuration+.1f);}
+                            ferry.PrimaryAction();ferry.Tick(1);ferry.Tick(ferry.definition.crossingDuration+.1f);ferry.Tick(ferry.definition.disembarkingDuration+.1f);
+                        }
+                        ferry.hud.Refresh();Submit(root,"next-level");step=11;
+                    }
+                    finally{if(had)PlayerPrefs.SetInt(ferry.definition.CompletionKey,previous);else PlayerPrefs.DeleteKey(ferry.definition.CompletionKey);PlayerPrefs.Save();}
                 }
                 else if(step==9)
                 {
@@ -126,8 +138,23 @@ namespace RiverCrossing.Editor.Levels
                     var root=menu.GetComponent<UIDocument>().rootVisualElement; if(root.Q<Button>("play-button")==null) return;
                     Submit(root,"play-button"); Submit(root,"level-3"); step=10;
                 }
+                else if(step==11||step==13)
+                {
+                    var family=UnityEngine.Object.FindFirstObjectByType<PopulationCrossingController>();if(family==null||family.definition.levelNumber!=4)return;
+                    var root=family.hud.GetComponent<UIDocument>().rootVisualElement;if(root.Q<Button>("resume-level")==null)return;
+                    if(!family.Paused||family.Crossings!=0||family.Session.AboardWeightKg!=0||family.Puzzle.weightCapacityKg!=80)throw new InvalidOperationException("Family starts paused with empty 80 kg boat");
+                    Submit(root,"resume-level");family.hud.Refresh();
+                    if(step==11){Submit(root,"home-level");step=12;return;}
+                    Directory.CreateDirectory("work/family-verification");File.WriteAllText("work/family-verification/navigation.txt","PASS: Home/menu and Next Level navigation through levels 0–4; Family opens with instructions, zero crossings and an empty 80 kg boat.\n");
+                    RestoreScores();Application.runInBackground=oldBackground;EditorApplication.update-=Tick;
+                }
+                else if(step==12)
+                {
+                    var menu=UnityEngine.Object.FindFirstObjectByType<LandingPage>();if(menu==null)return;var root=menu.GetComponent<UIDocument>().rootVisualElement;if(root.Q<Button>("play-button")==null)return;
+                    Submit(root,"play-button");Submit(root,"level-4");step=13;
+                }
             }
-            catch(Exception e) { Debug.LogException(e); Application.runInBackground=oldBackground; EditorApplication.update-=Tick; }
+            catch(Exception e) { RestoreScores();Debug.LogException(e); Application.runInBackground=oldBackground; EditorApplication.update-=Tick; }
         }
         private static void CheckTarget(Camera camera,Vector3 target,Type type)
         {

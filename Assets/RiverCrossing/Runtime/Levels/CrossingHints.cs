@@ -38,6 +38,7 @@ namespace RiverCrossing.Levels
                     foreach(var rule in original.unattendedRules)if((shore&(1<<Array.IndexOf(ids,rule.predator)))!=0&&(shore&(1<<Array.IndexOf(ids,rule.prey)))!=0)return false;
                     return true;
                 }
+                if(population.weightCapacityKg>0)return true;
                 int m=0,c=0;
                 for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)
                 {
@@ -60,13 +61,18 @@ namespace RiverCrossing.Levels
                     if(node.path.Count==0)return new Advice{remaining=0,nudge="Everyone is already safe.",move="The crossing is complete."};
                     int first=node.path[0];var crew=new List<string>();var names=new List<string>();if(original!=null){crew.Add("farmer");names.Add("the farmer");}
                     for(int i=0;i<ids.Length;i++)if((first&(1<<i))!=0){crew.Add(ids[i]);names.Add(original!=null?original.passengers[i].displayName:ids[i]);}
-                    return new Advice{remaining=node.path.Count,crew=crew.ToArray(),nudge=bank==1?"A return trip can be useful. Think about who needs to come back to keep both banks safe.":original!=null?"Think about which passenger belongs to both unsafe pairs. Plan who can safely stay behind.":population.jealousCouples?"Check each wife's partner on the bank you will leave. A wives-only bank is safe.":"Count both groups on the bank you will leave. A bank with no missionaries is safe.",move="Set the boat to "+string.Join(" + ",names)+" only, then press GO to the "+(bank==0?"right":"left")+" bank. Unload anyone else first."};
+                    return new Advice{remaining=node.path.Count,crew=crew.ToArray(),nudge=population!=null&&population.weightCapacityKg>0?(bank==1?"Someone must bring the boat back before another family member can cross. Plan how the sons can handle return trips.":"Both sons fit together. Think about keeping a son available to return the boat after a parent crosses."):bank==1?"A return trip can be useful. Think about who needs to come back to keep both banks safe.":original!=null?"Think about which passenger belongs to both unsafe pairs. Plan who can safely stay behind.":population.jealousCouples?"Check each wife's partner on the bank you will leave. A wives-only bank is safe.":"Count both groups on the bank you will leave. A bank with no missionaries is safe.",move="Set the boat to "+string.Join(" + ",names)+" only, then press GO to the "+(bank==0?"right":"left")+" bank. Unload anyone else first."};
                 }
                 int shore=node.bank==1?node.mask:all^node.mask;
                 for(int crew=0;crew<=all;crew++)
                 {
                     if((crew&shore)!=crew)continue;int count=0;for(int bits=crew;bits!=0;bits>>=1)count+=bits&1;
                     if(original!=null?count>1:count<1||count>population.capacity)continue;
+                    if(population!=null&&population.weightCapacityKg>0)
+                    {
+                        int weight=0;for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)weight+=population.people[i].weightKg;
+                        if(weight>population.weightCapacityKg)continue;
+                    }
                     int left=(all^node.mask)&~crew,right=node.mask&~crew;
                     if(!Safe(left)||!Safe(right))continue;
                     int next=node.bank==0?node.mask|crew:node.mask&~crew;

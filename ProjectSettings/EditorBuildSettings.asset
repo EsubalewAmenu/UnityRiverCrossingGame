@@ -21,6 +21,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Level03_JealousHusbands.unity
     guid: 7a6b0914aadc82848b27681b86881382
   - enabled: 1
+    path: Assets/Scenes/Level04_FamilyTrip.unity
+    guid: 1114a308cfb1df6429124566864afbde
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:

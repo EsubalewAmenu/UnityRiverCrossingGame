@@ -67,6 +67,7 @@ namespace RiverCrossing.Levels
             counter.text=game.DeliveredCount+" / "+game.PassengerCount+" "+game.CounterNoun+" ACROSS  ·  "+game.Crossings+" CROSSINGS";
             feedback.style.display=Time.unscaledTime<feedbackUntil?DisplayStyle.Flex:DisplayStyle.None;
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
+            if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
             cross.SetEnabled(game.CanGo); cross.text="GO";
             undo.SetEnabled(game.CanUndo);
             if(game.Phase!=lastPhase)
