@@ -1,4 +1,3 @@
-PASS: farmer-first and item-first boarding wait indefinitely; GO requires farmer; cargo swap/unload; no predation before GO; 180-degree return turn; hands at oar grips in both directions; both hazards; undo; pause; restart; seven-trip solution; one GO control; Rules UI.
+PASS: farmer-first and item-first boarding wait indefinitely; GO requires farmer; cargo swap/unload; no predation before GO; 180-degree return turn; hands at oar grips in both directions; both hazards; undo; pause; restart; seven-trip solution; one GO control; no guidance labels; Help pause/resume; top-right Undo; idle motion, reduced-motion reset and pause; portrait toolbar bounds; Rules UI.
 PASS: intro state transitions, repeated/invalid input, actor attachment, pause, mid-trip restart, arrival/disembark distinction, saved completion, shared environment and Level 2 connection.
-PASS: intro actor raycasts; Home → landing → Level 0; intro completion → Next Level → Level 1; Level 1 Home → landing → Level 1; fresh level state.
 PASS: 315 frames / 15 fps; farmer boards and waits, sheep boards and waits, GO outbound, farmer returns with rotated boat.

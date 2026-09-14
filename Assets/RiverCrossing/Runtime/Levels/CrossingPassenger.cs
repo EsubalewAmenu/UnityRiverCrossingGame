@@ -10,6 +10,8 @@ namespace RiverCrossing.Levels
         public GameObject selectionRing;
         private Vector3 restScale;
         private bool initialized;
+        private LivingCharacter life;
+        private void Awake() { if(id=="wolf"||id=="sheep") life=new LivingCharacter(transform,id); }
         private void EnsureScale() { if(!initialized) { restScale=transform.localScale; initialized=true; } }
         public Transform Slot(RiverBank bank) => bank==RiverBank.Left?leftSlot:rightSlot;
         public void SetSelected(bool selected) { if(selectionRing!=null) selectionRing.SetActive(selected); }
@@ -27,6 +29,7 @@ namespace RiverCrossing.Levels
         }
         public void Animate(bool walking,float clock,bool reducedMotion)
         {
+            life?.Animate(clock,walking,reducedMotion);
             if(legs==null) return;
             for(int i=0;i<legs.Length;i++)
                 legs[i].localRotation=Quaternion.Euler(0,0,walking&&!reducedMotion?Mathf.Sin(clock*12+i%2*Mathf.PI)*18:0);

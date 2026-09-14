@@ -58,13 +58,14 @@ namespace RiverCrossing.Editor.Levels
 
                 Require(ui.rootVisualElement.Q<Button>("crossing-action")!=null,"GO exists; root children="+ui.rootVisualElement.childCount);
 
-                Require(ui.rootVisualElement.Q("passenger-choices")==null&&ui.rootVisualElement.Q("undo-crossing")==null,"Old controls removed");
+                Require(ui.rootVisualElement.Q("passenger-choices")==null&&ui.rootVisualElement.Q(className:"instruction-card")==null&&ui.rootVisualElement.Q(className:"cargo-manifest")==null&&ui.rootVisualElement.Q(className:"input-caption")==null,"Old controls removed");
 
-                OriginalPuzzleVerification.VerifyModel(game.Puzzle); VerifyFlow();
+                OriginalPuzzleVerification.VerifyModel(game.Puzzle); VerifyLifeAndToolbar(); VerifyFlow();
 
                 game.Restart(); game.hud.Refresh(); capture=new LevelRenderCapture(game,ui);
 
-                steps.Enqueue(()=>{ Save("01-ready"); game.TapFarmer(); Settle(); });
+                steps.Enqueue(()=>{ Save("01-ready"); CheckToolbar(); Submit("help-button"); Require(game.Paused,"Help pauses the game"); });
+                steps.Enqueue(()=>{ Save("08-help"); Submit("resume-level"); Require(!game.Paused,"Help resumes the game"); game.TapFarmer(); Settle(); });
 
                 steps.Enqueue(()=>{ Save("02-farmer-waits"); game.SelectPassenger("sheep"); Settle(); });
 
@@ -76,7 +77,7 @@ namespace RiverCrossing.Editor.Levels
 
                 steps.Enqueue(()=>{ Save("06-rules"); Submit("resume-level"); capture.Dispose(); capture=new LevelRenderCapture(game,ui,720,1280); });
 
-                steps.Enqueue(()=>{ Save("07-portrait"); File.WriteAllText(Folder+"result.txt","PASS: farmer-first and item-first boarding wait indefinitely; GO requires farmer; cargo swap/unload; no predation before GO; 180-degree return turn; hands at oar grips in both directions; both hazards; undo; pause; restart; seven-trip solution; one GO control; Rules UI.\n"); Cleanup(); });
+                steps.Enqueue(()=>{ Save("07-portrait"); CheckToolbar(); File.WriteAllText(Folder+"result.txt","PASS: farmer-first and item-first boarding wait indefinitely; GO requires farmer; cargo swap/unload; no predation before GO; 180-degree return turn; hands at oar grips in both directions; both hazards; undo; pause; restart; seven-trip solution; one GO control; no guidance labels; Help pause/resume; top-right Undo; idle motion, reduced-motion reset and pause; portrait toolbar bounds; Rules UI.\n"); Cleanup(); });
 
                 lastFrame=Time.frameCount; due=EditorApplication.timeSinceStartup+3; EditorApplication.update+=Update;
 
@@ -151,6 +152,35 @@ namespace RiverCrossing.Editor.Levels
             var point=actor.transform.TransformPoint(0,.65f,0);
             var ray=game.levelCamera.ScreenPointToRay(game.levelCamera.WorldToScreenPoint(point));
             Require(Physics.Raycast(ray,out var hit,200)&&hit.collider.GetComponentInParent<CrossingPassenger>()==actor,"Aboard passenger can be clicked: "+actor.id);
+        }
+        private static void VerifyLifeAndToolbar()
+        {
+            Require(!ui.rootVisualElement.Q<Button>("undo-crossing").enabledInHierarchy,"Undo disabled before a trip");
+            var farmer=game.traveller.body.Find("Animated head");
+            var wolf=game.passengers[0].transform.Find("Animated head");
+            var sheep=game.passengers[1].transform.Find("Animated head");
+            Require(farmer!=null&&wolf!=null&&sheep!=null,"All three actors have idle rigs");
+            game.Tick(.4f); var f=farmer.localRotation; var w=wolf.localRotation; var s=sheep.localRotation;
+            game.Tick(1.1f);
+            Require(Quaternion.Angle(f,farmer.localRotation)>.1f&&Quaternion.Angle(w,wolf.localRotation)>.1f&&Quaternion.Angle(s,sheep.localRotation)>.1f,"All three actors animate on the bank");
+            game.SetPaused(true); f=farmer.localRotation; w=wolf.localRotation; game.Tick(10);
+            Require(f==farmer.localRotation&&w==wolf.localRotation,"Pause freezes idle motion"); game.SetPaused(false);
+            game.traveller.Pose(false,false,false,5,true); foreach(var actor in game.passengers) actor.Animate(false,5,true);
+            Require(farmer.localRotation==Quaternion.identity&&wolf.localRotation==Quaternion.identity,"Reduced motion restores neutral pose");
+            game.Restart(); Trip("sheep"); game.hud.Refresh();
+            Require(ui.rootVisualElement.Q<Button>("undo-crossing").enabledInHierarchy,"Top Undo enabled after crossing");
+            Submit("undo-crossing"); Require(game.Session.Crossings==0&&game.Session.FarmerBank==RiverBank.Left,"Top Undo restores banks and trip count");
+            game.Restart();
+        }
+        private static void CheckToolbar()
+        {
+            var bounds=ui.rootVisualElement.worldBound; Rect prior=default;
+            foreach(string name in new[]{"rules-button","help-button","undo-crossing","pause-level"})
+            {
+                var box=ui.rootVisualElement.Q<Button>(name).worldBound;
+                Require(box.width>0&&box.xMin>=bounds.xMin&&box.xMax<=bounds.xMax+1&&box.yMax<=bounds.yMax,"Toolbar bounds: "+name);
+                Require(prior.width==0||prior.xMax<=box.xMin+1,"Toolbar buttons do not overlap"); prior=box;
+            }
         }
         private static void CheckHands()
 

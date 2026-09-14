@@ -132,7 +132,8 @@ namespace RiverCrossing.Levels
                     if(Session.Phase==PuzzlePhase.Completed) CompleteLevel();
                 }
             }
-            if(cargo!=null) cargo.Animate(Animation==TripAnimation.LoadingCargo||Animation==TripAnimation.UnloadingCargo||Animation==TripAnimation.Landing,animationClock,ReducedMotion);
+            foreach(var passenger in passengers)
+                passenger.Animate(passenger==cargo&&(Animation==TripAnimation.LoadingCargo||Animation==TripAnimation.UnloadingCargo||Animation==TripAnimation.Landing),animationClock,ReducedMotion);
             Progress=Session.DeliveredCount/(float)Session.PassengerCount;
         }
         public override void Restart()

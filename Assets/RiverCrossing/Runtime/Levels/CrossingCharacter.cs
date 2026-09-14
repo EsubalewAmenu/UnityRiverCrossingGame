@@ -7,7 +7,8 @@ namespace RiverCrossing.Levels
     {
         public Transform leftArm, rightArm, leftLeg, rightLeg, body;
         private Vector3 bodyRest;
-        private void Awake() { bodyRest = body.localPosition; }
+        private LivingCharacter life;
+        private void Awake() { bodyRest = body.localPosition; life=new LivingCharacter(body,"farmer"); }
 
         public void Pose(bool seated, bool moving, bool celebrate, float clock, bool reducedMotion)
         {
@@ -19,6 +20,7 @@ namespace RiverCrossing.Levels
             float row = seated && moving && !reducedMotion ? Mathf.Sin(clock * 4) * 18 : 0;
             leftArm.localRotation = Quaternion.Euler(seated ? -58 + row : -swing, 0, celebrate ? -145 : -7);
             rightArm.localRotation = Quaternion.Euler(seated ? -58 + row : swing, 0, celebrate ? 145 : 7);
+            life?.Animate(clock,moving||celebrate,reducedMotion);
         }
 
         public void HoldOars(CrossingBoat boat)
