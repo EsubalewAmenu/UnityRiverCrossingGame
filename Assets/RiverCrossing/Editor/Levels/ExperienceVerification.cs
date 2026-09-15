@@ -76,7 +76,7 @@ namespace RiverCrossing.Editor.Levels
                 else if(step==5){Save("completion");Submit("challenge-level");Require(controller.ChallengeMode&&game.Crossings==0&&!game.Paused,"Challenge starts a fresh run");step=6;}
                 else if(step==6)
                 {
-                    for(int i=0;game.Phase!=PuzzlePhase.Completed&&i<20;i++){Board(CrossingHints.For(game).crew);controller.PrimaryAction();Finish();}
+                    for(int i=0;game.Phase!=PuzzlePhase.Completed&&i<20;i++){Board(CrossingHints.For(game).crew);Require(game.CanGo,"Challenge GO: level "+level+" phase "+game.Phase+" paused "+game.Paused+" animation "+(controller is PopulationCrossingController pc?pc.Animation.ToString():"original"));controller.PrimaryAction();Finish();}
                     Require(game.Phase==PuzzlePhase.Completed&&controller.ChallengeMode&&game.Crossings==controller.MinimumCrossings,"Minimum-move challenge completes");step=7;
                 }
                 else
@@ -88,7 +88,7 @@ namespace RiverCrossing.Editor.Levels
                 }
                 due=EditorApplication.timeSinceStartup+.8;
             }
-            catch(Exception e){File.WriteAllText("work/experience-verification/result.txt","FAIL: "+e);Debug.LogException(e);Cleanup();}
+            catch(Exception e){File.WriteAllText("work/experience-verification/result.txt","FAIL level "+level+" step "+step+": "+e);Debug.LogException(e);Cleanup();}
         }
         private static void VerifyWeight(PopulationLevelDefinition definition)
         {

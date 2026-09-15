@@ -58,7 +58,7 @@ namespace RiverCrossing.Levels
             for(int i=0;i<seats.Length;i++)
             {
                 if(terminal||(i==1&&game is TutorialCrossing)||rowing){seats[i].enabled=false;continue;}
-                var seat=game is PopulationCrossingController?game.boat.PersonSeat(i):i==0?game.boat.seat:second;bool full=game is PopulationCrossingController?count>i:i==0?rower:passenger;
+                var seat=game is PopulationCrossingController?game.boat.PersonSeat(i):i==0?game.boat.seat:second;bool full=game is PopulationCrossingController ferry?(i==0?ferry.Session.HasRower:ferry.Session.HasRower?count>i:count>=i):i==0?rower:passenger;
                 Ring(seats[i],seat.position+Vector3.up*.16f,.26f,.26f,full?new Color(.57f,1,.43f,.95f):new Color(.85f,.94f,.9f,.48f));
             }
             for(int side=0;side<2;side++)

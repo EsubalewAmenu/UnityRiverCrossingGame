@@ -32,6 +32,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level06_ADifferentBoat.unity
     guid: 0fc2caf6e8be0e84383a45148b5e9519
+  - enabled: 1
+    path: Assets/Scenes/Level07_TheUnskilledLaborer.unity
+    guid: d75a5cba42aa47e4393c1a92891dfbf3
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -12,6 +12,10 @@ namespace RiverCrossing.Levels
         private readonly List<string> aboard=new List<string>();
         private readonly Stack<Snapshot> history=new Stack<Snapshot>();
         private string departureFailure;
+        private readonly HashSet<string> nonRowers;
+        private readonly bool noBankRestrictions;
+        public bool CanRow(string id)=>roles.ContainsKey(id)&&!nonRowers.Contains(id);
+        public bool HasRower { get {foreach(string id in aboard)if(CanRow(id))return true;return false;} }
         private readonly Dictionary<string,string> spouses;
         private readonly Dictionary<string,int> weights;
         public int WeightCapacityKg { get; }
@@ -27,11 +31,12 @@ namespace RiverCrossing.Levels
         public int PassengerCount => banks.Count;
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
-        public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0)
+        public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
             roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;
+            this.nonRowers=nonRowers==null?new HashSet<string>():new HashSet<string>(nonRowers);this.noBankRestrictions=noBankRestrictions;
             this.spouses=spouses==null?null:new Dictionary<string,string>(spouses);
             this.weights=weights==null?null:new Dictionary<string,int>(weights);WeightCapacityKg=weightCapacityKg;
             if(this.weights!=null)
@@ -53,7 +58,9 @@ namespace RiverCrossing.Levels
             if(Phase!=PuzzlePhase.Ready||id==null||!banks.ContainsKey(id)) return false;
             if(aboard.Remove(id)) return true;
             if(banks[id]!=BoatBank||aboard.Count>=Capacity||WouldExceedWeight(id)) return false;
-            aboard.Add(id); return true;
+            aboard.Add(id);
+            if(aboard.Count>1&&!CanRow(aboard[0])&&CanRow(id)){aboard.Remove(id);aboard.Insert(0,id);}
+            return true;
         }
         public bool BeginTrip()
         {
@@ -74,7 +81,7 @@ namespace RiverCrossing.Levels
         }
         private string UnsafeBank(RiverBank bank,bool excludeAboard)
         {
-            if(weights!=null)return null;
+            if(weights!=null||noBankRestrictions)return null;
             if(spouses!=null)
             {
                 var present=new HashSet<string>();

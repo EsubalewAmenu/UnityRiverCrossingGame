@@ -41,3 +41,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: A Different Boat
     sceneName: Level06_ADifferentBoat
+  - number: 7
+    scoreInMinutes: 0
+    title: The Unskilled Laborer
+    sceneName: Level07_TheUnskilledLaborer

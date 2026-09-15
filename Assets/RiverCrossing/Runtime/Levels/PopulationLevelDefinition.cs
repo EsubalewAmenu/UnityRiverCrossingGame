@@ -9,6 +9,7 @@ namespace RiverCrossing.Levels
         public FerryRole role;
         public string spouseId;
         public int weightKg;
+        public bool cannotRow;
         public GameObject prefab;
     }
     [CreateAssetMenu(menuName="River Crossing/Population Puzzle")]
@@ -16,6 +17,7 @@ namespace RiverCrossing.Levels
     {
         public int capacity=2;
         public bool jealousCouples;
+        public bool noBankRestrictions;
         [Min(0)] public int weightCapacityKg;
         public FerryPersonDefinition[] people;
         public PopulationCrossingSession CreateSession()
@@ -39,7 +41,8 @@ namespace RiverCrossing.Levels
                 weights=new Dictionary<string,int>();
                 foreach(var person in people) { if(person.weightKg<=0) throw new InvalidOperationException("Every passenger needs a positive weight."); weights.Add(person.id,person.weightKg); }
             }
-            return new PopulationCrossingSession(roles,capacity,spouses,weights,weightCapacityKg);
+            var nonRowers=new List<string>();foreach(var person in people)if(person.cannotRow)nonRowers.Add(person.id);
+            return new PopulationCrossingSession(roles,capacity,spouses,weights,weightCapacityKg,nonRowers,noBankRestrictions);
         }
     }
 }
