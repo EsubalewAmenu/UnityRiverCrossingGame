@@ -65,3 +65,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: Graduated Licensing
     sceneName: Level12_GraduatedLicensing
+  - number: 13
+    scoreInMinutes: 0
+    title: The Heavy Weights
+    sceneName: Level13_HeavyWeights

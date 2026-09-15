@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: HeavyWeights
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 13
+  completionId: Level14
+  displayTitle: THE HEAVY WEIGHTS
+  objective: Bring all four golems safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  fixedRowerId: 
+  capacityText: 
+  unattendedRules: []
+  ruleText:
+  - 'Boat limit: 400 kg.'
+  - Every golem can row.
+  - The boat cannot cross empty.
+  helpText:
+  - Tap golems to board or unload. Watch the total weight.
+  - Keep the load at 400 kg or less, then press GO.
+  - Plan who returns the boat. Undo takes back a crossing.
+  completionText: All four golems are safely across.
+  counterLabel: GOLEMS
+  hintNudge: The lightest golem can accompany the 300 kg golem. Plan a return rower
+    for the 400 kg crossing.
+  failureAdvice: Keep the total load at 400 kg or less.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+  weightCapacityKg: 400
+  people:
+  - id: G100
+    role: 4
+    spouseId: 
+    weightKg: 100
+    cannotRow: 0
+    prefab: {fileID: 8054270725615907729, guid: d2f0caa70cf0def4dac4716836aceb57, type: 3}
+  - id: G200
+    role: 4
+    spouseId: 
+    weightKg: 200
+    cannotRow: 0
+    prefab: {fileID: 8054270725615907729, guid: d2f0caa70cf0def4dac4716836aceb57, type: 3}
+  - id: G300
+    role: 4
+    spouseId: 
+    weightKg: 300
+    cannotRow: 0
+    prefab: {fileID: 8054270725615907729, guid: d2f0caa70cf0def4dac4716836aceb57, type: 3}
+  - id: G400
+    role: 4
+    spouseId: 
+    weightKg: 400
+    cannotRow: 0
+    prefab: {fileID: 8054270725615907729, guid: d2f0caa70cf0def4dac4716836aceb57, type: 3}
