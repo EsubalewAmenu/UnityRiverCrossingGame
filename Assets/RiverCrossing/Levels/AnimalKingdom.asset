@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level12_GraduatedLicensing
   capacity: 3
   fixedRowerId: Keeper
   capacityText: ZOOKEEPER + UP TO 2 ANIMALS / ITEMS

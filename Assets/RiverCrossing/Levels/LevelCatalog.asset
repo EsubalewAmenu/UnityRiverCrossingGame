@@ -61,3 +61,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: The Animal Kingdom
     sceneName: Level11_AnimalKingdom
+  - number: 12
+    scoreInMinutes: 0
+    title: Graduated Licensing
+    sceneName: Level12_GraduatedLicensing
