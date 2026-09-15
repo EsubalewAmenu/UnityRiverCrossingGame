@@ -57,3 +57,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: Knights and Squires
     sceneName: Level10_KnightsAndSquires
+  - number: 11
+    scoreInMinutes: 0
+    title: The Animal Kingdom
+    sceneName: Level11_AnimalKingdom

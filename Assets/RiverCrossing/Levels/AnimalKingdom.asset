@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: AnimalKingdom
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 11
+  completionId: Level12
+  displayTitle: THE ANIMAL KINGDOM
+  objective: Bring the animals and hay safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  fixedRowerId: Keeper
+  capacityText: ZOOKEEPER + UP TO 2 ANIMALS / ITEMS
+  unattendedRules:
+  - predator: Lion
+    prey: Horse
+    explanation: Lion eats Horse without the zookeeper.
+  - predator: Lion
+    prey: Goat
+    explanation: Lion eats Goat without the zookeeper.
+  - predator: Horse
+    prey: Goat
+    explanation: Horse eats Goat without the zookeeper.
+  - predator: Horse
+    prey: Hay
+    explanation: Horse eats Hay without the zookeeper.
+  - predator: Goat
+    prey: Hay
+    explanation: Goat eats Hay without the zookeeper.
+  ruleText:
+  - Lion eats Horse and Goat.
+  - Horse eats Goat and Hay. Goat eats Hay.
+  - The zookeeper prevents eating on his bank.
+  helpText:
+  - The zookeeper stays aboard. Load up to two animals/items.
+  - Tap to load or unload, then press GO.
+  - Check the bank left alone. Undo takes back a crossing.
+  completionText: The animals and hay are safely across.
+  counterLabel: TOTAL
+  hintNudge: Lion and Hay can wait together. Other mixed pairs need the zookeeper.
+  failureAdvice: Leave only a safe group on the unattended bank.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+  weightCapacityKg: 0
+  people:
+  - id: Keeper
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: Lion
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6833713183974566289, guid: 6c6849761ac6c5245af79a88f3e726fd, type: 3}
+  - id: Horse
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 4219599169256387450, guid: 1f59e2d2dbf53984d9461ac99c6560e1, type: 3}
+  - id: Goat
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 5077594746238389961, guid: fc2db4cbb898011428818f04d1de8f41, type: 3}
+  - id: Hay
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 8744683684900389239, guid: 27c23ee2e5fd26a44b7635203f94b734, type: 3}

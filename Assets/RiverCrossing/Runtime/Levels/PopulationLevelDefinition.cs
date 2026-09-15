@@ -16,6 +16,8 @@ namespace RiverCrossing.Levels
     public sealed class PopulationLevelDefinition : CrossingLevelDefinition
     {
         public int capacity=2;
+        public string fixedRowerId, capacityText;
+        public UnattendedRule[] unattendedRules;
         public string[] ruleText, helpText;
         public string completionText, counterLabel, hintNudge, failureAdvice;
         public bool jealousCouples;
@@ -46,7 +48,7 @@ namespace RiverCrossing.Levels
                 foreach(var person in people) { if(person.weightKg<=0) throw new InvalidOperationException("Every passenger needs a positive weight."); weights.Add(person.id,person.weightKg); }
             }
             var nonRowers=new List<string>();foreach(var person in people)if(person.cannotRow)nonRowers.Add(person.id);
-            return new PopulationCrossingSession(roles,capacity,spouses,weights,weightCapacityKg,nonRowers,noBankRestrictions,RequiresSupervision?supervision:null);
+            return new PopulationCrossingSession(roles,capacity,spouses,weights,weightCapacityKg,nonRowers,noBankRestrictions,RequiresSupervision?supervision:null,fixedRowerId,unattendedRules);
         }
     }
 }

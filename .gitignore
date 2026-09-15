@@ -38,3 +38,8 @@ outputs/3d/*
 # Local Android SDK downloads and device builds
 work/*
 .local-tools/
+rc.apk
+*.symbols.zip
+rc_BackUpThisFolder_ButDontShipItWithYourGame/
+UnityRiverCrossingGame_BurstDebugInformation_DoNotShip/
+.utmp/

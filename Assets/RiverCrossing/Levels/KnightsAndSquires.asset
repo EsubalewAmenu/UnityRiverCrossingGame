@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level11_AnimalKingdom
   capacity: 2
   ruleText:
   - A Squire needs his own Knight when another Knight is on the bank.

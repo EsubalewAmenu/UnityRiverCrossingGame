@@ -17,6 +17,10 @@ namespace RiverCrossing.Levels
         private readonly HashSet<string> nonRowers;
         private readonly bool noBankRestrictions;
         private readonly SupervisionRule supervision;
+        private readonly string fixedRowerId;
+        private readonly UnattendedRule[] unattendedRules;
+        public bool IsFixedRower(string id)=>!string.IsNullOrEmpty(fixedRowerId)&&id==fixedRowerId;
+        private void KeepRower(){if(!string.IsNullOrEmpty(fixedRowerId)&&!aboard.Contains(fixedRowerId))aboard.Insert(0,fixedRowerId); }
         public bool CanRow(string id)=>roles.ContainsKey(id)&&!nonRowers.Contains(id);
         public bool HasRower { get {foreach(string id in aboard)if(CanRow(id))return true;return false;} }
         private readonly Dictionary<string,string> spouses;
@@ -35,10 +39,10 @@ namespace RiverCrossing.Levels
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null)
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
-            roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;this.supervision=supervision;
+            roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;this.supervision=supervision;this.fixedRowerId=fixedRowerId;this.unattendedRules=unattendedRules;
             this.nonRowers=nonRowers==null?new HashSet<string>():new HashSet<string>(nonRowers);this.noBankRestrictions=noBankRestrictions;
             this.spouses=spouses==null?null:new Dictionary<string,string>(spouses);
             this.weights=weights==null?null:new Dictionary<string,int>(weights);WeightCapacityKg=weightCapacityKg;
@@ -58,6 +62,7 @@ namespace RiverCrossing.Levels
         public bool IsAboard(string id)=>aboard.Contains(id);
         public bool Toggle(string id)
         {
+            if(IsFixedRower(id))return false;
             if(Phase!=PuzzlePhase.Ready||id==null||!banks.ContainsKey(id)) return false;
             if(aboard.Remove(id)) return true;
             if(banks[id]!=BoatBank||aboard.Count>=Capacity||WouldExceedWeight(id)) return false;
@@ -79,11 +84,12 @@ namespace RiverCrossing.Levels
             foreach(string id in aboard) banks[id]=BoatBank;
             aboard.Clear(); Crossings++;
             FailureReason=departureFailure??UnsafeBank(RiverBank.Left,false)??UnsafeBank(RiverBank.Right,false);
-            Phase=FailureReason!=null?PuzzlePhase.Failed:DeliveredCount==PassengerCount?PuzzlePhase.Completed:PuzzlePhase.Ready;
+            Phase=FailureReason!=null?PuzzlePhase.Failed:DeliveredCount==PassengerCount?PuzzlePhase.Completed:PuzzlePhase.Ready;KeepRower();
             return true;
         }
         private string UnsafeBank(RiverBank bank,bool excludeAboard)
         {
+            if(unattendedRules!=null&&unattendedRules.Length>0){var present=new HashSet<string>();foreach(var p in banks)if(p.Value==bank&&(!excludeAboard||!aboard.Contains(p.Key)))present.Add(p.Key);if(present.Contains(fixedRowerId))return null;foreach(var rule in unattendedRules)if(present.Contains(rule.predator)&&present.Contains(rule.prey))return (bank==RiverBank.Left?"Left":"Right")+" bank: "+rule.explanation;return null;}
             if(supervision!=null)
             {
                 var present=new List<string>();foreach(var pair in banks)if(pair.Value==bank&&(!excludeAboard||!aboard.Contains(pair.Key)))present.Add(pair.Key);
@@ -115,12 +121,12 @@ namespace RiverCrossing.Levels
         {
             if(!CanUndo) return false;
             var previous=history.Pop(); foreach(var pair in previous.banks) banks[pair.Key]=pair.Value;
-            BoatBank=previous.boat; Crossings=previous.crossings; aboard.Clear(); Phase=PuzzlePhase.Ready; FailureReason=departureFailure=null; return true;
+            BoatBank=previous.boat; Crossings=previous.crossings; aboard.Clear(); Phase=PuzzlePhase.Ready; FailureReason=departureFailure=null;KeepRower(); return true;
         }
         public void Reset()
         {
             foreach(string id in new List<string>(banks.Keys)) banks[id]=RiverBank.Left;
-            BoatBank=RiverBank.Left; Crossings=0; Phase=PuzzlePhase.Ready; aboard.Clear(); history.Clear(); FailureReason=departureFailure=null;
+            BoatBank=RiverBank.Left; Crossings=0; Phase=PuzzlePhase.Ready; aboard.Clear(); history.Clear(); FailureReason=departureFailure=null;KeepRower();
         }
     }
 }
