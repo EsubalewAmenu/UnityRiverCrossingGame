@@ -1,10 +1,13 @@
 using UnityEngine;
 namespace RiverCrossing.Levels
 {
-    [RequireComponent(typeof(CrossingCharacter))]
     public sealed class FerryPerson : MonoBehaviour
     {
         public string id;
+        public bool isCargo;
+        public Vector3 seatOffset;
+        public Vector3 SeatPosition(Transform seat)=>seat.TransformPoint(seatOffset);
+        public void Pose(bool seated,bool moving,bool celebrate,float clock,bool reduced){if(!isCargo)Character.Pose(seated,moving,celebrate,clock,reduced); }
         public FerryRole role;
         public Transform leftSlot,rightSlot;
         public TextMesh badge;
@@ -17,7 +20,7 @@ namespace RiverCrossing.Levels
         }
         public void Sit(Transform seat)
         {
-            transform.SetParent(seat,true); transform.localPosition=Vector3.zero; transform.localRotation=Quaternion.Euler(0,90,0);
+            transform.SetParent(seat,true); transform.localPosition=seatOffset; transform.localRotation=Quaternion.Euler(0,90,0);
         }
         public void FaceBadge(Camera camera)
         { if(badge!=null) badge.transform.rotation=camera.transform.rotation; }

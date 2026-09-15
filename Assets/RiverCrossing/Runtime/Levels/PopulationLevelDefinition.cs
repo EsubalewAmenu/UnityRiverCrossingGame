@@ -16,6 +16,8 @@ namespace RiverCrossing.Levels
     public sealed class PopulationLevelDefinition : CrossingLevelDefinition
     {
         public int capacity=2;
+        public string[] ruleText, helpText;
+        public string completionText, counterLabel, hintNudge;
         public bool jealousCouples;
         public bool noBankRestrictions;
         public SupervisionRule supervision;

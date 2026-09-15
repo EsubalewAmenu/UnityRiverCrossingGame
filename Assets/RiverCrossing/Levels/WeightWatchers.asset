@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: WeightWatchers
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 9
+  completionId: Level10
+  displayTitle: WEIGHT WATCHERS
+  objective: Bring the family and bag safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  ruleText:
+  - 'Raft limit: 100 kg, including the bag.'
+  - Father, Mother, Boy and Girl can row.
+  - The bag cannot cross alone.
+  helpText:
+  - Tap people or the bag to load. Tap again to unload.
+  - Keep the total at 100 kg or less, then press GO.
+  - Plan a rower for each return trip. Undo restores a crossing.
+  completionText: The family and bag are safely across.
+  counterLabel: FAMILY & BAG
+  hintNudge: The children fit together. Plan who returns the raft after each parent
+    crosses.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+  weightCapacityKg: 100
+  people:
+  - id: Father
+    role: 4
+    spouseId: 
+    weightKg: 90
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: Mother
+    role: 4
+    spouseId: 
+    weightKg: 80
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: Boy
+    role: 4
+    spouseId: 
+    weightKg: 60
+    cannotRow: 0
+    prefab: {fileID: 5227874436804487884, guid: 6b998259a39fbcb449b0652bc564383e, type: 3}
+  - id: Girl
+    role: 4
+    spouseId: 
+    weightKg: 40
+    cannotRow: 0
+    prefab: {fileID: 2806616965808026307, guid: 30307432386f68b4196ec73c24c21de3, type: 3}
+  - id: Bag
+    role: 4
+    spouseId: 
+    weightKg: 20
+    cannotRow: 1
+    prefab: {fileID: 6052621685361725768, guid: 9f0c96bce54b8164295a15a608d14fb8, type: 3}

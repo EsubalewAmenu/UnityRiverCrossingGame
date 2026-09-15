@@ -22,13 +22,13 @@ namespace RiverCrossing.Levels
         public int Crossings=>Session.Crossings;
         public bool CanGo=>Session.CanGo&&Animation==FerryAnimation.Idle&&!Paused&&!LandscapeOnly.Blocked;
         public bool CanUndo=>Session.CanUndo&&Animation==FerryAnimation.Idle&&!Paused;
-        public string CounterNoun=>"PEOPLE";
+        public string CounterNoun=>string.IsNullOrEmpty(Puzzle.counterLabel)?"PEOPLE":Puzzle.counterLabel;
         public string FailureReason=>Session.FailureReason;
-        public string FailureAdvice=>Puzzle.RequiresSupervision?"Keep A with the Adult, or alone.":Puzzle.weightCapacityKg>0?"Keep the boat at or below 80 kg.":Puzzle.jealousCouples?"Keep each wife with her husband whenever another husband is on the same bank.":"On each bank, missionaries must never be outnumbered. A bank with no missionaries is safe.";
-        public string CompletionCopy=>Puzzle.RequiresSupervision?"Everyone is safely across.":Puzzle.noBankRestrictions?"The whole team is safely\non the right bank.":Puzzle.weightCapacityKg>0?"The whole family is together\non the right bank.":Puzzle.jealousCouples?"All three couples are safely\non the right bank.":"All "+PassengerCount+" people are safely\non the right bank.";
+        public string FailureAdvice=>Puzzle.RequiresSupervision?"Keep A with the Adult, or alone.":Puzzle.weightCapacityKg>0?"Keep the boat at or below "+Puzzle.weightCapacityKg+" kg.":Puzzle.jealousCouples?"Keep each wife with her husband whenever another husband is on the same bank.":"On each bank, missionaries must never be outnumbered. A bank with no missionaries is safe.";
+        public string CompletionCopy=>!string.IsNullOrEmpty(Puzzle.completionText)?Puzzle.completionText:Puzzle.RequiresSupervision?"Everyone is safely across.":Puzzle.noBankRestrictions?"The whole team is safely\non the right bank.":Puzzle.weightCapacityKg>0?"The whole family is together\non the right bank.":Puzzle.jealousCouples?"All three couples are safely\non the right bank.":"All "+PassengerCount+" people are safely\non the right bank.";
         public string CapacityCopy=>Puzzle.weightCapacityKg>0?"BOAT CAPACITY: "+Puzzle.weightCapacityKg+" KG":"BOAT CAPACITY: "+Puzzle.capacity+" PEOPLE";
-        public string[] RuleCopy=>Puzzle.RequiresSupervision?new[]{"A needs the Adult when with other children.","A may stay alone on a bank.","Adult, B, C and D can row. A cannot."}:Puzzle.noBankRestrictions?new[]{"Only the Boss and the two Workers can row the boat.","The Intern cannot row and must travel with the Boss or a Worker.","The boat carries up to two people and cannot cross empty."}:Puzzle.weightCapacityKg>0?new[]{"Father and Mother weigh 80 kg each. Each son weighs 40 kg.","The boat carries at most 80 kg: one parent alone, or up to two sons.","The boat cannot cross empty. Anyone can row."}:Puzzle.jealousCouples?new[]{"No wife can be on a bank with another husband unless her own husband is also present.","A bank containing only wives is safe.","At least one person must be in the boat. Either spouse can row."}:new[]{"If cannibals outnumber missionaries on either bank, the missionaries are eaten.","A bank with no missionaries is safe.","At least one person must be in the boat. Either group can row."};
-        public string[] HelpCopy=>Puzzle.RequiresSupervision?new[]{"Board up to two people, then press GO.","Check both banks. A needs supervision around B, C or D.","A needs a rower in the boat. Undo takes back a crossing."}:Puzzle.noBankRestrictions?new[]{"BOSS, W1 and W2 can row. The INTERN rides as a passenger.","Tap up to two people to board, then press GO. You can select the Intern first; a skilled teammate will take the oars.","Plan who brings the boat back. Tap aboard people to unload; Undo takes back the last crossing."}:Puzzle.weightCapacityKg>0?new[]{"DAD and MOM weigh 80 kg each. S1 and S2 weigh 40 kg each.","Tap passengers to board. Tap an aboard person to unload. The weight display shows the current load.","Press GO to cross. Use the sons to bring the boat back for each parent. Undo takes back one crossing."}:Puzzle.jealousCouples?new[]{"H1 and W1 are a couple, as are H2/W2 and H3/W3. Matching colors identify partners.","Tap one or two people to board, then press GO. Tap an aboard person to step off.","Everyone steps ashore on arrival. Check both banks before leaving. UNDO takes back the last crossing."}:new[]{"Blue M badges are missionaries. Red C badges are cannibals.","Tap up to "+Puzzle.capacity+" people to board, then press GO. Tap an aboard person to step off. If the boat is full, unload someone first.","Press GO to cross. Everyone steps ashore on arrival. UNDO takes back the last crossing."};
+        public string[] RuleCopy=>Puzzle.ruleText!=null&&Puzzle.ruleText.Length>0?Puzzle.ruleText:Puzzle.RequiresSupervision?new[]{"A needs the Adult when with other children.","A may stay alone on a bank.","Adult, B, C and D can row. A cannot."}:Puzzle.noBankRestrictions?new[]{"Only the Boss and the two Workers can row the boat.","The Intern cannot row and must travel with the Boss or a Worker.","The boat carries up to two people and cannot cross empty."}:Puzzle.weightCapacityKg>0?new[]{"Father and Mother weigh 80 kg each. Each son weighs 40 kg.","The boat carries at most 80 kg: one parent alone, or up to two sons.","The boat cannot cross empty. Anyone can row."}:Puzzle.jealousCouples?new[]{"No wife can be on a bank with another husband unless her own husband is also present.","A bank containing only wives is safe.","At least one person must be in the boat. Either spouse can row."}:new[]{"If cannibals outnumber missionaries on either bank, the missionaries are eaten.","A bank with no missionaries is safe.","At least one person must be in the boat. Either group can row."};
+        public string[] HelpCopy=>Puzzle.helpText!=null&&Puzzle.helpText.Length>0?Puzzle.helpText:Puzzle.RequiresSupervision?new[]{"Board up to two people, then press GO.","Check both banks. A needs supervision around B, C or D.","A needs a rower in the boat. Undo takes back a crossing."}:Puzzle.noBankRestrictions?new[]{"BOSS, W1 and W2 can row. The INTERN rides as a passenger.","Tap up to two people to board, then press GO. You can select the Intern first; a skilled teammate will take the oars.","Plan who brings the boat back. Tap aboard people to unload; Undo takes back the last crossing."}:Puzzle.weightCapacityKg>0?new[]{"DAD and MOM weigh 80 kg each. S1 and S2 weigh 40 kg each.","Tap passengers to board. Tap an aboard person to unload. The weight display shows the current load.","Press GO to cross. Use the sons to bring the boat back for each parent. Undo takes back one crossing."}:Puzzle.jealousCouples?new[]{"H1 and W1 are a couple, as are H2/W2 and H3/W3. Matching colors identify partners.","Tap one or two people to board, then press GO. Tap an aboard person to step off.","Everyone steps ashore on arrival. Check both banks before leaving. UNDO takes back the last crossing."}:new[]{"Blue M badges are missionaries. Red C badges are cannibals.","Tap up to "+Puzzle.capacity+" people to board, then press GO. Tap an aboard person to step off. If the boat is full, unload someone first.","Press GO to cross. Everyone steps ashore on arrival. UNDO takes back the last crossing."};
         protected override ICrossingHud Hud=>hud;
         protected override bool IsFinished=>Phase==PuzzlePhase.Completed||Phase==PuzzlePhase.Failed;
         protected override bool IsRowing=>Animation==FerryAnimation.Rowing;
@@ -44,7 +44,7 @@ namespace RiverCrossing.Levels
         private Transform Seat(int index)=>boat.PersonSeat(index);
         private Vector3 Mooring(RiverBank bank)=>(bank==RiverBank.Left?leftMooring:rightMooring).position;
         private int SeatIndex(string id)
-        { for(int i=0;i<Session.Aboard.Count;i++) if(Session.Aboard[i]==id) return !Session.HasRower?1:i; return -1; }
+        { for(int i=0;i<Session.Aboard.Count;i++) if(Session.Aboard[i]==id) return !Session.HasRower&&Session.Aboard.Count==1?1:i; return -1; }
         public void TapPerson(string id)
         {
             if(Paused||leaving||LandscapeOnly.Blocked||Animation!=FerryAnimation.Idle) return;
@@ -72,7 +72,7 @@ namespace RiverCrossing.Levels
                 for(int i=0;i<people.Length;i++)
                 {
                     int seat=SeatIndex(people[i].id);
-                    if(seat>=0||people[i].id==changed) MoveArc(people[i].transform,starts[i],seat>=0?Seat(seat).position:people[i].Slot(Session.BoatBank),t,.16f);
+                    if(seat>=0||people[i].id==changed) MoveArc(people[i].transform,starts[i],seat>=0?people[i].SeatPosition(Seat(seat)):people[i].Slot(Session.BoatBank),t,.16f);
                     if(t>=1) { if(seat>=0) people[i].Sit(Seat(seat)); else if(people[i].id==changed) people[i].Place(Session.BoatBank); }
                 }
                 if(t>=1) { Animation=FerryAnimation.Idle; changed=null; }
@@ -112,22 +112,22 @@ namespace RiverCrossing.Levels
                 int index=SeatIndex(person.id);
                 bool seated=index>=0&&(Animation==FerryAnimation.Idle||Animation==FerryAnimation.Turning||Animation==FerryAnimation.Rowing);
                 bool walking=(Animation==FerryAnimation.Loading&&(index>=0||person.id==changed))||(Animation==FerryAnimation.Landing&&index>=0);
-                person.Character.Pose(seated,walking||(seated&&index==0&&IsRowing),IsCelebrating,animationClock,ReducedMotion);
-                if(seated&&index==0) person.Character.HoldOars(boat);
+                person.Pose(seated,walking||(seated&&index==0&&IsRowing),IsCelebrating,animationClock,ReducedMotion);
+                if(seated&&index==0&&Session.CanRow(person.id)&&!person.isCargo) person.Character.HoldOars(boat);
                 person.FaceBadge(levelCamera);
             }
         }
         public override void Restart()
         {
             Session.Reset(); Animation=FerryAnimation.Idle; changed=null; crew=null; base.Restart(); boat.transform.rotation=Quaternion.identity;
-            foreach(var person in people) { person.Place(RiverBank.Left); person.Character.Pose(false,false,false,0,true); person.FaceBadge(levelCamera); }
+            foreach(var person in people) { person.Place(RiverBank.Left); person.Pose(false,false,false,0,true); person.FaceBadge(levelCamera); }
         }
         public void Undo()
         {
             if(!CanUndo||leaving||!Session.Undo()) return;
             changed=null; crew=null; elapsed=0;
             boat.transform.rotation=Quaternion.Euler(0,Session.BoatBank==RiverBank.Left?0:180,0); boat.MoveBetween(Mooring(Session.BoatBank),Mooring(Session.BoatBank),0);
-            foreach(var person in people) { person.Place(Session.BankOf(person.id)); person.Character.Pose(false,false,false,0,true); person.FaceBadge(levelCamera); }
+            foreach(var person in people) { person.Place(Session.BankOf(person.id)); person.Pose(false,false,false,0,true); person.FaceBadge(levelCamera); }
             Progress=DeliveredCount/(float)PassengerCount; hud.ResetPanels();
         }
     }

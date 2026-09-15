@@ -49,3 +49,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: The Bully
     sceneName: Level08_TheBully
+  - number: 9
+    scoreInMinutes: 0
+    title: Weight Watchers
+    sceneName: Level09_WeightWatchers
