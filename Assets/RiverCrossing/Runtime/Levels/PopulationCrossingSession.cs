@@ -3,10 +3,12 @@ using System.Collections.Generic;
 
 namespace RiverCrossing.Levels
 {
-    public enum FerryRole { Missionary, Cannibal, Husband, Wife, Family }
+    public enum FerryRole { Missionary, Cannibal, Husband, Wife, Family, Knight, Squire }
     /// <summary>Two-group ferry state. Loading is reversible; safety is checked on departure and arrival.</summary>
     public sealed class PopulationCrossingSession
     {
+        public static bool IsProtectedRole(FerryRole role)=>role==FerryRole.Wife||role==FerryRole.Squire;
+        public static bool IsSupervisorRole(FerryRole role)=>role==FerryRole.Husband||role==FerryRole.Knight;
         private readonly Dictionary<string,FerryRole> roles;
         private readonly Dictionary<string,RiverBank> banks=new Dictionary<string,RiverBank>();
         private readonly List<string> aboard=new List<string>();
@@ -94,9 +96,9 @@ namespace RiverCrossing.Levels
                 foreach(var pair in banks) if(pair.Value==bank&&(!excludeAboard||!aboard.Contains(pair.Key))) present.Add(pair.Key);
                 foreach(string wife in present)
                 {
-                    if(roles[wife]!=FerryRole.Wife||present.Contains(spouses[wife])) continue;
-                    foreach(string other in present) if(roles[other]==FerryRole.Husband)
-                        return (bank==RiverBank.Left?"Left":"Right")+" bank: "+wife+" is with "+other+" while her husband "+spouses[wife]+" is absent.";
+                    if(!IsProtectedRole(roles[wife])||present.Contains(spouses[wife])) continue;
+                    foreach(string other in present) if(IsSupervisorRole(roles[other]))
+                        return (bank==RiverBank.Left?"Left":"Right")+" bank: "+wife+" is with "+other+(roles[wife]==FerryRole.Squire?" while his Knight ":" while her husband ")+spouses[wife]+" is absent.";
                 }
                 return null;
             }

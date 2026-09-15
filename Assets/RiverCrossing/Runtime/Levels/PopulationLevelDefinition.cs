@@ -17,7 +17,7 @@ namespace RiverCrossing.Levels
     {
         public int capacity=2;
         public string[] ruleText, helpText;
-        public string completionText, counterLabel, hintNudge;
+        public string completionText, counterLabel, hintNudge, failureAdvice;
         public bool jealousCouples;
         public bool noBankRestrictions;
         public SupervisionRule supervision;
@@ -34,10 +34,10 @@ namespace RiverCrossing.Levels
                 foreach(var person in people)
                 {
                     if(string.IsNullOrEmpty(person.spouseId)||!roles.ContainsKey(person.spouseId)||roles[person.spouseId]==person.role)
-                        throw new InvalidOperationException("Each person needs a spouse of the other role.");
+                        throw new InvalidOperationException("Each person needs a paired partner of the other role.");
                     spouses.Add(person.id,person.spouseId);
                 }
-                foreach(var person in people) if(spouses[person.spouseId]!=person.id) throw new InvalidOperationException("Spouse links must be reciprocal.");
+                foreach(var person in people) if(spouses[person.spouseId]!=person.id) throw new InvalidOperationException("Pair links must be reciprocal.");
             }
             Dictionary<string,int> weights=null;
             if(weightCapacityKg>0)

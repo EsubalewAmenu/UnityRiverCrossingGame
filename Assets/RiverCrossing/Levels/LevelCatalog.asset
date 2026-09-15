@@ -53,3 +53,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: Weight Watchers
     sceneName: Level09_WeightWatchers
+  - number: 10
+    scoreInMinutes: 0
+    title: Knights and Squires
+    sceneName: Level10_KnightsAndSquires

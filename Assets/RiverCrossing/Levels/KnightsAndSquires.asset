@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: KnightsAndSquires
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 10
+  completionId: Level11
+  displayTitle: KNIGHTS AND SQUIRES
+  objective: Bring both pairs safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  ruleText:
+  - A Squire needs his own Knight when another Knight is on the bank.
+  - Squires may stay together without Knights.
+  - One or two people can cross. Everyone can row.
+  helpText:
+  - K1 pairs with S1; K2 pairs with S2. Match their colors.
+  - Tap to board or unload, then press GO.
+  - Check both banks. Undo takes back a crossing.
+  completionText: Both Knights and Squires are safely across.
+  counterLabel: 
+  hintNudge: Keep each Squire with his Knight when another Knight is nearby. Squires
+    alone are safe.
+  failureAdvice: Keep each Squire with his own Knight, or on a bank without Knights.
+  jealousCouples: 1
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+  weightCapacityKg: 0
+  people:
+  - id: K1
+    role: 5
+    spouseId: S1
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5342385260718916137, guid: 2323c468277abcb4e9e888239f50aea6, type: 3}
+  - id: S1
+    role: 6
+    spouseId: K1
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5227874436804487884, guid: 6b998259a39fbcb449b0652bc564383e, type: 3}
+  - id: K2
+    role: 5
+    spouseId: S2
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5342385260718916137, guid: 2323c468277abcb4e9e888239f50aea6, type: 3}
+  - id: S2
+    role: 6
+    spouseId: K2
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5227874436804487884, guid: 6b998259a39fbcb449b0652bc564383e, type: 3}

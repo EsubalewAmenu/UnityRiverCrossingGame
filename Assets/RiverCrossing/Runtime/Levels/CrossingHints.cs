@@ -47,8 +47,8 @@ namespace RiverCrossing.Levels
                     var person=population.people[i];
                     if(population.jealousCouples)
                     {
-                        if(person.role!=FerryRole.Wife||(shore&(1<<Array.IndexOf(ids,person.spouseId)))!=0)continue;
-                        for(int j=0;j<ids.Length;j++)if((shore&(1<<j))!=0&&population.people[j].role==FerryRole.Husband)return false;
+                        if(!PopulationCrossingSession.IsProtectedRole(person.role)||(shore&(1<<Array.IndexOf(ids,person.spouseId)))!=0)continue;
+                        for(int j=0;j<ids.Length;j++)if((shore&(1<<j))!=0&&PopulationCrossingSession.IsSupervisorRole(population.people[j].role))return false;
                     }
                     else if(person.role==FerryRole.Missionary)m++;else c++;
                 }

@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level10_KnightsAndSquires
   capacity: 2
   ruleText:
   - 'Raft limit: 100 kg, including the bag.'
@@ -34,6 +34,7 @@ MonoBehaviour:
   counterLabel: FAMILY & BAG
   hintNudge: The children fit together. Plan who returns the raft after each parent
     crosses.
+  failureAdvice:
   jealousCouples: 0
   noBankRestrictions: 0
   supervision:
