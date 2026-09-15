@@ -40,7 +40,7 @@ namespace RiverCrossing.Editor
             originalBoat = PlayerPrefs.GetString("RiverCrossing.Menu.Boat", "Classic");
             SetSize(1280, 720);
             Steps.Enqueue(() => { Capture("01-home-1280x720"); Submit("play-button"); });
-            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("levels-dialog") != null, "Play opens level selection"); Require(document.rootVisualElement.Q<Button>("level-1").enabledInHierarchy, "The Original is available"); Require(!document.rootVisualElement.Q<Button>("level-8").enabledInHierarchy, "Future levels are locked"); Require(Application.CanStreamedLevelBeLoaded(menu.FirstLevelScene), "First crossing is configured in Build Settings"); CheckLevelBounds(); Capture("02-levels"); var gallery=document.rootVisualElement.Q<ScrollView>("level-gallery"); gallery.scrollOffset=new Vector2(gallery.horizontalScroller.highValue,0); });
+            Steps.Enqueue(() => { Require(document.rootVisualElement.Q("levels-dialog") != null, "Play opens level selection"); Require(document.rootVisualElement.Q<Button>("level-1").enabledInHierarchy, "The Original is available"); Require(!document.rootVisualElement.Q<Button>("level-9").enabledInHierarchy, "Future levels are locked"); Require(Application.CanStreamedLevelBeLoaded(menu.FirstLevelScene), "First crossing is configured in Build Settings"); CheckLevelBounds(); Capture("02-levels"); var gallery=document.rootVisualElement.Q<ScrollView>("level-gallery"); gallery.scrollOffset=new Vector2(gallery.horizontalScroller.highValue,0); });
             Steps.Enqueue(() => { var gallery=document.rootVisualElement.Q<ScrollView>("level-gallery"); Require(gallery.scrollOffset.x>0,"Can scroll to final level"); var last=document.rootVisualElement.Q("level-49"); Require(gallery.contentViewport.worldBound.Overlaps(last.worldBound),"Last level is reachable"); Capture("03-gallery-end"); menu.CloseDialog(); Submit("settings-button"); });
             Steps.Enqueue(() =>
             {
@@ -120,7 +120,7 @@ namespace RiverCrossing.Editor
             Require(gallery!=null&&gallery.contentContainer.childCount==50,"50 cards in a horizontal gallery");
             CheckBounds("level-gallery");
             Require(gallery.contentContainer.resolvedStyle.width>gallery.contentViewport.resolvedStyle.width,"Gallery can scroll horizontally");
-            for(int i=0;i<8;i++) Require(document.rootVisualElement.Q("level-"+i).Q(className:"level-thumbnail").resolvedStyle.backgroundImage.texture!=null,"Playable level thumbnail "+i);
+            for(int i=0;i<9;i++) Require(document.rootVisualElement.Q("level-"+i).Q(className:"level-thumbnail").resolvedStyle.backgroundImage.texture!=null,"Playable level thumbnail "+i);
         }
 
         private static void SetSize(int width, int height)

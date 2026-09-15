@@ -45,3 +45,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: The Unskilled Laborer
     sceneName: Level07_TheUnskilledLaborer
+  - number: 8
+    scoreInMinutes: 0
+    title: The Bully
+    sceneName: Level08_TheBully
