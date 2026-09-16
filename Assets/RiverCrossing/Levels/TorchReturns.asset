@@ -20,6 +20,6 @@ MonoBehaviour:
   crossingDuration: 6
   disembarkingDuration: 1.4
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level15_JealousyIntensifies
   crossingTimes: 010000000300000006000000080000000c000000
   batteryMinutes: 30

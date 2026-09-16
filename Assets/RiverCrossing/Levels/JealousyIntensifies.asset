@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: JealousyIntensifies
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 15
+  completionId: Level16
+  displayTitle: THE JEALOUSY INTENSIFIES
+  objective: Bring all four couples safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  fixedRowerId: 
+  capacityText: 
+  unattendedRules: []
+  ruleText:
+  - A wife needs her husband when another husband is on her bank.
+  - A bank with only wives is safe.
+  - Up to three people can cross. Everyone can row.
+  helpText:
+  - Matching colors and numbers identify couples H1/W1 to H4/W4.
+  - Tap up to three people to board or unload, then press GO.
+  - Check both banks before leaving. Undo takes back a crossing.
+  completionText: All four couples are safely across.
+  counterLabel: 
+  hintNudge: 
+  failureAdvice: 
+  jealousCouples: 1
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+  weightCapacityKg: 0
+  people:
+  - id: H1
+    role: 2
+    spouseId: W1
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: H2
+    role: 2
+    spouseId: W2
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: H3
+    role: 2
+    spouseId: W3
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: H4
+    role: 2
+    spouseId: W4
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: W1
+    role: 3
+    spouseId: H1
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: W2
+    role: 3
+    spouseId: H2
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: W3
+    role: 3
+    spouseId: H3
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: W4
+    role: 3
+    spouseId: H4
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}

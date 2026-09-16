@@ -56,6 +56,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level14_TorchReturns.unity
     guid: d47452c01719db742bd36390fd7d66ad
+  - enabled: 1
+    path: Assets/Scenes/Level15_JealousyIntensifies.unity
+    guid: 210e991eac455b643b1f46ccff26ff46
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

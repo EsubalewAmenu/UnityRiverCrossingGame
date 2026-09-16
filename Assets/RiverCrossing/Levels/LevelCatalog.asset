@@ -73,3 +73,7 @@ MonoBehaviour:
     scoreInMinutes: 1
     title: The Torch Returns
     sceneName: Level14_TorchReturns
+  - number: 15
+    scoreInMinutes: 0
+    title: The Jealousy Intensifies
+    sceneName: Level15_JealousyIntensifies
