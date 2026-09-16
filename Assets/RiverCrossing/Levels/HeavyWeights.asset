@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level14_TorchReturns
   capacity: 2
   fixedRowerId: 
   capacityText: 

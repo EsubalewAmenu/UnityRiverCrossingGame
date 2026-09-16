@@ -24,7 +24,7 @@ namespace RiverCrossing.Levels
             }
             return new Advice{nudge="Board the traveller before pressing GO.",move="Tap the traveller, then press GO."};
         }
-        public static int Minimum(CrossingLevelDefinition definition)=>definition is BridgeDefinition?BridgeSession.Plan(0,0).minutes:definition.levelNumber==0?1:Solve(definition,0,0).remaining;
+        public static int Minimum(CrossingLevelDefinition definition)=>definition is BridgeDefinition bridgeDefinition?BridgeSession.Plan(0,0,bridgeDefinition.crossingTimes).minutes:definition.levelNumber==0?1:Solve(definition,0,0).remaining;
         private static Advice Solve(CrossingLevelDefinition definition,int mask,int bank)
         {
             var original=definition as RiverPuzzleDefinition; var population=definition as PopulationLevelDefinition;

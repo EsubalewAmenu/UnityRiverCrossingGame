@@ -68,7 +68,7 @@ namespace RiverCrossing.Levels
             feedback.style.display=Time.unscaledTime<feedbackUntil?DisplayStyle.Flex:DisplayStyle.None;
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
-            if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / 17 MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / 4 ACROSS"+(Controller.ChallengeMode?" · GOAL 15 MIN":"");
+            if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
             cross.SetEnabled(game.CanGo); cross.text="GO";
             undo.SetEnabled(game.CanUndo);
             if(game.Phase!=lastPhase)
