@@ -89,3 +89,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: Orcs and Goblins
     sceneName: Level18_OrcsAndGoblins
+  - number: 19
+    scoreInMinutes: 0
+    title: The Scientists and the Slime
+    sceneName: Level19_ScientistsAndSlime

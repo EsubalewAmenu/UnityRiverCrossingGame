@@ -6,9 +6,10 @@ namespace RiverCrossing.Levels
         public string id;
         public bool isCargo;
         public FerryAnimal animalRig;
+        public FerrySlime slimeRig;
         public Vector3 seatOffset;
         public Vector3 SeatPosition(Transform seat)=>seat.TransformPoint(seatOffset);
-        public void Pose(bool seated,bool moving,bool celebrate,float clock,bool reduced){if(animalRig!=null)animalRig.Pose(moving&&!seated,clock,reduced);else if(!isCargo)Character.Pose(seated,moving,celebrate,clock,reduced); }
+        public void Pose(bool seated,bool moving,bool celebrate,float clock,bool reduced){if(slimeRig!=null)slimeRig.Pose(seated,moving,celebrate,clock,reduced);else if(animalRig!=null)animalRig.Pose(moving&&!seated,clock,reduced);else if(!isCargo)Character.Pose(seated,moving,celebrate,clock,reduced); }
         public FerryRole role;
         public Transform leftSlot,rightSlot;
         public TextMesh badge;

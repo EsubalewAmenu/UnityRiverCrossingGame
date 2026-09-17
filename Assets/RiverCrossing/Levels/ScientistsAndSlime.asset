@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: ScientistsAndSlime
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 19
+  completionId: Level20
+  displayTitle: THE SCIENTISTS AND THE SLIME
+  objective: Bring the scientists and slimes safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  fixedRowerId: 
+  capacityText: 'BOAT: 2 PASSENGERS'
+  outnumberingFailure: Slimes outnumber Scientists and consume them.
+  unattendedRules: []
+  ruleText:
+  - Carry up to 2 passengers. Only Scientists can row.
+  - Where Scientists are present, Slimes must not outnumber them.
+  - A bank with only Slimes is safe.
+  helpText:
+  - S1 and S2 are Scientists; L1 and L2 are Slimes.
+  - Tap passengers to board or unload, then GO. Include a Scientist.
+  - Keep both banks safe. Undo takes back a crossing.
+  completionText: The scientists and their specimens are safely across.
+  counterLabel: PASSENGERS
+  hintNudge: A Scientist can escort a Slime. Think about who brings the boat back.
+  failureAdvice: Keep Slimes at or below the Scientist count, or leave no Scientists
+    on that bank.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: S1
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 6594019347640630968, guid: 0a66ba0e3bf987f4383016d82ec9ab64, type: 3}
+  - id: S2
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 346403818330193334, guid: 5e2511ab8878efe4cab3c40e996f612b, type: 3}
+  - id: L1
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 8632572490048045252, guid: baeff5ae403303a48af6129f62c2e273, type: 3}
+  - id: L2
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 8632572490048045252, guid: baeff5ae403303a48af6129f62c2e273, type: 3}

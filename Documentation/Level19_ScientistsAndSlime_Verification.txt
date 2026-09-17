@@ -1,0 +1,4 @@
+PASS: Scientists and Slime; exhaustive reachable bank and rowing checks, no-Scientist exemption, slime-first boarding, slime failure copy, empty/third-passenger rejection, 5-trip solution, click targets, hints, pause, oar alignment, undo, records and challenge. Completion preferences restored.
+
+PASS: Orcs and Goblins links to Scientists and Slime; Home returns to landing; gallery has Level 19 thumbnail and opens a fresh level with automatic rules.
+Regression: PASS: Nuclear Family; exhaustive reachable bank/boat supervision and rower checks, dog-alone exemption, dog seat capacity, dog-first staging, seven-trip user route and optimum, click targets, hints, pause, oar alignment, undo, records and challenge. Completion preferences restored.
