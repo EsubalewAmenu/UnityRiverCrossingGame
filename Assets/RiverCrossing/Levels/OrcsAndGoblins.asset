@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: OrcsAndGoblins
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 18
+  completionId: Level19
+  displayTitle: ORCS AND GOBLINS
+  objective: Bring both clans safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  fixedRowerId: 
+  capacityText: 
+  outnumberingFailure: Goblins outnumber Orcs and a fight breaks out.
+  unattendedRules: []
+  ruleText:
+  - Carry up to 3. Only Orcs and the Goblin Chief can row.
+  - Where Orcs are present, Goblins must not outnumber them.
+  - The Chief counts as a Goblin. A bank with only Goblins is safe.
+  helpText:
+  - "O1\u2013O4 are Orcs; Chief and G1\u2013G3 are Goblins."
+  - Tap passengers to board, then GO. Include an Orc or the Chief.
+  - Keep both banks safe. Undo takes back a crossing.
+  completionText: Both clans made it across in peace.
+  counterLabel: PASSENGERS
+  hintNudge: The Chief can ferry Goblins without an Orc. Count the Chief as a Goblin
+    on each bank.
+  failureAdvice: Keep Goblins at or below the Orc count, or leave no Orcs on that
+    bank.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: O1
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 6890719806631148915, guid: 06d62416f173a9840bb772c41fd3cfb9, type: 3}
+  - id: O2
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 6890719806631148915, guid: 06d62416f173a9840bb772c41fd3cfb9, type: 3}
+  - id: O3
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 6890719806631148915, guid: 06d62416f173a9840bb772c41fd3cfb9, type: 3}
+  - id: O4
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 6890719806631148915, guid: 06d62416f173a9840bb772c41fd3cfb9, type: 3}
+  - id: Chief
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4317231720269188852, guid: 93c6b18597ae0ef4780d7b5042d67a7e, type: 3}
+  - id: G1
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6722809686093862033, guid: bff0a902da6e4154aad974fa963d1afe, type: 3}
+  - id: G2
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6722809686093862033, guid: bff0a902da6e4154aad974fa963d1afe, type: 3}
+  - id: G3
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6722809686093862033, guid: bff0a902da6e4154aad974fa963d1afe, type: 3}

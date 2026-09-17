@@ -85,3 +85,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: The Nuclear Family
     sceneName: Level17_NuclearFamily
+  - number: 18
+    scoreInMinutes: 0
+    title: Orcs and Goblins
+    sceneName: Level18_OrcsAndGoblins

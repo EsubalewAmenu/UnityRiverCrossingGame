@@ -1,0 +1,3 @@
+PASS: Orcs and Goblins; exhaustive reachable bank and rowing checks, no-Orc exemption, goblin-first boarding, clan failure copy, empty/fourth-passenger rejection, 9-trip solution, click targets, hints, pause, oar alignment, undo, records and challenge. Completion preferences restored.
+
+PASS: Nuclear Family links to Orcs and Goblins; Home returns to landing; gallery has Level 18 thumbnail and opens a fresh level with automatic rules.

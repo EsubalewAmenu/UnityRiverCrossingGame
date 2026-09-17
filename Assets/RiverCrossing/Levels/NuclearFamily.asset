@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level18_OrcsAndGoblins
   capacity: 2
   fixedRowerId: 
   capacityText: 'BOAT: 2 PEOPLE / DOG'
