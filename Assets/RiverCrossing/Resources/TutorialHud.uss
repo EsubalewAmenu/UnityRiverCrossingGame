@@ -46,3 +46,5 @@ Button:active { background-color: rgb(50,119,112); }
 .portrait-level .step { font-size: 9px; padding: 5px 10px; }
 .portrait-level .world-cue { width: 170px; font-size: 10px; }
 .portrait-level .result-title { font-size: 20px; }
+
+#level-complete .reward-star { font-size: 60px; }

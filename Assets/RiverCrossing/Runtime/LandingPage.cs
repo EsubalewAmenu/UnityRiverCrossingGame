@@ -1,4 +1,5 @@
 using System;
+using RiverCrossing.Levels;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -118,23 +119,33 @@ namespace RiverCrossing
             dialog.Add(gallery);
             int total=50;
             if(levelCatalog!=null&&levelCatalog.levels!=null) foreach(var item in levelCatalog.levels) total=Mathf.Max(total,item.number+1);
+            Button latestUnlocked=null;
             for(int i=0;i<total;i++)
             {
                 int number=i; var entry=levelCatalog!=null?levelCatalog.Find(number):null;
                 bool available=entry!=null&&Application.CanStreamedLevelBeLoaded(entry.sceneName);
+                bool unlocked=available&&CrossingRecords.IsUnlocked(number);
                 bool completed=PlayerPrefs.GetInt("RiverCrossing.Progress.Level"+(number+1),0)==1;
                 var tile=ActionButton(gallery,"","level-card",()=>OpenLevel(number)); tile.name="level-"+number;
                 var thumbnail=Element(tile,"level-thumbnail"); thumbnail.pickingMode=PickingMode.Ignore;
                 var texture=Resources.Load<Texture2D>("LevelThumbnails/Level"+number);
                 if(texture!=null) thumbnail.style.backgroundImage=texture;
                 else { var icon=new MenuIcon("boat"); icon.AddToClassList("thumbnail-boat"); thumbnail.Add(icon); }
+                if(!unlocked){var locked=new MenuIcon("lock"){name="level-lock"};locked.AddToClassList("level-lock");thumbnail.Add(locked);tile.AddToClassList("locked-level");}
+                else latestUnlocked=tile;
                 Text(tile,"LEVEL "+number,"card-number").pickingMode=PickingMode.Ignore;
                 Text(tile,entry!=null?entry.title:"Uncharted crossing","card-title").pickingMode=PickingMode.Ignore;
                 string bestKey="RiverCrossing.Progress.Level"+(number+1)+(entry!=null&&entry.scoreInMinutes?".BestMinutes":".BestCrossings");
-                Text(tile,!available?"COMING SOON":completed?(PlayerPrefs.GetInt(bestKey,0)>0?"BEST "+PlayerPrefs.GetInt(bestKey)+(entry!=null&&entry.scoreInMinutes?" MINUTES · REPLAY":" CROSSINGS · REPLAY"):"REPLAY"):"PLAY  ›","card-status").pickingMode=PickingMode.Ignore;
-                tile.tooltip=entry!=null?entry.title:"This crossing is still being built"; tile.SetEnabled(available);
+                Text(tile,!available?"COMING SOON":!unlocked?"PASS LEVEL "+(number-1)+" TO UNLOCK":completed?(PlayerPrefs.GetInt(bestKey,0)>0?"BEST "+PlayerPrefs.GetInt(bestKey)+(entry!=null&&entry.scoreInMinutes?" MINUTES · REPLAY":" CROSSINGS · REPLAY"):"REPLAY"):"PLAY  ›","card-status").pickingMode=PickingMode.Ignore;
+                tile.tooltip=entry!=null?entry.title:"This crossing is still being built"; tile.SetEnabled(unlocked);
+                if(completed&&entry!=null) Text(tile,CrossingRecords.StarText(CrossingRecords.Stars(entry)),"card-stars").pickingMode=PickingMode.Ignore;
                 tile.RegisterCallback<FocusInEvent>(_=>gallery.ScrollTo(tile));
             }
+            // Layout must resolve before ScrollTo can position the newest unlocked card.
+            bool scrolled=false;
+            gallery.contentContainer.RegisterCallback<GeometryChangedEvent>(_=>{
+                if(!scrolled&&latestUnlocked!=null&&gallery.contentViewport.layout.width>0){scrolled=true;gallery.schedule.Execute(()=>gallery.ScrollTo(latestUnlocked));}
+            });
             Text(dialog,"Swipe, scroll, or use the arrows to explore. New crossings are on the way.","panel-note");
             gallery.RegisterCallback<WheelEvent>(evt=>{ gallery.scrollOffset+=new Vector2(evt.delta.y*35+evt.delta.x*35,0); evt.StopPropagation(); });
         }
@@ -157,6 +168,7 @@ namespace RiverCrossing
 
         public void OpenLevel(int number)
         {
+            if(!CrossingRecords.IsUnlocked(number))return;
             var entry = levelCatalog != null ? levelCatalog.Find(number) : null;
             if (entry != null && Application.CanStreamedLevelBeLoaded(entry.sceneName))
                 SceneManager.LoadSceneAsync(entry.sceneName);

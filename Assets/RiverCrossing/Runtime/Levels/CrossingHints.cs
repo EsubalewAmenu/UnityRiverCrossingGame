@@ -90,6 +90,16 @@ namespace RiverCrossing.Levels
     }
     public static class CrossingRecords
     {
+        public static string CompletionKey(int level)=>"RiverCrossing.Progress.Level"+(level+1);
+        public static bool IsUnlocked(int level)=>level==0||PlayerPrefs.GetInt(CompletionKey(level-1),0)==1;
+        public static int Stars(int score,int minimum)=>score<=0?0:minimum<=0?1:score<=minimum?3:score<=minimum+2?2:1;
+        public static string StarText(int stars)=>new string('★',Mathf.Clamp(stars,0,3))+new string('☆',3-Mathf.Clamp(stars,0,3));
+        public static int Stars(LevelCatalogEntry entry)
+        {
+            if(PlayerPrefs.GetInt(CompletionKey(entry.number),0)!=1)return 0;
+            int best=PlayerPrefs.GetInt(CompletionKey(entry.number)+(entry.scoreInMinutes?".BestMinutes":".BestCrossings"),0);
+            return best>0?Stars(best,entry.minimumScore):1;
+        }
         public static string Key(CrossingLevelDefinition definition)=>definition.CompletionKey+(definition is BridgeDefinition?".BestMinutes":".BestCrossings");
         public static int Best(CrossingLevelDefinition definition)=>PlayerPrefs.GetInt(Key(definition),0);
         public static bool Record(CrossingLevelDefinition definition,int crossings)

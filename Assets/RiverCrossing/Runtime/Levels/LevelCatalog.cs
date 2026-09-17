@@ -5,7 +5,7 @@ namespace RiverCrossing.Levels
 {
     [Serializable] public sealed class LevelCatalogEntry
     {
-        public int number; public bool scoreInMinutes;
+        public int number; public bool scoreInMinutes; public int minimumScore;
         public string title, sceneName;
     }
     [CreateAssetMenu(menuName="River Crossing/Level Catalog")]

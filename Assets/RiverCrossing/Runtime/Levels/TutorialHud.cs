@@ -59,6 +59,7 @@ namespace RiverCrossing.Levels
             Label(bottom, "TAP THE FARMER TO BOARD, THEN PRESS GO", "input-caption");
             overlay = Box(root, "tutorial-overlay");
             overlay.style.display = DisplayStyle.None;
+            overlay.RegisterCallback<PointerUpEvent>(evt=>{if(game.Paused&&instructionsRequested){evt.StopPropagation();game.SetPaused(false);Refresh();}},TrickleDown.TrickleDown);
             root.RegisterCallback<KeyDownEvent>(TrapFocus, TrickleDown.TrickleDown);
             instructionsRequested=true; game.SetPaused(true); Refresh();
         }
@@ -148,7 +149,7 @@ namespace RiverCrossing.Levels
             showingWin = true;
             BeginOverlay("level-complete");
             Label(card, "LEVEL " + game.definition.levelNumber + " COMPLETE", "result-title");
-            Label(card, "★", "reward-star");
+            Label(card, "★★★", "reward-star").name="completion-stars";
             Label(card, "YOU MADE IT!", "result-heading");
             Label(card, "From one bank to the other.\nYour first adventure is complete.", "result-copy");
             Label(card, "1 CROSSING · PERSONAL BEST "+CrossingRecords.Best(game.definition), "result-stat");
@@ -166,7 +167,7 @@ namespace RiverCrossing.Levels
             Label(card, instructionsRequested?"Help the traveller reach the right bank.\n\nTap the traveller to board, then press GO.\nHe steps ashore automatically on arrival.":"The river can wait.", "result-copy");
             var resume = Button(card, instructionsRequested?"START CROSSING  ›":"KEEP GOING  ›", "resume-level", () => game.SetPaused(false)); resume.AddToClassList("action-button");
             if(!instructionsRequested) Button(card, "START AGAIN", "pause-restart", game.Restart).AddToClassList("secondary-button");
-            Button(card, "BACK TO THE RIVERBANK", "pause-home", game.GoToMenu).AddToClassList("secondary-button");
+            if(!instructionsRequested) Button(card, "BACK TO THE RIVERBANK", "pause-home", game.GoToMenu).AddToClassList("secondary-button");
             card.schedule.Execute(() => resume.Focus());
         }
 

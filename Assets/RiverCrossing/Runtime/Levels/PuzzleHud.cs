@@ -41,6 +41,10 @@ namespace RiverCrossing.Levels
             cross=Button(bottom,"GO","crossing-action",game.PrimaryAction,"action-button");
             feedback=Text(safe,"","feedback-toast");
             overlay=Box(root,"tutorial-overlay"); overlay.style.display=DisplayStyle.None;
+            overlay.RegisterCallback<PointerUpEvent>(evt=>{
+                if(!game.Paused||terminal)return;
+                if(rulesRequested||(helpRequested&&evt.target==overlay)){evt.StopPropagation();game.SetPaused(false);Refresh();}
+            },TrickleDown.TrickleDown);
             root.RegisterCallback<KeyDownEvent>(TrapFocus,TrickleDown.TrickleDown);
             openingRules=rulesRequested=true; game.SetPaused(true); Refresh();
         }
@@ -103,10 +107,12 @@ namespace RiverCrossing.Levels
         private void ShowComplete()
         {
             terminal=true; BeginOverlay("puzzle-complete",game.Definition.displayTitle+" · COMPLETE");
-            Text(card,"★","reward-star"); Text(card,"EVERYONE IS SAFE!","result-heading");
+            var stars=Text(card,"","reward-star");stars.name="completion-stars"; Text(card,"EVERYONE IS SAFE!","result-heading");
             Text(card,game.CompletionCopy,"result-copy");
             int best=CrossingRecords.Best(game.Definition),minimum=Controller.MinimumCrossings;
             int score=game is BridgeController bridge?bridge.Session.UsedMinutes:game.Crossings;string unit=game is BridgeController?"MINUTES":"CROSSINGS";
+            int earned=CrossingRecords.Stars(score,minimum);stars.text=CrossingRecords.StarText(earned);stars.tooltip=earned+" out of 3 stars";
+            Text(card,"3 stars: "+minimum+" · 2 stars: up to "+(minimum+2)+" "+unit.ToLowerInvariant(),"result-note");
             Text(card,score+" "+unit+" · PERSONAL BEST "+best,"result-stat");
             if(Controller.ChallengeMode) Text(card,score<=minimum?"OPTIMAL CHALLENGE COMPLETE!":"GOAL: "+minimum+" "+unit+" · TRY ANOTHER ROUTE","result-copy");
             if(minimum>0) Button(card,"TRY THE "+minimum+(game is BridgeController?"-MINUTE":"-CROSSING")+" CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
@@ -130,9 +136,8 @@ namespace RiverCrossing.Levels
             {
                 card.AddToClassList("hint-card");
                 var advice=CrossingHints.For(game);
-                var hint=Text(card,advice.nudge,"result-copy");
-                Button(card,"SHOW A SUGGESTED CROSSING","reveal-hint",()=>{hint.text=advice.move;},"secondary-button");
-                Button(card,"SHOW CONTROLS","hint-controls",()=>{hint.text=string.Join("\n\n",game.HelpCopy);},"secondary-button");
+                var hint=Text(card,string.IsNullOrEmpty(advice.move)?advice.nudge:advice.move,"result-copy");hint.name="crossing-suggestion";
+                Button(card,"OK","resume-level",()=>game.SetPaused(false),"action-button");FocusFirst();return;
             }
             else
             {
@@ -141,8 +146,8 @@ namespace RiverCrossing.Levels
                     Button(card,"TRY THE "+Controller.MinimumCrossings+(game is BridgeController?"-MINUTE":"-CROSSING")+" CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
             }
             Button(card,openingRules?"START CROSSING  ›":"KEEP GOING  ›","resume-level",()=>game.SetPaused(false),"action-button");
-            if(!helpRequested&&!openingRules) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
-            Button(card,"BACK TO THE RIVERBANK","pause-home",game.GoToMenu,"secondary-button"); FocusFirst();
+            if(!rulesRequested&&!openingRules) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
+            if(!rulesRequested) Button(card,"BACK TO THE RIVERBANK","pause-home",game.GoToMenu,"secondary-button"); FocusFirst();
         }
         private void CloseOverlay()
         {

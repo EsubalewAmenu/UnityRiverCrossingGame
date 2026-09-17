@@ -47,7 +47,7 @@ namespace RiverCrossing.Editor.Levels
                 if(step==1)
                 {
                     Save("ready");VerifyBoarding();Submit("help-button");Require(game.Paused,"Hints pause game");var advice=CrossingHints.For(game);Require(advice.crew!=null&&advice.remaining==controller.MinimumCrossings,"Hint from live initial state");
-                    Submit("reveal-hint");Require(game.Crossings==0&&game.DeliveredCount==0,"Hints do not change state");step=2;
+                    Require(ui.rootVisualElement.Q<Label>("crossing-suggestion")!=null,"Suggested crossing shown immediately");Require(game.Crossings==0&&game.DeliveredCount==0,"Hints do not change state");step=2;
                 }
                 else if(step==2)
                 {

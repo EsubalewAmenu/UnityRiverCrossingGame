@@ -15,85 +15,106 @@ MonoBehaviour:
   levels:
   - number: 0
     scoreInMinutes: 0
+    minimumScore: 1
     title: Introduction
     sceneName: Level00_Introduction
   - number: 1
     scoreInMinutes: 0
+    minimumScore: 7
     title: The Original
     sceneName: Level01_TheOriginal
   - number: 2
     scoreInMinutes: 0
+    minimumScore: 11
     title: Missionaries and Cannibals
     sceneName: Level02_MissionariesAndCannibals
   - number: 3
     scoreInMinutes: 0
+    minimumScore: 11
     title: The Jealous Husbands
     sceneName: Level03_JealousHusbands
   - number: 4
     scoreInMinutes: 0
+    minimumScore: 9
     title: The Family Trip
     sceneName: Level04_FamilyTrip
   - number: 5
     scoreInMinutes: 1
+    minimumScore: 15
     title: The Bridge and Torch
     sceneName: Level05_BridgeAndTorch
   - number: 6
     scoreInMinutes: 0
+    minimumScore: 9
     title: A Different Boat
     sceneName: Level06_ADifferentBoat
   - number: 7
     scoreInMinutes: 0
+    minimumScore: 5
     title: The Unskilled Laborer
     sceneName: Level07_TheUnskilledLaborer
   - number: 8
     scoreInMinutes: 0
+    minimumScore: 7
     title: The Bully
     sceneName: Level08_TheBully
   - number: 9
     scoreInMinutes: 0
+    minimumScore: 9
     title: Weight Watchers
     sceneName: Level09_WeightWatchers
   - number: 10
     scoreInMinutes: 0
+    minimumScore: 5
     title: Knights and Squires
     sceneName: Level10_KnightsAndSquires
   - number: 11
     scoreInMinutes: 0
+    minimumScore: 5
     title: The Animal Kingdom
     sceneName: Level11_AnimalKingdom
   - number: 12
     scoreInMinutes: 0
+    minimumScore: 5
     title: Graduated Licensing
     sceneName: Level12_GraduatedLicensing
   - number: 13
     scoreInMinutes: 0
+    minimumScore: 7
     title: The Heavy Weights
     sceneName: Level13_HeavyWeights
   - number: 14
     scoreInMinutes: 1
+    minimumScore: 29
     title: The Torch Returns
     sceneName: Level14_TorchReturns
   - number: 15
     scoreInMinutes: 0
+    minimumScore: 9
     title: The Jealousy Intensifies
     sceneName: Level15_JealousyIntensifies
   - number: 16
     scoreInMinutes: 0
+    minimumScore: 13
     title: The Corporate Retreat
     sceneName: Level16_CorporateRetreat
   - number: 17
     scoreInMinutes: 0
+    minimumScore: 7
     title: The Nuclear Family
     sceneName: Level17_NuclearFamily
   - number: 18
     scoreInMinutes: 0
+    minimumScore: 9
     title: Orcs and Goblins
     sceneName: Level18_OrcsAndGoblins
   - number: 19
     scoreInMinutes: 0
+    minimumScore: 5
     title: The Scientists and the Slime
     sceneName: Level19_ScientistsAndSlime
   - number: 20
     scoreInMinutes: 0
+    minimumScore: 9
     title: The Heavy Family
     sceneName: Level20_HeavyFamily

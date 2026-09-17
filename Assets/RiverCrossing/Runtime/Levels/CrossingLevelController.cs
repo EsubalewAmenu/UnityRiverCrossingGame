@@ -36,6 +36,7 @@ namespace RiverCrossing.Levels
         private CrossingFeedback atmosphere;
         public bool ChallengeMode { get; private set; }
         private int minimum;
+        private int suppressPointerThroughFrame=-1;
         public int MinimumCrossings => minimum>0?minimum:(minimum=CrossingHints.Minimum(definition));
         public void StartChallenge(){Restart();ChallengeMode=true;Hud.Refresh();}
         public void ReplayNormally(){ChallengeMode=false;Restart();Hud.Refresh();}
@@ -77,7 +78,7 @@ namespace RiverCrossing.Levels
             if(!Paused&&!leaving)
             {
                 var pointer=Pointer.current;
-                if(pointer!=null&&pointer.press.wasPressedThisFrame&&!Hud.BlocksWorldPointer(pointer.position.ReadValue())
+                if(Time.frameCount>suppressPointerThroughFrame&&pointer!=null&&pointer.press.wasPressedThisFrame&&!Hud.BlocksWorldPointer(pointer.position.ReadValue())
                     &&Physics.Raycast(levelCamera.ScreenPointToRay(pointer.position.ReadValue()),out var hit,200)) HandleHit(hit.collider);
                 if(Keyboard.current!=null&&Keyboard.current.spaceKey.wasPressedThisFrame&&!Hud.HasFocusedButton) PrimaryAction();
                 Tick(Time.deltaTime);
@@ -122,6 +123,7 @@ namespace RiverCrossing.Levels
         public void SetPaused(bool paused)
         {
             if(IsFinished||leaving) return;
+            if(Paused&&!paused)suppressPointerThroughFrame=Time.frameCount+1;
             Paused=paused; atmosphere?.SetPaused(paused);
             if(paused) { music.Pause(); ambience.Pause(); }
             else { music.UnPause(); ambience.UnPause(); }
