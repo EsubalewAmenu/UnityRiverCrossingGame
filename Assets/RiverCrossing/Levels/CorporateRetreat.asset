@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: CorporateRetreat
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 16
+  completionId: Level17
+  displayTitle: THE CORPORATE RETREAT
+  objective: Bring the whole team safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  fixedRowerId: 
+  capacityText: 
+  outnumberingFailure: Developers outnumber Managers and unionize.
+  unattendedRules: []
+  ruleText:
+  - Where managers are present, developers must not outnumber them.
+  - A bank with no managers is safe.
+  - Only managers and the senior developer (SD) can row.
+  helpText:
+  - "M1\u2013M3 are managers; SD is senior; JD1 and JD2 are juniors."
+  - Tap up to two people, then GO. Juniors need a rower.
+  - Count all developers on both banks. Undo takes back a crossing.
+  completionText: The whole team made it across.
+  counterLabel: 
+  hintNudge: The senior developer can return alone. Juniors need a manager or the
+    senior to row.
+  failureAdvice: Keep developers at or below the manager count, or leave no managers
+    on that bank.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+  weightCapacityKg: 0
+  people:
+  - id: M1
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 3021719944342217446, guid: db3254a3d1b63ca41b4b3d30516bfa90, type: 3}
+  - id: M2
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 6308713563032938448, guid: 5a8f56e7df322a84d8e0f76bd1548d7b, type: 3}
+  - id: M3
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 3021719944342217446, guid: db3254a3d1b63ca41b4b3d30516bfa90, type: 3}
+  - id: SD
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 486777040559427259, guid: e0176b8bb83dc644091d2ad6c2a98af9, type: 3}
+  - id: JD1
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6153844873212033320, guid: bd4a7d22b1af7394a82be9de9b5283b1, type: 3}
+  - id: JD2
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 7184841712305593645, guid: 6e8f940e8d78ed44f9ecd14f9b638c1e, type: 3}

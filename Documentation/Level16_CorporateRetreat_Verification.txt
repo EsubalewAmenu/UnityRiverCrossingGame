@@ -1,0 +1,4 @@
+PASS: Corporate Retreat; exhaustive reachable bank and rowing checks, no-manager exemption, junior-first boarding, corporate failure copy, empty/third-passenger rejection, 13-trip solution, click targets, hints, pause, oar alignment, undo, records and challenge. Completion preferences restored.
+
+PASS: Jealousy Intensifies links to Corporate Retreat; Home returns to landing; gallery has Level 16 thumbnail and opens a fresh level with automatic rules.PASS: contextual hints solve Original in 7 crossings both six-person puzzles in 11, and Family Trip in 9; reveal is optional and does not mutate state; staged passengers fit; selection rings; rowing/pause; personal-best persistence and worse-score rejection; optional challenge and normal replay. Completion preferences restored.
+

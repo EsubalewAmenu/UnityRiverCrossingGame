@@ -77,3 +77,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: The Jealousy Intensifies
     sceneName: Level15_JealousyIntensifies
+  - number: 16
+    scoreInMinutes: 0
+    title: The Corporate Retreat
+    sceneName: Level16_CorporateRetreat

@@ -16,6 +16,7 @@ namespace RiverCrossing.Levels
         private string departureFailure;
         private readonly HashSet<string> nonRowers;
         private readonly bool noBankRestrictions;
+        private readonly string outnumberingFailure;
         private readonly SupervisionRule supervision;
         private readonly string fixedRowerId;
         private readonly UnattendedRule[] unattendedRules;
@@ -39,11 +40,11 @@ namespace RiverCrossing.Levels
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null)
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
             roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;this.supervision=supervision;this.fixedRowerId=fixedRowerId;this.unattendedRules=unattendedRules;
-            this.nonRowers=nonRowers==null?new HashSet<string>():new HashSet<string>(nonRowers);this.noBankRestrictions=noBankRestrictions;
+            this.nonRowers=nonRowers==null?new HashSet<string>():new HashSet<string>(nonRowers);this.noBankRestrictions=noBankRestrictions;this.outnumberingFailure=outnumberingFailure;
             this.spouses=spouses==null?null:new Dictionary<string,string>(spouses);
             this.weights=weights==null?null:new Dictionary<string,int>(weights);WeightCapacityKg=weightCapacityKg;
             if(this.weights!=null)
@@ -115,7 +116,7 @@ namespace RiverCrossing.Levels
                 if(roles[pair.Key]==FerryRole.Missionary) missionaries++; else cannibals++;
             }
             return missionaries>0&&cannibals>missionaries?
-                (bank==RiverBank.Left?"Left":"Right")+" bank: "+cannibals+" cannibals outnumber "+missionaries+" missionaries.":null;
+                (bank==RiverBank.Left?"Left":"Right")+" bank: "+(string.IsNullOrEmpty(outnumberingFailure)?cannibals+" cannibals outnumber "+missionaries+" missionaries.":outnumberingFailure):null;
         }
         public bool Undo()
         {
