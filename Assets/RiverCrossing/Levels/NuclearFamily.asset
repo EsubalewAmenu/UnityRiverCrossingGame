@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: NuclearFamily
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 17
+  completionId: Level18
+  displayTitle: THE NUCLEAR FAMILY
+  objective: Bring the whole family safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  fixedRowerId: 
+  capacityText: 'BOAT: 2 PEOPLE / DOG'
+  outnumberingFailure: 
+  unattendedRules: []
+  ruleText:
+  - Only Father and Mother can row. Two passengers maximum.
+  - The dog needs Father whenever anyone else is with it.
+  - The dog may wait alone on a bank.
+  helpText:
+  - Tap passengers to board or unload, then press GO.
+  - Children and the dog need a parent to row. The dog must travel with Father.
+  - Plan which parent returns the boat. Undo takes back a crossing.
+  completionText: The family and dog are safely across.
+  counterLabel: 
+  hintNudge: Let Mother ferry the children while Father stays with the dog.
+  failureAdvice: Keep Father with the dog whenever others are present, or leave the
+    dog alone.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: Father
+    subjectId: Dog
+    protectedIds:
+    - Mother
+    - Son
+    - Daughter
+    failureExplanation: The dog bites without Father present.
+    checkBoat: 1
+  weightCapacityKg: 0
+  people:
+  - id: Father
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: Mother
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: Son
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 5227874436804487884, guid: 6b998259a39fbcb449b0652bc564383e, type: 3}
+  - id: Daughter
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 2806616965808026307, guid: 30307432386f68b4196ec73c24c21de3, type: 3}
+  - id: Dog
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 8077446358332396154, guid: a6c813083c8d83d47b07726796ecf9dc, type: 3}

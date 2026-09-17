@@ -75,7 +75,7 @@ namespace RiverCrossing.Levels
         {
             if(!CanGo) return false;
             history.Push(new Snapshot{banks=new Dictionary<string,RiverBank>(banks),boat=BoatBank,crossings=Crossings});
-            departureFailure=UnsafeBank(RiverBank.Left,true)??UnsafeBank(RiverBank.Right,true);
+            departureFailure=supervision!=null&&supervision.checkBoat&&!supervision.IsSafe(aboard)?"Boat: "+SupervisionFailure:UnsafeBank(RiverBank.Left,true)??UnsafeBank(RiverBank.Right,true);
             Phase=PuzzlePhase.Travelling; return true;
         }
         public bool FinishTrip()
@@ -88,13 +88,14 @@ namespace RiverCrossing.Levels
             Phase=FailureReason!=null?PuzzlePhase.Failed:DeliveredCount==PassengerCount?PuzzlePhase.Completed:PuzzlePhase.Ready;KeepRower();
             return true;
         }
+        private string SupervisionFailure=>string.IsNullOrEmpty(supervision.failureExplanation)?"A needs the Adult when other children are present.":supervision.failureExplanation;
         private string UnsafeBank(RiverBank bank,bool excludeAboard)
         {
             if(unattendedRules!=null&&unattendedRules.Length>0){var present=new HashSet<string>();foreach(var p in banks)if(p.Value==bank&&(!excludeAboard||!aboard.Contains(p.Key)))present.Add(p.Key);if(present.Contains(fixedRowerId))return null;foreach(var rule in unattendedRules)if(present.Contains(rule.predator)&&present.Contains(rule.prey))return (bank==RiverBank.Left?"Left":"Right")+" bank: "+rule.explanation;return null;}
             if(supervision!=null)
             {
                 var present=new List<string>();foreach(var pair in banks)if(pair.Value==bank&&(!excludeAboard||!aboard.Contains(pair.Key)))present.Add(pair.Key);
-                return supervision.IsSafe(present)?null:(bank==RiverBank.Left?"Left":"Right")+" bank: A needs the Adult when other children are present.";
+                return supervision.IsSafe(present)?null:(bank==RiverBank.Left?"Left":"Right")+" bank: "+SupervisionFailure;
             }
             if(weights!=null||noBankRestrictions)return null;
             if(spouses!=null)

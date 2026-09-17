@@ -77,6 +77,7 @@ namespace RiverCrossing.Levels
                         int weight=0;for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)weight+=population.people[i].weightKg;
                         if(weight>population.weightCapacityKg)continue;
                     }
+                    if(population!=null&&population.RequiresSupervision&&population.supervision.checkBoat){var aboard=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)aboard.Add(ids[i]);if(!population.supervision.IsSafe(aboard))continue;}
                     int left=(all^node.mask)&~crew,right=node.mask&~crew;
                     if(!Safe(left)||!Safe(right))continue;
                     int next=node.bank==0?node.mask|crew:node.mask&~crew;

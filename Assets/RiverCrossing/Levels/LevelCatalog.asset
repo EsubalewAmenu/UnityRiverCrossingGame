@@ -81,3 +81,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: The Corporate Retreat
     sceneName: Level16_CorporateRetreat
+  - number: 17
+    scoreInMinutes: 0
+    title: The Nuclear Family
+    sceneName: Level17_NuclearFamily

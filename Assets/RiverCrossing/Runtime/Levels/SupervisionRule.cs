@@ -7,6 +7,8 @@ namespace RiverCrossing.Levels
     {
         public string supervisorId, subjectId;
         public string[] protectedIds;
+        public string failureExplanation;
+        public bool checkBoat;
         public bool IsSafe(IEnumerable<string> people)
         {
             var present=new HashSet<string>(people);

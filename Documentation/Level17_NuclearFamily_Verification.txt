@@ -1,0 +1,4 @@
+PASS: Nuclear Family; exhaustive reachable bank/boat supervision and rower checks, dog-alone exemption, dog seat capacity, dog-first staging, seven-trip user route and optimum, click targets, hints, pause, oar alignment, undo, records and challenge. Completion preferences restored.
+
+PASS: Corporate Retreat links to Nuclear Family; Home returns to landing; gallery has Level 17 thumbnail and opens a fresh level with automatic rules.PASS: The Bully; all 32 supervision combinations, empty/A-only rejection, rower seating, capacity two, unsafe departure and arrival, solitary exemption, user nine-trip route, optimal seven-trip route, hints, pause, oar alignment, undo, records and challenge. Completion preferences restored.
+
