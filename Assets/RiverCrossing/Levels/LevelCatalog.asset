@@ -93,3 +93,7 @@ MonoBehaviour:
     scoreInMinutes: 0
     title: The Scientists and the Slime
     sceneName: Level19_ScientistsAndSlime
+  - number: 20
+    scoreInMinutes: 0
+    title: The Heavy Family
+    sceneName: Level20_HeavyFamily

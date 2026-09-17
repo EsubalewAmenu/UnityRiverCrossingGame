@@ -71,6 +71,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level19_ScientistsAndSlime.unity
     guid: 251ff3439cf8cf647ab2446c32e6d380
+  - enabled: 1
+    path: Assets/Scenes/Level20_HeavyFamily.unity
+    guid: d471a4d72f0e51c4e9c3c4d392360285
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
