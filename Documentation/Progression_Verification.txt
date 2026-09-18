@@ -1,0 +1,5 @@
+PASS: fresh-profile locks and icons, direct-load guard, last-unlocked auto-scroll, saved-best star migration, 3/2/1 star boundaries and actual completions, bridge-minute scoring, best preservation, completion unlocking, automatic current-state hints, one OK button, outside-only help dismissal, anywhere rules dismissal, no boarding on dismiss, intro rules/stars. Original progress restored.
+
+PASS: contextual hints solve Original in 7 crossings both six-person puzzles in 11, and Family Trip in 9; reveal is optional and does not mutate state; staged passengers fit; selection rings; rowing/pause; personal-best persistence and worse-score rejection; optional challenge and normal replay. Completion preferences restored.
+
+PASS: A Different Boat solves in 9 crossings with four missionaries, four cannibals and capacity three; distinct seats, fourth-passenger rejection, departure and arrival safety, unload/reload; reveal is optional and does not mutate state; staged passengers fit; selection rings; rowing/pause; personal-best persistence and worse-score rejection; optional challenge and normal replay. Completion preferences restored.

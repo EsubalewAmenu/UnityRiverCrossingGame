@@ -13,7 +13,7 @@ namespace RiverCrossing.Editor.Levels
     {
         static readonly Dictionary<string,int> saved=new Dictionary<string,int>();
         static readonly HashSet<string> missing=new HashSet<string>();
-        static int step,frame;static double due,deadline;static bool background;
+        static AsyncOperation loading;static int step,frame;static double due,deadline;static bool background;
         static LandingPage menu;static UIDocument ui;static PopulationCrossingController game;
         static LevelRenderCapture capture;static RenderTexture galleryTexture,oldPanel;
         const string Folder="work/progression-polish/";
@@ -24,7 +24,7 @@ namespace RiverCrossing.Editor.Levels
             Directory.CreateDirectory(Folder);File.WriteAllText(Folder+"result.txt","RUNNING");saved.Clear();missing.Clear();
             for(int i=0;i<50;i++)foreach(string suffix in new[]{"",".BestCrossings",".BestMinutes"}){string key=CrossingRecords.CompletionKey(i)+suffix;if(PlayerPrefs.HasKey(key))saved[key]=PlayerPrefs.GetInt(key);else missing.Add(key);PlayerPrefs.DeleteKey(key);}
             background=Application.runInBackground;Application.runInBackground=true;step=0;frame=-1;due=0;deadline=EditorApplication.timeSinceStartup+180;
-            SceneManager.LoadSceneAsync("LandingPage");EditorApplication.update+=Tick;
+            loading=SceneManager.LoadSceneAsync("LandingPage");EditorApplication.update+=Tick;
         }
         static void Tick()
         {
@@ -36,7 +36,7 @@ namespace RiverCrossing.Editor.Levels
                 if(Time.frameCount==frame||EditorApplication.timeSinceStartup<due)return;frame=Time.frameCount;
                 if(step==0)
                 {
-                    menu=UnityEngine.Object.FindFirstObjectByType<LandingPage>();if(menu==null)return;ui=menu.GetComponent<UIDocument>();if(ui.rootVisualElement.Q<Button>("play-button")==null)return;
+                    if(!loading.isDone)return;menu=UnityEngine.Object.FindFirstObjectByType<LandingPage>();if(menu==null)return;ui=menu.GetComponent<UIDocument>();if(ui.rootVisualElement.Q<Button>("play-button")==null)return;
                     oldPanel=ui.panelSettings.targetTexture;galleryTexture=new RenderTexture(1280,720,24);galleryTexture.Create();ui.panelSettings.targetTexture=galleryTexture;
                     menu.OpenLevels();
                 }
