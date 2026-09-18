@@ -1,4 +1,5 @@
 using System;
+using RiverCrossing.Ads;
 using RiverCrossing.Levels;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -191,6 +192,9 @@ namespace RiverCrossing
             motion.RegisterValueChangedCallback(evt => reducedMotion = evt.newValue);
             dialog.Add(motion);
             Text(dialog, "Turn off floating effects and title movement for a quieter screen.", "muted-copy");
+            var privacy=ActionButton(dialog,"AD PRIVACY OPTIONS","secondary-button",()=>AdService.Instance.ShowPrivacyOptions(message=>Debug.Log(message)));
+            privacy.name="ad-privacy-options";
+            privacy.schedule.Execute(()=>privacy.style.display=AdService.Instance.PrivacyRequired?DisplayStyle.Flex:DisplayStyle.None).Every(500);
             ActionButton(dialog, "SAVE & BACK", "primary-button", CloseDialog);
         }
 

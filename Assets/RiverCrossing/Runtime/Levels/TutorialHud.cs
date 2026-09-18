@@ -1,4 +1,5 @@
 using System;
+using RiverCrossing.Ads;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -66,7 +67,7 @@ namespace RiverCrossing.Levels
 
         public bool BlocksWorldPointer(Vector2 screen)
         {
-            if (game.Paused || showingWin || root?.panel == null) return true;
+            if (AdService.Instance.Busy || screen.y>Screen.height-AdService.Instance.BannerReservedPixels || game.Paused || showingWin || root?.panel == null) return true;
             var point = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
             var picked = root.panel.Pick(point);
             return picked is Button || picked?.GetFirstAncestorOfType<Button>() != null;
@@ -84,7 +85,8 @@ namespace RiverCrossing.Levels
             Rect area = target != null ? new Rect(0, 0, width, height) : Screen.safeArea;
             safe.style.left = Length.Percent(100 * area.xMin / Mathf.Max(1, width));
             safe.style.right = Length.Percent(100 * (width - area.xMax) / Mathf.Max(1, width));
-            safe.style.top = Length.Percent(100 * (height - area.yMax) / Mathf.Max(1, height));
+            safe.style.top = Length.Percent(Mathf.Max(100 * (height - area.yMax) / Mathf.Max(1, height),100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height)));
+            AdService.Instance.SetBanner(!game.Paused&&!showingWin);
             safe.style.bottom = Length.Percent(100 * area.yMin / Mathf.Max(1, height));
             fill.style.width = Length.Percent(game.Progress * 100);
             var phase = game.Session.Phase;

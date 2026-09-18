@@ -1,4 +1,5 @@
 using UnityEngine;
+using RiverCrossing.Ads;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -72,7 +73,7 @@ namespace RiverCrossing.Levels
         protected virtual void Start() { atmosphere=gameObject.AddComponent<CrossingFeedback>(); atmosphere.Bind(this); BindHud(); }
         protected virtual void Update()
         {
-            if(LandscapeOnly.Blocked) return;
+            if(LandscapeOnly.Blocked||AdService.Instance.Busy) return;
             FrameCamera();
             if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame&&!leaving) SetPaused(!Paused);
             if(!Paused&&!leaving)
@@ -87,12 +88,14 @@ namespace RiverCrossing.Levels
         }
         public void FrameCamera()
         {
+            float reserved=Mathf.Clamp01(AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height));
+            levelCamera.rect=new Rect(0,0,1,1-reserved);
             if(levelCamera.orthographic) levelCamera.orthographicSize=Mathf.Max(7.8f,13.8f/levelCamera.aspect);
             else levelCamera.fieldOfView=2*Mathf.Atan(Mathf.Tan(45*Mathf.Deg2Rad/2)*Mathf.Max(1,(16f/9)/levelCamera.aspect))*Mathf.Rad2Deg;
         }
         public void Tick(float deltaTime)
         {
-            if(Paused||leaving||LandscapeOnly.Blocked) return;
+            if(Paused||leaving||LandscapeOnly.Blocked||AdService.Instance.Busy) return;
             elapsed+=Mathf.Max(0,deltaTime); animationClock+=Mathf.Max(0,deltaTime);
             Advance(Mathf.Max(0,deltaTime));
             boat?.Animate(IsRowing,animationClock,ReducedMotion);
@@ -159,6 +162,7 @@ namespace RiverCrossing.Levels
         }
         protected virtual void OnDestroy()
         {
+            AdService.Instance.SetBanner(false);
             if(riverMaterial!=null) Destroy(riverMaterial);
             if(arrivalChime!=null) Destroy(arrivalChime);
         }

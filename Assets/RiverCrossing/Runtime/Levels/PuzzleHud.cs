@@ -1,4 +1,5 @@
 using System;
+using RiverCrossing.Ads;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -16,6 +17,7 @@ namespace RiverCrossing.Levels
         public void ShowFeedback(string message){if(feedback==null)return;feedback.text=message;feedbackUntil=Time.unscaledTime+2.5f;}
         private Button cross,undo;
         private bool lastPaused,rulesRequested,helpRequested,terminal,openingRules;
+        private int hintCrossings=-1;
         private PuzzlePhase lastPhase=(PuzzlePhase)(-1);
         public bool HasFocusedButton => root?.focusController?.focusedElement is Button;
 
@@ -33,8 +35,8 @@ namespace RiverCrossing.Levels
             counter=Text(center,"","puzzle-counter");
             var tools=Box(top,"utilities");
             IconButton(tools,"rules","rules-button","Rules",()=>{ rulesRequested=true; game.SetPaused(true); });
-            IconButton(tools,"help","help-button","Help",()=>{ helpRequested=true; game.SetPaused(true); });
-            undo=IconButton(tools,"undo","undo-crossing","Undo the last crossing",game.Undo);
+            IconButton(tools,"help","help-button","Help",RequestHint);
+            undo=IconButton(tools,"undo","undo-crossing","Watch an ad for 3 undos",RequestUndo);
             undo.tooltip="Undo the last crossing";
             Button(tools,"II","pause-level",()=>game.SetPaused(true),"utility-button");
             var bottom=Box(safe,"puzzle-controls");
@@ -50,7 +52,7 @@ namespace RiverCrossing.Levels
         }
         public bool BlocksWorldPointer(Vector2 screen)
         {
-            if(game.Paused||terminal||root?.panel==null) return true;
+            if(AdService.Instance.Busy||screen.y>Screen.height-AdService.Instance.BannerReservedPixels||game.Paused||terminal||root?.panel==null) return true;
             var position=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(screen.x,Screen.height-screen.y));
             var picked=root.panel.Pick(position);
             return picked is Button||picked?.GetFirstAncestorOfType<Button>()!=null;
@@ -63,7 +65,7 @@ namespace RiverCrossing.Levels
             Rect area=target!=null?new Rect(0,0,width,height):Screen.safeArea;
             safe.style.left=Length.Percent(100*area.xMin/Mathf.Max(1,width));
             safe.style.right=Length.Percent(100*(width-area.xMax)/Mathf.Max(1,width));
-            safe.style.top=Length.Percent(100*(height-area.yMax)/Mathf.Max(1,height));
+            safe.style.top=Length.Percent(Mathf.Max(100*(height-area.yMax)/Mathf.Max(1,height),100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height)));
             safe.style.bottom=Length.Percent(100*area.yMin/Mathf.Max(1,height));
             root.EnableInClassList("portrait-level",width/Mathf.Max(1,height)<1.2f);
 
@@ -74,7 +76,8 @@ namespace RiverCrossing.Levels
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
             if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
             cross.SetEnabled(game.CanGo); cross.text="GO";
-            undo.SetEnabled(game.CanUndo);
+            undo.SetEnabled(game.CanUndo);undo.tooltip=AdService.Instance.UndoCredits>0?"Undo ("+AdService.Instance.UndoCredits+" remaining)":"Watch an ad for 3 undos";
+            AdService.Instance.SetBanner(!game.Paused&&!terminal&&game.Phase!=PuzzlePhase.Completed&&game.Phase!=PuzzlePhase.Failed);
             if(game.Phase!=lastPhase)
             {
                 lastPhase=game.Phase;
@@ -100,7 +103,7 @@ namespace RiverCrossing.Levels
             Text(card,"!","failure-mark");
             Text(card,game.FailureReason,"result-copy");
             Text(card,game.FailureAdvice,"result-copy");
-            Button(card,"UNDO LAST CROSSING","failure-undo",game.Undo,"action-button");
+            Button(card,"UNDO LAST CROSSING","failure-undo",RequestUndo,"action-button");
             Button(card,"START AGAIN","failure-restart",game.Restart,"secondary-button");
             Button(card,"BACK TO THE RIVERBANK","failure-home",game.GoToMenu,"secondary-button"); FocusFirst();
         }
@@ -120,6 +123,11 @@ namespace RiverCrossing.Levels
             Button(card,"BACK TO THE RIVERBANK","completion-home",game.GoToMenu,"secondary-button");
             if(game.HasNextLevel) Button(card,"NEXT LEVEL  ›","next-level",game.GoToNextLevel,"secondary-button");
             else Text(card,"More river puzzles are on the way.","result-note"); FocusFirst();
+            var resultCard=card;resultCard.SetEnabled(false);
+            resultCard.schedule.Execute(()=>{
+                if(this==null||card!=resultCard||game.Phase!=PuzzlePhase.Completed)return;
+                AdService.Instance.ShowCompletion(game.Definition.levelNumber,()=>{if(this!=null&&card==resultCard){resultCard.SetEnabled(true);FocusFirst();}});
+            }).StartingIn(900);
         }
         private void ShowPause()
         {
@@ -149,13 +157,52 @@ namespace RiverCrossing.Levels
             if(!rulesRequested&&!openingRules) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
             if(!rulesRequested) Button(card,"BACK TO THE RIVERBANK","pause-home",game.GoToMenu,"secondary-button"); FocusFirst();
         }
+        private void RequestHint()
+        {
+            if(AdService.Instance.Busy)return;
+            if(game.Phase!=PuzzlePhase.Ready){ShowFeedback("Finish this crossing before requesting a hint.");return;}
+            if(hintCrossings==game.Crossings){helpRequested=true;game.SetPaused(true);lastPaused=true;ShowPause();return;}
+            OfferReward(RewardPlacement.Hint);
+        }
+        private void RequestUndo()
+        {
+            if(AdService.Instance.Busy)return;
+            if(AdService.Instance.UndoCredits>0){PerformPaidUndo();return;}
+            OfferReward(RewardPlacement.Undo);
+        }
+        private void PerformPaidUndo()
+        {
+            game.SetPaused(false);int before=game.Crossings;game.Undo();
+            if(game.Crossings<before)AdService.Instance.TrySpendUndo();
+            Refresh();
+        }
+        private void OfferReward(RewardPlacement placement)
+        {
+            bool failed=game.Phase==PuzzlePhase.Failed;
+            game.SetPaused(true);lastPaused=game.Paused;rulesRequested=helpRequested=openingRules=false;
+            BeginOverlay("reward-offer",placement==RewardPlacement.Hint?"NEED A HINT?":"GET 3 UNDOS");
+            var message=Text(card,placement==RewardPlacement.Hint?"Watch an ad to reveal the next suggested crossing.":"Watch an ad to earn 3 undos. Unused undos carry over to other levels.","result-copy");
+            var watch=Button(card,placement==RewardPlacement.Hint?"WATCH AD FOR A HINT":"WATCH AD FOR 3 UNDOS","watch-reward",null,"action-button");
+            watch.clicked+=()=>{
+                var offer=card;offer.SetEnabled(false);
+                bool started=AdService.Instance.ShowReward(placement,earned=>{
+                    if(this==null)return;
+                    offer.SetEnabled(true);
+                    if(!earned){message.text="The ad ended without a reward. You can try again or keep playing.";return;}
+                    if(placement==RewardPlacement.Hint){hintCrossings=game.Crossings;helpRequested=true;ShowPause();}
+                    else{if(failed)terminal=false;PerformPaidUndo();}
+                });
+                if(!started){offer.SetEnabled(true);message.text="No ad is available right now. Please try again later, or keep playing.";}
+            };
+            Button(card,"NOT NOW","cancel-reward",()=>{if(failed)ShowFailure();else{game.SetPaused(false);Refresh();}},"secondary-button");FocusFirst();
+        }
         private void CloseOverlay()
         {
             overlay.style.display=DisplayStyle.None; overlay.Clear(); safe.SetEnabled(true); openingRules=rulesRequested=helpRequested=false; cross.Focus();
         }
         public void ResetPanels()
         {
-            terminal=lastPaused=rulesRequested=helpRequested=false; lastPhase=(PuzzlePhase)(-1);
+            hintCrossings=-1;terminal=lastPaused=rulesRequested=helpRequested=false; lastPhase=(PuzzlePhase)(-1);
             if(overlay!=null) CloseOverlay();
         }
         private void TrapFocus(KeyDownEvent evt)

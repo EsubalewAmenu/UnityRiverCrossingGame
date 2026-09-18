@@ -1,0 +1,49 @@
+# AdMob integration (test mode)
+
+Google Mobile Ads Unity 11.5.0 is pinned through the official documented OpenUPM installation route. Google UMP is included. No purchases or payment SDK are used.
+
+## Placements
+
+- Adaptive top banner during gameplay, hidden on landing, pause/rules/help and result screens. The camera viewport and HUD reserve its pixel height; world pointer input ignores the ad strip.
+- Interstitial after every completion except Level 0. The result is visible for 0.9 seconds before presentation, with navigation temporarily disabled. No 120-second or every-other-level limit. Skip if a rewarded ad closed in the last 30 seconds to avoid consecutive fullscreen ads. If unavailable, continue immediately; do not show a delayed ad later.
+- Hint: explicit Watch ad for a hint offer, then the suggested crossing and only OK. The same hint remains unlocked until the crossing changes or the attempt resets.
+- Undo: no free allowance. Watch ad for 3 undos, then perform the requested undo and retain two. Unused credits persist across scenes, restarts and app sessions. Both toolbar and failure recovery use this path. Restart and rules remain free.
+- Rewards are granted only by the SDK reward callback, never by ad close. Duplicate grants are guarded. Closing early or failing to load gives no reward and changes no puzzle state.
+
+## Configuration
+
+Assets/RiverCrossing/Resources/AdSettings.asset defaults to useTestAds=true. Android test IDs:
+
+- App: ca-app-pub-3940256099942544~3347511713
+- Adaptive banner: ca-app-pub-3940256099942544/9214589741
+- Interstitial: ca-app-pub-3940256099942544/1033173712
+- Hint and undo rewarded placements: ca-app-pub-3940256099942544/5224354917
+
+SDK app IDs are in Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset. These are public Google sample IDs, not credentials. Editor uses an explicitly labeled interactive simulation; Android requests native Google test ads.
+
+## Consent and lifecycle
+
+UMP updates consent each launch and displays required forms before ad initialization. Ads require CanRequestAds(). Settings contains an Ad Privacy Options entry when UMP requires it. Production requires an explicitly confirmed audience configuration; it is currently unresolved. The test configuration requests G-rated creative content but is not a substitute for configuring child/mixed audiences and the Play Console target-audience declaration.
+
+SDK callbacks are queued onto Unity's main thread. Fullscreen ads suspend game updates and audio. Ads are preloaded, consumed once, expired after 55 minutes, and retried after load failure with a 60-second delay. The service survives scene changes. Undo credits live separately from puzzle completion/best-score preferences at RiverCrossing.Ads.UndoCredits.
+
+## Test and build
+
+- River Crossing / Ads / Create Test Settings
+- River Crossing / Ads / Verify Monetization (Play mode)
+- River Crossing / Ads / Build Android Test APK (stopped)
+
+The Editor test covers unavailable/cancelled ads, hint gating and reuse, no free undo, three credits, spending, duplicate close, persistence, paid failure recovery, intro exclusion, interstitial eligibility, reward spacing and no-fill continuation. It restores the original undo balance.
+
+Before release, test a physical Android device: test banner placement in landscape/safe areas; both rewarded buttons; early dismissal; app background/foreground; no internet/no fill; native interstitial close; audio resume; UMP debug regions and privacy choices. Editor simulation cannot verify native ad delivery.
+
+## Production information still needed
+
+Android AdMob App ID, adaptive banner ad unit ID, interstitial ad unit ID, rewarded hint ad unit ID, rewarded undo ad unit ID (separate units recommended for reporting), and intended audience (children, mixed, or teens/adults). Also provide the public privacy-policy URL and configure the applicable UMP messages in AdMob before launch. Keep useTestAds enabled until those settings and device testing are complete.
+
+Official references:
+- https://developers.google.com/admob/unity/quick-start
+- https://developers.google.com/admob/unity/privacy
+- https://developers.google.com/admob/unity/rewarded
+- https://developers.google.com/admob/unity/interstitial
+- https://developers.google.com/admob/unity/banner
