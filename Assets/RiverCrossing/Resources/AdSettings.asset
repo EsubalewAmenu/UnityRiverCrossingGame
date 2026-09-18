@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: AdSettings
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Ads.AdSettings
   useTestAds: 1
-  audienceConfirmed: 0
+  audienceConfirmed: 1
   childDirected: 0
   underAgeOfConsent: 0
-  androidBanner: 
-  androidInterstitial: 
-  androidHintReward: 
-  androidUndoReward: 
+  androidBanner: ca-app-pub-8011674951494696/5079451689
+  androidInterstitial: ca-app-pub-8011674951494696/7266631325
+  androidHintReward: ca-app-pub-8011674951494696/4536526207
+  androidUndoReward: ca-app-pub-8011674951494696/3223444532

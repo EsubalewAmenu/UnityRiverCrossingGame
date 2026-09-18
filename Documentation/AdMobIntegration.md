@@ -19,11 +19,11 @@ Assets/RiverCrossing/Resources/AdSettings.asset defaults to useTestAds=true. And
 - Interstitial: ca-app-pub-3940256099942544/1033173712
 - Hint and undo rewarded placements: ca-app-pub-3940256099942544/5224354917
 
-SDK app IDs are in Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset. These are public Google sample IDs, not credentials. Editor uses an explicitly labeled interactive simulation; Android requests native Google test ads.
+SDK app IDs are in Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset. The Android App ID is now the supplied production App ID; useTestAds still selects Google sample ad units. Editor uses an explicitly labeled interactive simulation; Android requests native Google test ads.
 
 ## Consent and lifecycle
 
-UMP updates consent each launch and displays required forms before ad initialization. Ads require CanRequestAds(). Settings contains an Ad Privacy Options entry when UMP requires it. Production requires an explicitly confirmed audience configuration; it is currently unresolved. The test configuration requests G-rated creative content but is not a substitute for configuring child/mixed audiences and the Play Console target-audience declaration.
+UMP updates consent each launch and displays required forms before ad initialization. Ads require CanRequestAds(). Settings contains an Ad Privacy Options entry when UMP requires it. The intended audience is confirmed as ages 13 and above, and child-directed treatment is disabled. This audience declaration does not determine each user's regional age-of-consent status. The test configuration requests G-rated creative content but is not a substitute for configuring child/mixed audiences and the Play Console target-audience declaration.
 
 SDK callbacks are queued onto Unity's main thread. Fullscreen ads suspend game updates and audio. Ads are preloaded, consumed once, expired after 55 minutes, and retried after load failure with a 60-second delay. The service survives scene changes. Undo credits live separately from puzzle completion/best-score preferences at RiverCrossing.Ads.UndoCredits.
 
@@ -37,9 +37,9 @@ The Editor test covers unavailable/cancelled ads, hint gating and reuse, no free
 
 Before release, test a physical Android device: test banner placement in landscape/safe areas; both rewarded buttons; early dismissal; app background/foreground; no internet/no fill; native interstitial close; audio resume; UMP debug regions and privacy choices. Editor simulation cannot verify native ad delivery.
 
-## Production information still needed
+## Production configuration
 
-Android AdMob App ID, adaptive banner ad unit ID, interstitial ad unit ID, rewarded hint ad unit ID, rewarded undo ad unit ID (separate units recommended for reporting), and intended audience (children, mixed, or teens/adults). Also provide the public privacy-policy URL and configure the applicable UMP messages in AdMob before launch. Keep useTestAds enabled until those settings and device testing are complete.
+Supplied Android App ID: ca-app-pub-8011674951494696~5350914423. Production units are stored in AdSettings.asset: banner /5079451689, completion interstitial /7266631325, rewarded hint /4536526207, rewarded undo /3223444532 (all under ca-app-pub-8011674951494696). Audience confirmed as ages 13 and above. useTestAds remains enabled for device testing; disable it for the production release after verification. The public privacy-policy URL and applicable UMP messages in AdMob still need to be configured before launch. Previously built APKs do not contain these updated settings.
 
 Official references:
 - https://developers.google.com/admob/unity/quick-start
