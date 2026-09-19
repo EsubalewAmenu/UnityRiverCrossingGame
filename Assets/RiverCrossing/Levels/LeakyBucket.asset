@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: LeakyBucket
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 25
+  completionId: Level26
+  displayTitle: THE LEAKY BUCKET
+  objective: Deliver all three potions with at least 2 full containers of power.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  potionRule:
+    containerIds:
+    - A
+    - B
+    - C
+    requiredPower: 2
+  maxTrips: 0
+  fixedRowerId: You
+  capacityText: 'BOAT: YOU + 2 POTIONS'
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  ruleText:
+  - Every trip halves one aboard potion's remaining power.
+  - Choose a potion to DRAIN before pressing GO, including returns.
+  - Deliver all three. Keep at least 2 full containers of power.
+  helpText:
+  - Tap potions to board or unload. You stay at the oars.
+  - Choose the aboard potion that loses power with the DRAIN buttons.
+  - A returning potion can be drained again. Planning costs no power.
+  completionText: 
+  counterLabel: TRAVELLER / POTIONS
+  hintNudge: 
+  failureAdvice: Preserve two full potions. Reuse the weakened one for return trips.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: You
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: A
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 4902177374598214906, guid: f00f385d35268844aa7cf6e8a7b3adf9, type: 3}
+  - id: B
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 4902177374598214906, guid: f00f385d35268844aa7cf6e8a7b3adf9, type: 3}
+  - id: C
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 4902177374598214906, guid: f00f385d35268844aa7cf6e8a7b3adf9, type: 3}

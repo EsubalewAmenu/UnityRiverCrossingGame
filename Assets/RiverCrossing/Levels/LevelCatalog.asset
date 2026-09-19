@@ -138,3 +138,8 @@ MonoBehaviour:
     minimumScore: 15
     title: The Vampire Hunters
     sceneName: Level24_VampireHunters
+  - number: 25
+    scoreInMinutes: 0
+    minimumScore: 3
+    title: The Leaky Bucket
+    sceneName: Level25_LeakyBucket

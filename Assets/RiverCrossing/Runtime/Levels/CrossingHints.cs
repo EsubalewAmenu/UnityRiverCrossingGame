@@ -6,7 +6,7 @@ namespace RiverCrossing.Levels
     /// <summary>Bounded breadth-first search of bank states; never mutates the live puzzle.</summary>
     public static class CrossingHints
     {
-        public sealed class Advice { public string nudge,move; public int remaining; public string[] crew; }
+        public sealed class Advice { public string nudge,move,drainId; public int remaining; public string[] crew; }
         private sealed class Node { public int mask,bank; public List<int> path; }
         public static Advice For(IPuzzleLevel level)
         {
@@ -19,6 +19,7 @@ namespace RiverCrossing.Levels
             }
             if(level is PopulationCrossingController population)
             {
+                if(population.Session.Potion!=null)return PotionHints.Solve(population.Puzzle,population.Session);
                 int mask=0;for(int i=0;i<population.Puzzle.people.Length;i++)if(population.Session.BankOf(population.Puzzle.people[i].id)==RiverBank.Right)mask|=1<<i;
                 var advice=Solve(population.Puzzle,mask,(int)population.Session.BoatBank);
                 if(population.Puzzle.maxTrips>0&&advice.remaining>population.Session.TripsRemaining)
@@ -27,7 +28,7 @@ namespace RiverCrossing.Levels
             }
             return new Advice{nudge="Board the traveller before pressing GO.",move="Tap the traveller, then press GO."};
         }
-        public static int Minimum(CrossingLevelDefinition definition)=>definition is BridgeDefinition bridgeDefinition?BridgeSession.Plan(0,0,bridgeDefinition.crossingTimes).minutes:definition.levelNumber==0?1:Solve(definition,0,0).remaining;
+        public static int Minimum(CrossingLevelDefinition definition)=>definition is PopulationLevelDefinition potion&&potion.HasPotionRule?PotionHints.Solve(potion,potion.CreateSession()).remaining:definition is BridgeDefinition bridgeDefinition?BridgeSession.Plan(0,0,bridgeDefinition.crossingTimes).minutes:definition.levelNumber==0?1:Solve(definition,0,0).remaining;
         private static Advice Solve(CrossingLevelDefinition definition,int mask,int bank)
         {
             var original=definition as RiverPuzzleDefinition; var population=definition as PopulationLevelDefinition;

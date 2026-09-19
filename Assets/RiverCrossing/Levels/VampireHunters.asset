@@ -20,8 +20,11 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level25_LeakyBucket
   capacity: 2
+  potionRule:
+    containerIds: []
+    requiredPower: 2
   maxTrips: 0
   fixedRowerId: 
   capacityText: 'BOAT: 2 SEATS (RELIC USES 1)'

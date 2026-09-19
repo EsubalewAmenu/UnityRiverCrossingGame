@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using RiverCrossing.Ads;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -17,6 +17,9 @@ namespace RiverCrossing.Levels
         private CrossingLevelController Controller => (CrossingLevelController)game;
         public void ShowFeedback(string message){if(feedback==null)return;feedback.text=message;feedbackUntil=Time.unscaledTime+2.5f;}
         private Button cross,undo;
+        private VisualElement potionControls;
+        private Label potionPower;
+        private readonly System.Collections.Generic.List<Button> drainButtons=new System.Collections.Generic.List<Button>();
         private bool lastPaused,rulesRequested,helpRequested,terminal,openingRules;
         private int hintCrossings=-1;
         private PuzzlePhase lastPhase=(PuzzlePhase)(-1);
@@ -25,7 +28,7 @@ namespace RiverCrossing.Levels
         public void Bind(IPuzzleLevel controller)
         {
             game=controller; document=GetComponent<UIDocument>(); root=document.rootVisualElement;
-            root.Clear(); root.styleSheets.Add(Resources.Load<StyleSheet>("PuzzleHud"));
+            drainButtons.Clear(); root.Clear(); root.styleSheets.Add(Resources.Load<StyleSheet>("PuzzleHud"));
             root.AddToClassList("tutorial-root"); root.AddToClassList("puzzle-root"); root.pickingMode=PickingMode.Ignore;
             bannerBackdrop=Box(root,"banner-backdrop"); bannerBackdrop.pickingMode=PickingMode.Ignore;
             safe=Box(root,"safe-frame"); safe.pickingMode=PickingMode.Ignore;
@@ -42,6 +45,18 @@ namespace RiverCrossing.Levels
             undo.tooltip="Undo the last crossing";
             Button(tools,"II  PAUSE","pause-level",()=>game.SetPaused(true),"utility-button");
             var bottom=Box(safe,"puzzle-controls");
+            if(game is PopulationCrossingController potionGame&&potionGame.Session.Potion!=null)
+            {
+                potionControls=Box(bottom,"potion-controls");
+                potionPower=Text(potionControls,"","potion-power");
+                var choices=Box(potionControls,"potion-choices");
+                foreach(string potionId in potionGame.Puzzle.potionRule.containerIds)
+                {
+                    string id=potionId;
+                    var choice=Button(choices,"DRAIN "+id,"drain-"+id,()=>{if(potionGame.Animation==FerryAnimation.Idle&&!game.Paused)potionGame.Session.SelectDrain(id);},"potion-choice");
+                    drainButtons.Add(choice);
+                }
+            }
             credits=Text(bottom,"","credit-balance"); credits.name="credit-balance";
             cross=Button(bottom,"GO  >","crossing-action",game.PrimaryAction,"action-button");
             feedback=Text(safe,"","feedback-toast");
@@ -82,6 +97,18 @@ namespace RiverCrossing.Levels
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
             if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
             if(game is PopulationCrossingController mission&&mission.Puzzle.maxTrips>0)counter.text=mission.Session.TripsRemaining+" / "+mission.Puzzle.maxTrips+" TRIPS LEFT · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS";
+            if(game is PopulationCrossingController potions&&potions.Session.Potion!=null)
+            {
+                var potion=potions.Session.Potion;
+                potionPower.text="POWER "+potion.Total.ToString("0.###")+" / "+potion.Rule.requiredPower+" NEEDED - CHOOSE ONE TO HALVE";
+                for(int i=0;i<drainButtons.Count;i++)
+                {
+                    string id=potions.Puzzle.potionRule.containerIds[i];var button=drainButtons[i];
+                    button.text=(potion.Selected==id?"DRAIN ":"")+id+" "+(potion.Power(id)*100).ToString("0.##")+"%";
+                    button.EnableInClassList("drain-selected",potion.Selected==id);
+                    button.SetEnabled(potions.Session.IsAboard(id)&&potions.Animation==FerryAnimation.Idle&&game.Phase==PuzzlePhase.Ready);
+                }
+            }
             cross.SetEnabled(game.CanGo); cross.text="GO  >";
             credits.text=AdService.Instance.Credits+" CREDITS / HINT / UNDO";
             bannerBackdrop.style.height=Length.Percent(100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height));
@@ -108,7 +135,7 @@ namespace RiverCrossing.Levels
         private void FocusFirst() => card.schedule.Execute(()=>card.Q<Button>()?.Focus());
         private void ShowFailure()
         {
-            terminal=true; BeginOverlay("puzzle-failed",game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
+            terminal=true; BeginOverlay("puzzle-failed",game is PopulationCrossingController potion&&potion.Session.Potion!=null?"POTION POWER LOST":game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
             Text(card,"!","failure-mark");
             Text(card,game.FailureReason,"result-copy");
             Text(card,game.FailureAdvice,"result-copy");

@@ -39,3 +39,10 @@
 .level-heading { position: absolute; top: 0; left: 150px; right: 280px; margin: 0; }
 .puzzle-root .level-heading { position: absolute; top: 0; left: 150px; right: 550px; margin: 0; }
 .puzzle-root .level-number { font-size: 18px; margin-bottom: 4px; }
+
+.potion-controls { align-items: center; background-color: rgba(13, 53, 66, 0.94); border-radius: 16px; padding: 8px 16px; margin-bottom: 8px; }
+.potion-power { color: rgb(229, 255, 241); font-size: 19px; -unity-font-style: bold; margin-bottom: 6px; }
+.potion-choices { flex-direction: row; }
+.potion-choice { min-width: 130px; height: 46px; margin: 0 5px; font-size: 20px; color: white; background-color: rgb(37, 101, 113); border-radius: 10px; }
+.potion-choice.drain-selected { background-color: rgb(118, 66, 138); border-color: rgb(243, 216, 142); border-width: 3px; }
+.potion-choice:disabled { opacity: 0.4; }
