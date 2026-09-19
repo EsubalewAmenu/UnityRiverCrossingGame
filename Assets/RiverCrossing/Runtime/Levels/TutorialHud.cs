@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using RiverCrossing.Ads;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -10,7 +10,7 @@ namespace RiverCrossing.Levels
     {
         private UIDocument document;
         private TutorialCrossing game;
-        private VisualElement root, safe, fill, overlay, card, steps;
+        private VisualElement root, safe, fill, overlay, card, steps, bannerBackdrop;
         private Label instruction, description, levelLabel;
         private Button primary;
         private Label cue;
@@ -30,6 +30,7 @@ namespace RiverCrossing.Levels
             root.styleSheets.Add(Resources.Load<StyleSheet>("TutorialHud"));
             root.AddToClassList("tutorial-root");
             root.pickingMode = PickingMode.Ignore;
+            bannerBackdrop=Box(root,"banner-backdrop");bannerBackdrop.pickingMode=PickingMode.Ignore;
             safe = Box(root, "safe-frame");
             safe.pickingMode = PickingMode.Ignore;
             var top = Box(safe, "level-header");
@@ -42,7 +43,7 @@ namespace RiverCrossing.Levels
             fill = Box(progress, "progress-fill");
             var utilities = Box(top, "utilities");
             Button(utilities, "↻", "restart-level", game.Restart).AddToClassList("utility-button");
-            Button(utilities, "II", "pause-level", () => game.SetPaused(true)).AddToClassList("utility-button");
+            Button(utilities, "II  PAUSE", "pause-level", () => game.SetPaused(true)).AddToClassList("utility-button");
             var info = Box(safe, "instruction-card");
             info.pickingMode = PickingMode.Ignore;
             instruction = Label(info, "", "instruction-title");
@@ -83,10 +84,14 @@ namespace RiverCrossing.Levels
             float height = target != null ? target.height : Screen.height;
             root.EnableInClassList("portrait-level", width / Mathf.Max(1, height) < 1.2f);
             Rect area = target != null ? new Rect(0, 0, width, height) : Screen.safeArea;
+            AdService.Instance.SetBanner(true);
+            overlay.style.top=Length.Percent(Mathf.Max(100*(height-area.yMax)/Mathf.Max(1,height),100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height)));
+            overlay.style.bottom=Length.Percent(100*area.yMin/Mathf.Max(1,height));
             safe.style.left = Length.Percent(100 * area.xMin / Mathf.Max(1, width));
             safe.style.right = Length.Percent(100 * (width - area.xMax) / Mathf.Max(1, width));
             safe.style.top = Length.Percent(Mathf.Max(100 * (height - area.yMax) / Mathf.Max(1, height),100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height)));
-            AdService.Instance.SetBanner(!game.Paused&&!showingWin);
+            AdService.Instance.SetBanner(true);
+            bannerBackdrop.style.height=Length.Percent(100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height));
             safe.style.bottom = Length.Percent(100 * area.yMin / Mathf.Max(1, height));
             fill.style.width = Length.Percent(game.Progress * 100);
             var phase = game.Session.Phase;
@@ -108,7 +113,7 @@ namespace RiverCrossing.Levels
             if (temporaryHint != null && Time.unscaledTime < hintUntil) description.text = temporaryHint;
             else if (temporaryHint != null) { temporaryHint = null; lastPhase = (CrossingPhase)(-1); }
             bool interactable = phase == CrossingPhase.AwaitingBoarding || phase == CrossingPhase.Aboard || phase == CrossingPhase.Arrived;
-            primary.text = "GO";
+            primary.text = "GO  >";
             primary.SetEnabled(phase == CrossingPhase.Aboard && !game.Paused);
             cue.style.display = phase == CrossingPhase.AwaitingBoarding && !game.Paused ? DisplayStyle.Flex : DisplayStyle.None;
             if (interactable)
@@ -143,7 +148,8 @@ namespace RiverCrossing.Levels
             priorFocus = root.focusController.focusedElement as Button;
             safe.SetEnabled(false);
             overlay.Clear(); overlay.style.display = DisplayStyle.Flex;
-            card = Box(overlay, "result-card"); card.name = name;
+            var scroll=new ScrollView(ScrollViewMode.Vertical);scroll.AddToClassList("modal-scroll");overlay.Add(scroll);
+            card = Box(scroll, "result-card"); card.name = name;
         }
 
         private void ShowCompletion()
@@ -154,10 +160,10 @@ namespace RiverCrossing.Levels
             Label(card, "★★★", "reward-star").name="completion-stars";
             Label(card, "YOU MADE IT!", "result-heading");
             Label(card, "From one bank to the other.\nYour first adventure is complete.", "result-copy");
-            Label(card, "1 CROSSING · PERSONAL BEST "+CrossingRecords.Best(game.definition), "result-stat");
-            var replay = Button(card, "PLAY AGAIN  ↻", "replay-level", game.Restart); replay.AddToClassList("action-button");
-            Button(card, "BACK TO THE RIVERBANK", "completion-home", game.GoToMenu).AddToClassList("secondary-button");
-            if (game.HasNextLevel) Button(card, "NEXT LEVEL  ›", "next-level", game.GoToNextLevel).AddToClassList("secondary-button");
+            var actions=Box(card,"completion-actions");
+            var replay = Button(actions, "PLAY AGAIN  ↻", "replay-level", game.Restart); replay.AddToClassList("action-button");
+            Button(actions, "BACK TO THE RIVERBANK", "completion-home", game.GoToMenu).AddToClassList("secondary-button");
+            if (game.HasNextLevel) Button(actions, "NEXT LEVEL  ›", "next-level", game.GoToNextLevel).AddToClassList("secondary-button");
             else Label(card, "More crossings are on the way.", "result-note");
             card.schedule.Execute(() => replay.Focus());
         }

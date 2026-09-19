@@ -20,3 +20,19 @@
 .puzzle-root .result-card .secondary-button { margin-top: 6px; }
 #puzzle-complete .reward-star { font-size: 60px; margin-top: 12px; margin-bottom: 10px; }
 #puzzle-complete .result-copy { margin-top: 10px; margin-bottom: 10px; }
+.puzzle-root .level-heading { top: 86px; left: 15%; right: 15%; }
+.puzzle-root .utilities .utility-button { min-width: 112px; height: 72px; font-size: 17px; padding-left: 15px; padding-right: 15px; }
+.puzzle-root .utilities .symbol-button { width: auto; min-width: 112px; flex-direction: row; }
+.symbol-button Label { margin-left: 8px; font-size: 17px; }
+.puzzle-controls .action-button { width: 220px; height: 84px; font-size: 30px; }
+.credit-balance { background-color: rgba(24,62,69,.94); border-radius: 12px; padding: 7px 16px; margin-bottom: 8px; font-size: 14px; color: rgb(248,238,192); }
+.feedback-toast { top: 172px; }
+#reward-offer .action-button { width: 340px; }
+.puzzle-root .level-heading { position: relative; top: auto; left: auto; right: auto; }
+.puzzle-root .result-card { width: 760px; }
+.puzzle-root .result-title { font-size: 24px; }
+.puzzle-root .result-stat { margin-top: 8px; margin-bottom: 8px; }
+.puzzle-counter { font-size: 15px; margin-top: 4px; white-space: normal; -unity-text-align: middle-center; }
+#puzzle-complete .reward-star { font-size: 54px; margin: 6px 0; }
+#puzzle-complete .result-copy { margin: 6px 0; }
+.puzzle-root .completion-actions .secondary-button { margin: 6px; }

@@ -48,3 +48,28 @@ Button:active { background-color: rgb(50,119,112); }
 .portrait-level .result-title { font-size: 20px; }
 
 #level-complete .reward-star { font-size: 60px; }
+/* Phone controls: generous touch targets with visible names. */
+.banner-backdrop { position: absolute; left: 0; right: 0; top: 0; height: 0; background-color: rgb(24,62,69); }
+.utility-button { min-width: 112px; height: 72px; font-size: 17px; padding-left: 18px; padding-right: 18px; border-radius: 18px; }
+#home-level { font-size: 17px; }
+.level-heading { top: 86px; left: 20%; right: 20%; }
+.instruction-card { top: 176px; }
+.action-button { min-height: 72px; }
+.secondary-button { min-height: 58px; font-size: 15px; }
+#crossing-action { width: 220px; height: 84px; font-size: 30px; }
+/* Keep status between Home and tools in the same row. */
+.level-heading { position: relative; top: auto; left: auto; right: auto; flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 18px; margin-right: 18px; }
+.level-number { font-size: 19px; white-space: normal; -unity-text-align: middle-center; }
+.utilities { flex-shrink: 0; }
+.tutorial-overlay { padding: 14px 20px; }
+.modal-scroll { max-height: 100%; max-width: 96%; width: 800px; flex-shrink: 1; }
+.modal-scroll .unity-scroll-view__content-container { align-items: center; }
+.result-card { width: 760px; max-width: 100%; padding: 20px 26px; }
+.result-title { font-size: 24px; padding: 10px 18px; }
+.result-copy { font-size: 21px; margin-top: 10px; margin-bottom: 12px; }
+.result-stat { font-size: 17px; letter-spacing: 0; margin-top: 8px; margin-bottom: 10px; }
+.result-note { font-size: 17px; }
+.secondary-button { font-size: 18px; }
+.completion-actions { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.completion-actions Button { width: 46%; min-width: 0; height: 64px; min-height: 64px; margin: 6px; font-size: 18px; }
+#level-complete .reward-star { font-size: 54px; margin: 6px 0; }

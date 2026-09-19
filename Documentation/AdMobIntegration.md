@@ -4,10 +4,10 @@ Google Mobile Ads Unity 11.5.0 is pinned through the official documented OpenUPM
 
 ## Placements
 
-- Adaptive top banner during gameplay, hidden on landing, pause/rules/help and result screens. The camera viewport and HUD reserve its pixel height; world pointer input ignores the ad strip.
+- Adaptive top banner during gameplay, hidden on landing, pause/rules/help and result screens. An opaque full-width strip covers the safe-area gaps beside the native banner. The camera always clears the full framebuffer and adjusts its projection to fit gameplay below the strip; the HUD reserves its height and world pointer input ignores it.
 - Interstitial after every completion except Level 0. The result is visible for 0.9 seconds before presentation, with navigation temporarily disabled. No 120-second or every-other-level limit. Skip if a rewarded ad closed in the last 30 seconds to avoid consecutive fullscreen ads. If unavailable, continue immediately; do not show a delayed ad later.
-- Hint: explicit Watch ad for a hint offer, then the suggested crossing and only OK. The same hint remains unlocked until the crossing changes or the attempt resets.
-- Undo: no free allowance. Watch ad for 3 undos, then perform the requested undo and retain two. Unused credits persist across scenes, restarts and app sessions. Both toolbar and failure recovery use this path. Restart and rules remain free.
+- Hints and undos share one persistent credit balance. Watch one rewarded ad for 3 credits. A new suggested crossing or a successful undo costs 1 credit. Reopening the same hint is free until the crossing changes or the attempt resets. The hint dialog shows the suggestion and only OK.
+- No free allowance. Both rewarded placements grant the same 3-credit reward, automatically using one for the requested hint or undo. Unused credits persist across scenes, restarts and app sessions. Existing undo balances become shared credits without loss. Toolbar and failure recovery use the same wallet. Restart and rules remain free.
 - Rewards are granted only by the SDK reward callback, never by ad close. Duplicate grants are guarded. Closing early or failing to load gives no reward and changes no puzzle state.
 
 ## Configuration

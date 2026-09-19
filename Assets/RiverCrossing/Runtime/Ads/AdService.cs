@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Ump.Api;
@@ -23,7 +23,9 @@ namespace RiverCrossing.Ads
         float interstitialRetry,bannerRetry,interstitialLoaded,lastRewardAt=-999,consentRetry;
         int bannerWidth;float bannerPixels;
         public bool Busy=>busy;
-        public int UndoCredits=>Mathf.Max(0,PlayerPrefs.GetInt(UndoKey,0));
+        // Retain the existing preference key so previously earned undos become shared credits.
+        public int Credits=>Mathf.Max(0,PlayerPrefs.GetInt(UndoKey,0));
+        public int UndoCredits=>Credits;
         public float BannerPixels=>wantsBanner&&bannerVisible&&!busy?bannerPixels:0;
         public float BannerReservedPixels=>BannerPixels>0?BannerPixels+Mathf.Max(0,Screen.height-Screen.safeArea.yMax):0;
         public bool PrivacyRequired=>ConsentInformation.PrivacyOptionsRequirementStatus==PrivacyOptionsRequirementStatus.Required;
@@ -125,7 +127,7 @@ namespace RiverCrossing.Ads
         {
             if(!RewardReady(placement))return false;
             bool granted=false,finished=false;
-            Action grant=()=>{if(granted)return;granted=true;if(placement==RewardPlacement.Undo){PlayerPrefs.SetInt(UndoKey,UndoCredits+3);PlayerPrefs.Save();}};
+            Action grant=()=>{if(granted)return;granted=true;PlayerPrefs.SetInt(UndoKey,Credits+3);PlayerPrefs.Save();Changed?.Invoke();};
             Action finish=()=>{if(finished)return;finished=true;lastRewardAt=Time.unscaledTime;EndFullScreen();done?.Invoke(granted);};
             BeginFullScreen();
 #if UNITY_EDITOR
@@ -138,7 +140,8 @@ namespace RiverCrossing.Ads
 #endif
             return true;
         }
-        public bool TrySpendUndo(){if(UndoCredits<=0)return false;PlayerPrefs.SetInt(UndoKey,UndoCredits-1);PlayerPrefs.Save();Changed?.Invoke();return true;}
+        public bool TrySpendCredit(){if(Credits<=0)return false;PlayerPrefs.SetInt(UndoKey,Credits-1);PlayerPrefs.Save();Changed?.Invoke();return true;}
+        public bool TrySpendUndo()=>TrySpendCredit();
         public void ShowCompletion(int level,Action closed)
         {
             // No interstitial frequency cap: each completed level is eligible. Only avoid back-to-back rewarded ads.

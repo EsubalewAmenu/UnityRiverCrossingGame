@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58866c79a3a39bd488caabea7db48e45, type: 3}
   m_Name: AdSettings
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Ads.AdSettings
-  useTestAds: 1
+  useTestAds: 0
   audienceConfirmed: 1
   childDirected: 0
   underAgeOfConsent: 0

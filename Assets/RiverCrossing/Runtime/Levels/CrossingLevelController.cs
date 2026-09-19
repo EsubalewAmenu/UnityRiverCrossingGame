@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using RiverCrossing.Ads;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -89,9 +89,17 @@ namespace RiverCrossing.Levels
         public void FrameCamera()
         {
             float reserved=Mathf.Clamp01(AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height));
-            levelCamera.rect=new Rect(0,0,1,1-reserved);
+            // Always clear the entire framebuffer. A partial viewport leaves pixels beside
+            // a cutout-aware native banner undefined on some Android GPUs.
+            levelCamera.rect=new Rect(0,0,1,1);
+            float width=levelCamera.targetTexture!=null?levelCamera.targetTexture.width:Screen.width;
+            float height=levelCamera.targetTexture!=null?levelCamera.targetTexture.height:Screen.height;
+            levelCamera.aspect=width/Mathf.Max(1,height*(1-reserved));
+            levelCamera.ResetProjectionMatrix();
             if(levelCamera.orthographic) levelCamera.orthographicSize=Mathf.Max(7.8f,13.8f/levelCamera.aspect);
             else levelCamera.fieldOfView=2*Mathf.Atan(Mathf.Tan(45*Mathf.Deg2Rad/2)*Mathf.Max(1,(16f/9)/levelCamera.aspect))*Mathf.Rad2Deg;
+            var clip=Matrix4x4.identity;clip.m11=1-reserved;clip.m13=-reserved;
+            levelCamera.projectionMatrix=clip*levelCamera.projectionMatrix;
         }
         public void Tick(float deltaTime)
         {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using RiverCrossing.Ads;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -11,7 +11,8 @@ namespace RiverCrossing.Levels
         private IPuzzleLevel game;
         private UIDocument document;
         private VisualElement root,safe,overlay,card,fill;
-        private Label counter,feedback;
+        private Label counter,feedback,credits;
+        private VisualElement bannerBackdrop;
         private float feedbackUntil;
         private CrossingLevelController Controller => (CrossingLevelController)game;
         public void ShowFeedback(string message){if(feedback==null)return;feedback.text=message;feedbackUntil=Time.unscaledTime+2.5f;}
@@ -26,6 +27,7 @@ namespace RiverCrossing.Levels
             game=controller; document=GetComponent<UIDocument>(); root=document.rootVisualElement;
             root.Clear(); root.styleSheets.Add(Resources.Load<StyleSheet>("PuzzleHud"));
             root.AddToClassList("tutorial-root"); root.AddToClassList("puzzle-root"); root.pickingMode=PickingMode.Ignore;
+            bannerBackdrop=Box(root,"banner-backdrop"); bannerBackdrop.pickingMode=PickingMode.Ignore;
             safe=Box(root,"safe-frame"); safe.pickingMode=PickingMode.Ignore;
             var top=Box(safe,"level-header"); top.pickingMode=PickingMode.Ignore;
             Button(top,"‹  HOME","home-level",game.GoToMenu,"utility-button");
@@ -36,11 +38,12 @@ namespace RiverCrossing.Levels
             var tools=Box(top,"utilities");
             IconButton(tools,"rules","rules-button","Rules",()=>{ rulesRequested=true; game.SetPaused(true); });
             IconButton(tools,"help","help-button","Help",RequestHint);
-            undo=IconButton(tools,"undo","undo-crossing","Watch an ad for 3 undos",RequestUndo);
+            undo=IconButton(tools,"undo","undo-crossing","Undo",RequestUndo);
             undo.tooltip="Undo the last crossing";
-            Button(tools,"II","pause-level",()=>game.SetPaused(true),"utility-button");
+            Button(tools,"II  PAUSE","pause-level",()=>game.SetPaused(true),"utility-button");
             var bottom=Box(safe,"puzzle-controls");
-            cross=Button(bottom,"GO","crossing-action",game.PrimaryAction,"action-button");
+            credits=Text(bottom,"","credit-balance"); credits.name="credit-balance";
+            cross=Button(bottom,"GO  >","crossing-action",game.PrimaryAction,"action-button");
             feedback=Text(safe,"","feedback-toast");
             overlay=Box(root,"tutorial-overlay"); overlay.style.display=DisplayStyle.None;
             overlay.RegisterCallback<PointerUpEvent>(evt=>{
@@ -63,6 +66,9 @@ namespace RiverCrossing.Levels
             var target=document.panelSettings.targetTexture;
             float width=target!=null?target.width:Screen.width,height=target!=null?target.height:Screen.height;
             Rect area=target!=null?new Rect(0,0,width,height):Screen.safeArea;
+            AdService.Instance.SetBanner(true);
+            overlay.style.top=Length.Percent(Mathf.Max(100*(height-area.yMax)/Mathf.Max(1,height),100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height)));
+            overlay.style.bottom=Length.Percent(100*area.yMin/Mathf.Max(1,height));
             safe.style.left=Length.Percent(100*area.xMin/Mathf.Max(1,width));
             safe.style.right=Length.Percent(100*(width-area.xMax)/Mathf.Max(1,width));
             safe.style.top=Length.Percent(Mathf.Max(100*(height-area.yMax)/Mathf.Max(1,height),100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height)));
@@ -75,9 +81,11 @@ namespace RiverCrossing.Levels
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
             if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
-            cross.SetEnabled(game.CanGo); cross.text="GO";
-            undo.SetEnabled(game.CanUndo);undo.tooltip=AdService.Instance.UndoCredits>0?"Undo ("+AdService.Instance.UndoCredits+" remaining)":"Watch an ad for 3 undos";
-            AdService.Instance.SetBanner(!game.Paused&&!terminal&&game.Phase!=PuzzlePhase.Completed&&game.Phase!=PuzzlePhase.Failed);
+            cross.SetEnabled(game.CanGo); cross.text="GO  >";
+            credits.text=AdService.Instance.Credits+" CREDITS / HINT / UNDO";
+            bannerBackdrop.style.height=Length.Percent(100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height));
+            undo.SetEnabled(game.CanUndo);undo.tooltip=AdService.Instance.Credits>0?"Use 1 credit to undo":"Watch an ad for 3 hint / undo credits";
+            AdService.Instance.SetBanner(true);
             if(game.Phase!=lastPhase)
             {
                 lastPhase=game.Phase;
@@ -93,7 +101,8 @@ namespace RiverCrossing.Levels
         private void BeginOverlay(string name,string heading)
         {
             safe.SetEnabled(false); overlay.Clear(); overlay.style.display=DisplayStyle.Flex;
-            card=Box(overlay,"result-card"); card.name=name;
+            var scroll=new ScrollView(ScrollViewMode.Vertical);scroll.AddToClassList("modal-scroll");overlay.Add(scroll);
+            card=Box(scroll,"result-card"); card.name=name;
             Text(card,heading,"result-title");
         }
         private void FocusFirst() => card.schedule.Execute(()=>card.Q<Button>()?.Focus());
@@ -112,17 +121,17 @@ namespace RiverCrossing.Levels
             terminal=true; BeginOverlay("puzzle-complete",game.Definition.displayTitle+" · COMPLETE");
             var stars=Text(card,"","reward-star");stars.name="completion-stars"; Text(card,"EVERYONE IS SAFE!","result-heading");
             Text(card,game.CompletionCopy,"result-copy");
-            int best=CrossingRecords.Best(game.Definition),minimum=Controller.MinimumCrossings;
+            int minimum=Controller.MinimumCrossings;
             int score=game is BridgeController bridge?bridge.Session.UsedMinutes:game.Crossings;string unit=game is BridgeController?"MINUTES":"CROSSINGS";
             int earned=CrossingRecords.Stars(score,minimum);stars.text=CrossingRecords.StarText(earned);stars.tooltip=earned+" out of 3 stars";
-            Text(card,"3 stars: "+minimum+" · 2 stars: up to "+(minimum+2)+" "+unit.ToLowerInvariant(),"result-note");
-            Text(card,score+" "+unit+" · PERSONAL BEST "+best,"result-stat");
+            Text(card,score+" "+unit,"result-stat");
             if(Controller.ChallengeMode) Text(card,score<=minimum?"OPTIMAL CHALLENGE COMPLETE!":"GOAL: "+minimum+" "+unit+" · TRY ANOTHER ROUTE","result-copy");
-            if(minimum>0) Button(card,"TRY THE "+minimum+(game is BridgeController?"-MINUTE":"-CROSSING")+" CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
-            Button(card,"PLAY AGAIN  ↻","replay-level",Controller.ReplayNormally,"action-button");
-            Button(card,"BACK TO THE RIVERBANK","completion-home",game.GoToMenu,"secondary-button");
-            if(game.HasNextLevel) Button(card,"NEXT LEVEL  ›","next-level",game.GoToNextLevel,"secondary-button");
-            else Text(card,"More river puzzles are on the way.","result-note"); FocusFirst();
+            var actions=Box(card,"completion-actions");
+            if(game.HasNextLevel) Button(actions,"NEXT LEVEL  >","next-level",game.GoToNextLevel,"action-button");
+            Button(actions,"PLAY AGAIN","replay-level",Controller.ReplayNormally,"secondary-button");
+            if(minimum>0) Button(actions,"TRY OPTIMAL ROUTE","challenge-level",Controller.StartChallenge,"secondary-button");
+            Button(actions,"HOME","completion-home",game.GoToMenu,"secondary-button");
+            FocusFirst();
             var resultCard=card;resultCard.SetEnabled(false);
             resultCard.schedule.Execute(()=>{
                 if(this==null||card!=resultCard||game.Phase!=PuzzlePhase.Completed)return;
@@ -162,34 +171,41 @@ namespace RiverCrossing.Levels
             if(AdService.Instance.Busy)return;
             if(game.Phase!=PuzzlePhase.Ready){ShowFeedback("Finish this crossing before requesting a hint.");return;}
             if(hintCrossings==game.Crossings){helpRequested=true;game.SetPaused(true);lastPaused=true;ShowPause();return;}
+            if(AdService.Instance.Credits>0){RevealPaidHint();return;}
             OfferReward(RewardPlacement.Hint);
+        }
+        private void RevealPaidHint()
+        {
+            if(!AdService.Instance.TrySpendCredit())return;
+            hintCrossings=game.Crossings;helpRequested=true;rulesRequested=openingRules=false;
+            game.SetPaused(true);lastPaused=game.Paused;ShowPause();
         }
         private void RequestUndo()
         {
             if(AdService.Instance.Busy)return;
-            if(AdService.Instance.UndoCredits>0){PerformPaidUndo();return;}
+            if(AdService.Instance.Credits>0){PerformPaidUndo();return;}
             OfferReward(RewardPlacement.Undo);
         }
         private void PerformPaidUndo()
         {
             game.SetPaused(false);int before=game.Crossings;game.Undo();
-            if(game.Crossings<before)AdService.Instance.TrySpendUndo();
+            if(game.Crossings<before)AdService.Instance.TrySpendCredit();
             Refresh();
         }
         private void OfferReward(RewardPlacement placement)
         {
             bool failed=game.Phase==PuzzlePhase.Failed;
             game.SetPaused(true);lastPaused=game.Paused;rulesRequested=helpRequested=openingRules=false;
-            BeginOverlay("reward-offer",placement==RewardPlacement.Hint?"NEED A HINT?":"GET 3 UNDOS");
-            var message=Text(card,placement==RewardPlacement.Hint?"Watch an ad to reveal the next suggested crossing.":"Watch an ad to earn 3 undos. Unused undos carry over to other levels.","result-copy");
-            var watch=Button(card,placement==RewardPlacement.Hint?"WATCH AD FOR A HINT":"WATCH AD FOR 3 UNDOS","watch-reward",null,"action-button");
+            BeginOverlay("reward-offer","GET 3 CREDITS");
+            var message=Text(card,"Watch one ad for 3 credits. Use each credit for a hint or an undo. Unused credits carry over.","result-copy");
+            var watch=Button(card,"WATCH AD +3 CREDITS","watch-reward",null,"action-button");
             watch.clicked+=()=>{
                 var offer=card;offer.SetEnabled(false);
                 bool started=AdService.Instance.ShowReward(placement,earned=>{
                     if(this==null)return;
                     offer.SetEnabled(true);
                     if(!earned){message.text="The ad ended without a reward. You can try again or keep playing.";return;}
-                    if(placement==RewardPlacement.Hint){hintCrossings=game.Crossings;helpRequested=true;ShowPause();}
+                    if(placement==RewardPlacement.Hint){RevealPaidHint();}
                     else{if(failed)terminal=false;PerformPaidUndo();}
                 });
                 if(!started){offer.SetEnabled(true);message.text="No ad is available right now. Please try again later, or keep playing.";}
@@ -215,7 +231,8 @@ namespace RiverCrossing.Levels
         private static Button IconButton(VisualElement parent,string icon,string name,string label,Action action)
         {
             var button=Button(parent,"",name,action,"utility-button"); button.AddToClassList("symbol-button"); button.tooltip=label;
-            var drawing=new MenuIcon(icon); drawing.style.width=26; drawing.style.height=26; button.Add(drawing); return button;
+            var drawing=new MenuIcon(icon); drawing.style.width=26; drawing.style.height=26; drawing.pickingMode=PickingMode.Ignore; button.Add(drawing);
+            var caption=new Label(label.ToUpperInvariant()){pickingMode=PickingMode.Ignore};button.Add(caption);return button;
         }
         private static VisualElement Box(VisualElement parent,string style) { var item=new VisualElement(); item.AddToClassList(style); parent.Add(item); return item; }
         private static Label Text(VisualElement parent,string text,string style) { var item=new Label(text){pickingMode=PickingMode.Ignore}; item.AddToClassList(style); parent.Add(item); return item; }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using RiverCrossing.Ads;
 using RiverCrossing.Levels;
@@ -41,17 +41,20 @@ namespace RiverCrossing.Editor.Levels
                 {
                     case 0:
                         if(!loading.isDone)return;game=UnityEngine.Object.FindFirstObjectByType<PopulationCrossingController>();if(game==null)return;ui=game.hud.GetComponent<UIDocument>();if(ui.rootVisualElement.Q<Button>("resume-level")==null)return;
-                        game.enabled=false;Submit("resume-level");game.hud.Refresh();capture=new LevelRenderCapture(game,ui);break;
+                        game.enabled=false;Submit("resume-level");game.hud.Refresh();capture=new LevelRenderCapture(game,ui,1560,720);break;
                     case 1:
-                        Require(ads.BannerPixels>0,"Gameplay banner reserved");capture.Save(Folder+"gameplay.png");
+                        Require(ads.BannerPixels>0,"Gameplay banner reserved");Require(game.levelCamera.rect==new Rect(0,0,1,1),"Camera clears full framebuffer beside banner");capture.Save(Folder+"gameplay.png");
                         Require(ads.UndoCredits==0,"No free undo");Submit("help-button");Require(ui.rootVisualElement.Q("reward-offer")!=null&&ui.rootVisualElement.Q("crossing-suggestion")==null,"Hint requires opt-in");break;
                     case 2:
                         capture.Save(Folder+"hint-offer.png");ads.SimulateUnavailable=true;Submit("watch-reward");Require(!ads.Busy&&game.Crossings==0,"No-fill leaves game intact");ads.SimulateUnavailable=false;
                         Submit("watch-reward");Require(ads.Busy&&AudioListener.pause,"Full-screen pauses input/audio");ads.FinishEditorAd(false);Require(ui.rootVisualElement.Q("crossing-suggestion")==null,"Cancelled ad grants no hint");
-                        Submit("watch-reward");ads.FinishEditorAd(true);Require(ui.rootVisualElement.Q("crossing-suggestion")!=null&&!ads.Busy,"Earned ad immediately reveals hint");Require(ui.rootVisualElement.Q("puzzle-paused").Query<Button>().ToList().Count==1,"Hint has only OK");break;
+                        Submit("watch-reward");ads.FinishEditorAd(true);Require(ui.rootVisualElement.Q("crossing-suggestion")!=null&&!ads.Busy,"Earned ad immediately reveals hint");Require(ads.Credits==2,"Hint consumes one of three shared credits");Require(ui.rootVisualElement.Q("puzzle-paused").Query<Button>().ToList().Count==1,"Hint has only OK");break;
                     case 3:
                         capture.Save(Folder+"earned-hint.png");Submit("resume-level");Submit("help-button");Require(ui.rootVisualElement.Q("crossing-suggestion")!=null,"Same crossing hint stays unlocked");Submit("resume-level");
-                        Trip("Son","Daughter");Submit("undo-crossing");Require(ui.rootVisualElement.Q("reward-offer")!=null&&game.Crossings==1,"Undo requires reward");break;
+                        Require(ads.Credits==2,"Reopening same hint is free");
+                        Trip("Son","Daughter");Submit("help-button");Require(ads.Credits==1&&ui.rootVisualElement.Q("crossing-suggestion")!=null,"Next hint uses shared balance without another ad");Submit("resume-level");
+                        Submit("undo-crossing");Require(ads.Credits==0&&game.Crossings==0,"Hint reward also pays for undo");
+                        Trip("Son","Daughter");Submit("undo-crossing");Require(ui.rootVisualElement.Q("reward-offer")!=null&&game.Crossings==1,"Empty shared balance offers reward");break;
                     case 4:
                         capture.Save(Folder+"undo-offer.png");Submit("watch-reward");ads.FinishEditorAd(false);Require(ads.UndoCredits==0&&game.Crossings==1,"Cancellation does not undo");
                         Submit("watch-reward");ads.FinishEditorAd(true);Require(ads.UndoCredits==2&&game.Crossings==0,"Three granted, one spent on requested undo");ads.FinishEditorAd(true);Require(ads.UndoCredits==2,"Duplicate close cannot grant again");
@@ -67,7 +70,7 @@ namespace RiverCrossing.Editor.Levels
                         ads.ShowCompletion(2,()=>{});Require(ads.Busy,"Completion eligible without 120-second timer");ads.FinishEditorAd(false);Require(!ads.Busy,"Interstitial closes");
                         ads.ShowCompletion(2,()=>{});Require(ads.Busy,"Every completion eligible, including replay");ads.FinishEditorAd(false);
                         ads.SimulateUnavailable=true;bool finished=false;ads.ShowCompletion(2,()=>finished=true);Require(finished&&!ads.Busy,"Unavailable interstitial never blocks");ads.SimulateUnavailable=false;
-                        File.WriteAllText(Folder+"result.txt","PASS: banner reservation; no free undo; explicit opt-in; unavailable/cancelled ads give no reward; earned hint immediately shown; same-state hint reuse; three persistent undo credits; credit consumption; duplicate-close protection; failure undo cannot bypass ads; scene/restart persistence; full-screen audio/input block; Level 0 exclusion; no 120-second interstitial cap; rewarded-ad spacing; no-fill continuation. Editor simulator used; Android native delivery requires device testing. Original undo balance restored.\n");Cleanup();return;
+                        File.WriteAllText(Folder+"result.txt","PASS: banner reservation; no free undo; explicit opt-in; unavailable/cancelled ads give no reward; earned hint immediately shown; same-state hint reuse; three persistent shared hint/undo credits; hint-to-undo balance sharing; credit consumption; duplicate-close protection; failure undo cannot bypass ads; scene/restart persistence; full-screen audio/input block; Level 0 exclusion; no 120-second interstitial cap; rewarded-ad spacing; no-fill continuation. Editor simulator used; Android native delivery requires device testing. Original undo balance restored.\n");Cleanup();return;
                 }
                 step++;due=EditorApplication.timeSinceStartup+.9;
             }
