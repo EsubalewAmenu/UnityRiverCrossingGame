@@ -17,6 +17,8 @@ namespace RiverCrossing.Levels
         private CrossingLevelController Controller => (CrossingLevelController)game;
         public void ShowFeedback(string message){if(feedback==null)return;feedback.text=message;feedbackUntil=Time.unscaledTime+2.5f;}
         private Button cross,undo;
+        private Button islandLeft,islandRight;
+        private Label islandRoute;
         private VisualElement potionControls;
         private Label potionPower;
         private readonly System.Collections.Generic.List<Button> drainButtons=new System.Collections.Generic.List<Button>();
@@ -56,6 +58,13 @@ namespace RiverCrossing.Levels
                     var choice=Button(choices,"DRAIN "+id,"drain-"+id,()=>{if(potionGame.Animation==FerryAnimation.Idle&&!game.Paused)potionGame.Session.SelectDrain(id);},"potion-choice");
                     drainButtons.Add(choice);
                 }
+            }
+            if(game is IslandController island)
+            {
+                var route=Box(bottom,"potion-controls");islandRoute=Text(route,"","potion-power");
+                var choices=Box(route,"potion-choices");
+                islandLeft=Button(choices,"BANK A","island-left",()=>island.SelectDestination(0),"potion-choice");
+                islandRight=Button(choices,"BANK B","island-right",()=>island.SelectDestination(2),"potion-choice");
             }
             credits=Text(bottom,"","credit-balance"); credits.name="credit-balance";
             cross=Button(bottom,"GO  >","crossing-action",game.PrimaryAction,"action-button");
@@ -108,6 +117,13 @@ namespace RiverCrossing.Levels
                     button.EnableInClassList("drain-selected",potion.Selected==id);
                     button.SetEnabled(potions.Session.IsAboard(id)&&potions.Animation==FerryAnimation.Idle&&game.Phase==PuzzlePhase.Ready);
                 }
+            }
+            if(game is IslandController island)
+            {
+                islandRoute.text="AT "+IslandSession.Name(island.Session.Boat).ToUpperInvariant()+" - "+(island.Session.Destination<0?"CHOOSE DESTINATION":"TO "+IslandSession.Name(island.Session.Destination).ToUpperInvariant());
+                islandLeft.parent.style.display=island.Session.Boat==1?DisplayStyle.Flex:DisplayStyle.None;
+                islandLeft.SetEnabled(island.Animation==FerryAnimation.Idle);islandRight.SetEnabled(island.Animation==FerryAnimation.Idle);
+                islandLeft.EnableInClassList("drain-selected",island.Session.Destination==0);islandRight.EnableInClassList("drain-selected",island.Session.Destination==2);
             }
             cross.SetEnabled(game.CanGo); cross.text="GO  >";
             credits.text=AdService.Instance.Credits+" CREDITS / HINT / UNDO";

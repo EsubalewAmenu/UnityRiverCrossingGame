@@ -6,10 +6,11 @@ namespace RiverCrossing.Levels
     /// <summary>Bounded breadth-first search of bank states; never mutates the live puzzle.</summary>
     public static class CrossingHints
     {
-        public sealed class Advice { public string nudge,move,drainId; public int remaining; public string[] crew; }
+        public sealed class Advice { public string nudge,move,drainId; public int remaining; public int destination; public string[] crew; }
         private sealed class Node { public int mask,bank; public List<int> path; }
         public static Advice For(IPuzzleLevel level)
         {
+            if(level is IslandController island)return island.Session.Hint();
             if(level is BridgeController bridge)return bridge.Hint();
             if(level.Phase!=PuzzlePhase.Ready) return new Advice{nudge="Finish this crossing, or undo an unsafe arrival, before planning the next move.",move="Resume the game to finish the crossing."};
             if(level is RiverPuzzleController original)
@@ -28,7 +29,7 @@ namespace RiverCrossing.Levels
             }
             return new Advice{nudge="Board the traveller before pressing GO.",move="Tap the traveller, then press GO."};
         }
-        public static int Minimum(CrossingLevelDefinition definition)=>definition is PopulationLevelDefinition potion&&potion.HasPotionRule?PotionHints.Solve(potion,potion.CreateSession()).remaining:definition is BridgeDefinition bridgeDefinition?BridgeSession.Plan(0,0,bridgeDefinition.crossingTimes).minutes:definition.levelNumber==0?1:Solve(definition,0,0).remaining;
+        public static int Minimum(CrossingLevelDefinition definition)=>definition is IslandDefinition?new IslandSession().Hint().remaining:definition is PopulationLevelDefinition potion&&potion.HasPotionRule?PotionHints.Solve(potion,potion.CreateSession()).remaining:definition is BridgeDefinition bridgeDefinition?BridgeSession.Plan(0,0,bridgeDefinition.crossingTimes).minutes:definition.levelNumber==0?1:Solve(definition,0,0).remaining;
         private static Advice Solve(CrossingLevelDefinition definition,int mask,int bank)
         {
             var original=definition as RiverPuzzleDefinition; var population=definition as PopulationLevelDefinition;

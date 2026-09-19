@@ -153,3 +153,8 @@ MonoBehaviour:
     minimumScore: 9
     title: The Guarded Treasure
     sceneName: Level27_GuardedTreasure
+  - number: 28
+    scoreInMinutes: 0
+    minimumScore: 14
+    title: The Island Stop
+    sceneName: Level28_IslandStop
