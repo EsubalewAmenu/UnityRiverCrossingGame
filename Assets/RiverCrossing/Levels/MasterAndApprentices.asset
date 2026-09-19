@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: MasterAndApprentices
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 22
+  completionId: Level23
+  displayTitle: THE MASTER AND APPRENTICES
+  objective: Bring the Masters and Apprentices safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 
+  outnumberingFailure: Apprentices outnumber Masters and start a fight.
+  unattendedRules: []
+  ruleText:
+  - The boat carries 1 or 2 people.
+  - Apprentices must not outnumber Masters on banks with Masters.
+  - An Apprentices-only bank is safe.
+  - Only Masters and the Senior Apprentice (SA) can row.
+  helpText:
+  - M1-M3 are Masters; SA is Senior; A1 and A2 are junior Apprentices.
+  - The Senior counts as an Apprentice, but can row. Juniors need a rower.
+  completionText: All Masters and Apprentices are safely across.
+  counterLabel: 
+  hintNudge: The Senior can return alone. Keep a rower available and count Apprentices
+    on both banks.
+  failureAdvice: Keep Apprentices at or below the Master count, or leave no Masters
+    on that bank.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: M1
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 2385482150006105393, guid: 154da70d8ef1e1745855b7d7aca2cde3, type: 3}
+  - id: M2
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 8608838140887290358, guid: 7f0c14b5175460e4598b3f8867d59519, type: 3}
+  - id: M3
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 2385482150006105393, guid: 154da70d8ef1e1745855b7d7aca2cde3, type: 3}
+  - id: SA
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 3926117423556359045, guid: 125f3bb686834c9498827a2e7dd27530, type: 3}
+  - id: A1
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 5353590252028336148, guid: 922acdea4783bec4cb5381370dc34e67, type: 3}
+  - id: A2
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 4255741560416477365, guid: 9d6a8a9d807e0cf48b3ec8be4678447a, type: 3}

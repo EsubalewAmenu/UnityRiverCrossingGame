@@ -123,3 +123,8 @@ MonoBehaviour:
     minimumScore: 11
     title: The Timed Mission
     sceneName: Level21_TimedMission
+  - number: 22
+    scoreInMinutes: 0
+    minimumScore: 13
+    title: The Master and Apprentices
+    sceneName: Level22_MasterAndApprentices
