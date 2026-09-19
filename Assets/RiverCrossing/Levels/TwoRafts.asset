@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: TwoRafts
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 23
+  completionId: Level24
+  displayTitle: THE TWO RAFTS
+  objective: Bring all four people across on the linked rafts.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 'TWO RAFTS: 1 PERSON EACH'
+  outnumberingFailure: 
+  unattendedRules: []
+  ruleText:
+  - The tied rafts always move together.
+  - Send 1 or 2 people, with one person on each occupied raft.
+  - Anyone can row. At least one person must travel.
+  - One person can return with both rafts; the other raft stays empty.
+  helpText:
+  - Tap A, B, C or D to board, then GO.
+  - Bring a rower back to collect the people still waiting.
+  completionText: All four people and both rafts are safely across.
+  counterLabel: 
+  hintNudge: Send two people across and return with one to collect the next passenger.
+  failureAdvice: At least one person must travel with the linked rafts.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: A
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1504627352848882022, guid: 20bb3a7d2ff4df54db3a7bc24e47d656, type: 3}
+  - id: B
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 8670941135868859508, guid: 24f149b830038d04d8d50f594d013efa, type: 3}
+  - id: C
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5371715332888265134, guid: 55236b95f74ac8b428f97996dc08ecf9, type: 3}
+  - id: D
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 7423884566189506484, guid: 2d62d8c9be0d21545b1a166cc17d7cc1, type: 3}

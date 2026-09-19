@@ -80,6 +80,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level22_MasterAndApprentices.unity
     guid: 95c5a431ceda81542a06cf0b09835bda
+  - enabled: 1
+    path: Assets/Scenes/Level23_TwoRafts.unity
+    guid: f7f6272d793995548963e8ca3b4e5a0c
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

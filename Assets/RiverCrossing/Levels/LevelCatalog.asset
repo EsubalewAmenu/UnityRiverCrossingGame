@@ -128,3 +128,8 @@ MonoBehaviour:
     minimumScore: 13
     title: The Master and Apprentices
     sceneName: Level22_MasterAndApprentices
+  - number: 23
+    scoreInMinutes: 0
+    minimumScore: 5
+    title: The Two Rafts
+    sceneName: Level23_TwoRafts
