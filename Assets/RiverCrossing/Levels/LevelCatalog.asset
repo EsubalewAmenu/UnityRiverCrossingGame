@@ -143,3 +143,8 @@ MonoBehaviour:
     minimumScore: 3
     title: The Leaky Bucket
     sceneName: Level25_LeakyBucket
+  - number: 26
+    scoreInMinutes: 0
+    minimumScore: 17
+    title: Three Couples & the Trunk
+    sceneName: Level26_ThreeCouplesAgain

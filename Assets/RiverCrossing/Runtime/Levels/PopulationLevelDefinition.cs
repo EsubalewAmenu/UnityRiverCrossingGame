@@ -40,11 +40,13 @@ namespace RiverCrossing.Levels
                 spouses=new Dictionary<string,string>();
                 foreach(var person in people)
                 {
-                    if(string.IsNullOrEmpty(person.spouseId)||!roles.ContainsKey(person.spouseId)||roles[person.spouseId]==person.role)
+                    // Neutral cargo has no spouse and does not participate in jealousy.
+                    if(person.role==FerryRole.Cargo)continue;
+                    if(string.IsNullOrEmpty(person.spouseId)||!roles.ContainsKey(person.spouseId)||roles[person.spouseId]==person.role||roles[person.spouseId]==FerryRole.Cargo)
                         throw new InvalidOperationException("Each person needs a paired partner of the other role.");
                     spouses.Add(person.id,person.spouseId);
                 }
-                foreach(var person in people) if(spouses[person.spouseId]!=person.id) throw new InvalidOperationException("Pair links must be reciprocal.");
+                foreach(var person in people) if(person.role!=FerryRole.Cargo&&spouses[person.spouseId]!=person.id) throw new InvalidOperationException("Pair links must be reciprocal.");
             }
             Dictionary<string,int> weights=null;
             if(weightCapacityKg>0)

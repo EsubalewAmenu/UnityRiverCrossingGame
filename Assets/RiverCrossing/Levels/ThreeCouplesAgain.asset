@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: ThreeCouplesAgain
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 26
+  completionId: Level27
+  displayTitle: THREE COUPLES & THE TRUNK
+  objective: Bring all six people and the locked trunk safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 'BOAT: 2 SEATS - TRUNK USES 1'
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules:
+  - cargoId: Trunk
+    escortIds:
+    - H1
+    explanation: Only H1, the key holder, can accompany the trunk.
+  ruleText:
+  - A wife cannot stay with another husband unless her own is present.
+  - All husbands and W1 (the sailor) can row. W2 and W3 cannot.
+  - Only H1, the key holder, can travel with the trunk.
+  - The trunk uses one seat and may wait safely on either bank.
+  helpText:
+  - Matching colors and numbers identify each couple.
+  - W1 SAILOR can return the boat; H1 KEY is the trunk's only escort.
+  completionText: All three couples and the locked trunk are safely across.
+  counterLabel: PEOPLE / CARGO
+  hintNudge: Plan around W1's return trips and H1's responsibility for the trunk.
+  failureAdvice: Keep wives with their own husbands around other husbands. Use W1
+    to row, and H1 to carry the trunk.
+  jealousCouples: 1
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: H1
+    role: 2
+    spouseId: W1
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: H2
+    role: 2
+    spouseId: W2
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: H3
+    role: 2
+    spouseId: W3
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: W1
+    role: 3
+    spouseId: H1
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: W2
+    role: 3
+    spouseId: H2
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: W3
+    role: 3
+    spouseId: H3
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: Trunk
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 2890225360158176263, guid: 3b18ab0ab5d795143bf860a8a8f26890, type: 3}
