@@ -45,6 +45,11 @@ namespace RiverCrossing.Levels
                 }
                 if(population.unattendedRules!=null&&population.unattendedRules.Length>0){if((shore&(1<<Array.IndexOf(ids,population.fixedRowerId)))!=0)return true;foreach(var rule in population.unattendedRules)if((shore&(1<<Array.IndexOf(ids,rule.predator)))!=0&&(shore&(1<<Array.IndexOf(ids,rule.prey)))!=0)return false;return true;}
                 if(population.RequiresSupervision){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);return population.supervision.IsSafe(present);}
+                if(population.guardedCargoRules!=null&&population.guardedCargoRules.Length>0)
+                {
+                    var occupants=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)occupants.Add(ids[i]);
+                    if(GuardedCargoRule.Failure(population.guardedCargoRules,occupants)!=null)return false;
+                }
                 if(population.weightCapacityKg>0||population.noBankRestrictions)return true;
                 int m=0,c=0;
                 for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)

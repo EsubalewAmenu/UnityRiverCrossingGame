@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level27_GuardedTreasure
   capacity: 2
   potionRule:
     containerIds: []
@@ -35,6 +35,7 @@ MonoBehaviour:
     escortIds:
     - H1
     explanation: Only H1, the key holder, can accompany the trunk.
+  guardedCargoRules: []
   ruleText:
   - A wife cannot stay with another husband unless her own is present.
   - All husbands and W1 (the sailor) can row. W2 and W3 cannot.

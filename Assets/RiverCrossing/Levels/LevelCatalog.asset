@@ -148,3 +148,8 @@ MonoBehaviour:
     minimumScore: 17
     title: Three Couples & the Trunk
     sceneName: Level26_ThreeCouplesAgain
+  - number: 27
+    scoreInMinutes: 0
+    minimumScore: 9
+    title: The Guarded Treasure
+    sceneName: Level27_GuardedTreasure

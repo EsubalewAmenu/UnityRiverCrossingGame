@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: GuardedTreasure
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 27
+  completionId: Level28
+  displayTitle: THE GUARDED TREASURE
+  objective: Bring all three guards and all three bags of gold across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 'BOAT: 2 SEATS - EACH BAG USES 1'
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules:
+  - cargoId: Gold1
+    ownerId: G1
+    thiefIds:
+    - G2
+    - G3
+  - cargoId: Gold2
+    ownerId: G2
+    thiefIds:
+    - G3
+  - cargoId: Gold3
+    ownerId: G3
+    thiefIds:
+    - G2
+  ruleText:
+  - G1 owns Gold1, G2 owns Gold2, and G3 owns Gold3.
+  - G2 and G3 steal other gold on their bank if its owner is absent.
+  - G1, the honest Captain, never steals - but cannot stop theft.
+  - Only guards row. Gold without any guards is safe.
+  helpText:
+  - Matching colors identify each guard and their gold.
+  - The Captain can safely wait with another guard's gold, but cannot protect it
+    from G2 or G3.
+  completionText: All three guards and every bag of gold arrived safely.
+  counterLabel: GUARDS / GOLD
+  hintNudge: Use the honest Captain to move gold, then plan which guard returns.
+  failureAdvice: Only a bag's rightful owner prevents theft. The Captain never steals,
+    but does not stop other guards.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: G1
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5342385260718916137, guid: 2323c468277abcb4e9e888239f50aea6, type: 3}
+  - id: G2
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5342385260718916137, guid: 2323c468277abcb4e9e888239f50aea6, type: 3}
+  - id: G3
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5342385260718916137, guid: 2323c468277abcb4e9e888239f50aea6, type: 3}
+  - id: Gold1
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6675160095452538579, guid: 4c5aec6162e720349b5b593d7a2b0442, type: 3}
+  - id: Gold2
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6675160095452538579, guid: 4c5aec6162e720349b5b593d7a2b0442, type: 3}
+  - id: Gold3
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6675160095452538579, guid: 4c5aec6162e720349b5b593d7a2b0442, type: 3}

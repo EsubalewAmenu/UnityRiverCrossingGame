@@ -18,6 +18,7 @@ namespace RiverCrossing.Levels
         private readonly bool noBankRestrictions;
         private readonly string outnumberingFailure;
         private readonly CargoEscortRule[] cargoEscortRules;
+        private readonly GuardedCargoRule[] guardedCargoRules;
         public string CrewRestriction=>CargoEscortRule.Restriction(cargoEscortRules,aboard);
         private readonly SupervisionRule supervision;
         private readonly string fixedRowerId;
@@ -47,10 +48,10 @@ namespace RiverCrossing.Levels
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&CrewRestriction==null&&(Potion==null||Potion.CanDrain(Aboard))&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null,PotionRule potionRule=null)
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null,PotionRule potionRule=null,GuardedCargoRule[] guardedCargoRules=null)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
-            if(maxTrips<0)throw new ArgumentOutOfRangeException(nameof(maxTrips));MaxTrips=maxTrips;this.cargoEscortRules=cargoEscortRules;
+            if(maxTrips<0)throw new ArgumentOutOfRangeException(nameof(maxTrips));MaxTrips=maxTrips;this.cargoEscortRules=cargoEscortRules;this.guardedCargoRules=guardedCargoRules;
             roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;this.supervision=supervision;this.fixedRowerId=fixedRowerId;this.unattendedRules=unattendedRules;
             this.nonRowers=nonRowers==null?new HashSet<string>():new HashSet<string>(nonRowers);this.noBankRestrictions=noBankRestrictions;this.outnumberingFailure=outnumberingFailure;
             this.spouses=spouses==null?null:new Dictionary<string,string>(spouses);
@@ -110,6 +111,12 @@ namespace RiverCrossing.Levels
             {
                 var present=new List<string>();foreach(var pair in banks)if(pair.Value==bank&&(!excludeAboard||!aboard.Contains(pair.Key)))present.Add(pair.Key);
                 return supervision.IsSafe(present)?null:(bank==RiverBank.Left?"Left":"Right")+" bank: "+SupervisionFailure;
+            }
+            if(guardedCargoRules!=null&&guardedCargoRules.Length>0)
+            {
+                var occupants=new List<string>();foreach(var pair in banks)if(pair.Value==bank&&(!excludeAboard||!aboard.Contains(pair.Key)))occupants.Add(pair.Key);
+                var theft=GuardedCargoRule.Failure(guardedCargoRules,occupants);
+                if(theft!=null)return (bank==RiverBank.Left?"Left":"Right")+" bank: "+theft;
             }
             if(weights!=null||noBankRestrictions)return null;
             if(spouses!=null)
