@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 namespace RiverCrossing.Levels
@@ -20,7 +20,10 @@ namespace RiverCrossing.Levels
             if(level is PopulationCrossingController population)
             {
                 int mask=0;for(int i=0;i<population.Puzzle.people.Length;i++)if(population.Session.BankOf(population.Puzzle.people[i].id)==RiverBank.Right)mask|=1<<i;
-                return Solve(population.Puzzle,mask,(int)population.Session.BoatBank);
+                var advice=Solve(population.Puzzle,mask,(int)population.Session.BoatBank);
+                if(population.Puzzle.maxTrips>0&&advice.remaining>population.Session.TripsRemaining)
+                    return new Advice{remaining=advice.remaining,nudge="Not enough trips remain. Undo a crossing or restart.",move="This position needs "+advice.remaining+" trips, but only "+population.Session.TripsRemaining+" remain. Undo a crossing or restart the mission."};
+                return advice;
             }
             return new Advice{nudge="Board the traveller before pressing GO.",move="Tap the traveller, then press GO."};
         }

@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: TimedMission
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 21
+  completionId: Level22
+  displayTitle: THE TIMED MISSION
+  objective: Bring all six across within 11 trips.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  maxTrips: 11
+  fixedRowerId: 
+  capacityText: 
+  outnumberingFailure: Agents outnumber Spies. The mission is compromised.
+  unattendedRules: []
+  ruleText:
+  - Carry 1 or 2 people. Everyone can row.
+  - Agents must not outnumber Spies on either bank with Spies.
+  - A bank with no Spies is safe.
+  - Finish within 11 trips, including returns. Otherwise the boat self-destructs.
+  helpText:
+  - S1-S3 are Spies; A1-A3 are enemy Agents.
+  - Tap passengers to board, then GO. Every crossing uses one trip.
+  completionText: All six are across. Self-destruct disarmed!
+  counterLabel: 
+  hintNudge: Every trip counts. Keep both banks safe and plan the return passenger.
+  failureAdvice: Finish in 11 trips and never leave Spies outnumbered. Undo a trip
+    or restart.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: S1
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 9070830244173194333, guid: d55749bd0532e00429d90dff1fb4a530, type: 3}
+  - id: S2
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4716296817833624806, guid: ed7a9220364adc6459c94fff3d25be69, type: 3}
+  - id: S3
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 9070830244173194333, guid: d55749bd0532e00429d90dff1fb4a530, type: 3}
+  - id: A1
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5549378375069131819, guid: cb2b27d7e8631ac48996f4e0c211cfd3, type: 3}
+  - id: A2
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 3801761428749289490, guid: cffc24e5699a40a42842492f1a821822, type: 3}
+  - id: A3
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 5549378375069131819, guid: cb2b27d7e8631ac48996f4e0c211cfd3, type: 3}

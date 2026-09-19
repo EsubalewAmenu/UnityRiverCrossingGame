@@ -118,3 +118,8 @@ MonoBehaviour:
     minimumScore: 9
     title: The Heavy Family
     sceneName: Level20_HeavyFamily
+  - number: 21
+    scoreInMinutes: 0
+    minimumScore: 11
+    title: The Timed Mission
+    sceneName: Level21_TimedMission

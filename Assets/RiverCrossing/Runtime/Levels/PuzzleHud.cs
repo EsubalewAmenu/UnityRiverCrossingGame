@@ -81,6 +81,7 @@ namespace RiverCrossing.Levels
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
             if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
+            if(game is PopulationCrossingController mission&&mission.Puzzle.maxTrips>0)counter.text=mission.Session.TripsRemaining+" / "+mission.Puzzle.maxTrips+" TRIPS LEFT · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS";
             cross.SetEnabled(game.CanGo); cross.text="GO  >";
             credits.text=AdService.Instance.Credits+" CREDITS / HINT / UNDO";
             bannerBackdrop.style.height=Length.Percent(100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height));
@@ -107,7 +108,7 @@ namespace RiverCrossing.Levels
         private void FocusFirst() => card.schedule.Execute(()=>card.Q<Button>()?.Focus());
         private void ShowFailure()
         {
-            terminal=true; BeginOverlay("puzzle-failed",game is BridgeController?"THE TORCH RAN OUT":"A BANK WAS LEFT UNSAFE");
+            terminal=true; BeginOverlay("puzzle-failed",game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
             Text(card,"!","failure-mark");
             Text(card,game.FailureReason,"result-copy");
             Text(card,game.FailureAdvice,"result-copy");

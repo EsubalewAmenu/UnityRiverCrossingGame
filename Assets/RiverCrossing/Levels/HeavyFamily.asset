@@ -20,8 +20,9 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level21_TimedMission
   capacity: 2
+  maxTrips: 0
   fixedRowerId: 
   capacityText: 
   outnumberingFailure: 
