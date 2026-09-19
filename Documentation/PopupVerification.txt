@@ -1,0 +1,1 @@
+PASS: rules and completion retain banner; header between controls; two-column completion fits below banner.

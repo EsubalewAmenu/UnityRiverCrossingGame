@@ -73,3 +73,4 @@ Button:active { background-color: rgb(50,119,112); }
 .completion-actions { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 .completion-actions Button { width: 46%; min-width: 0; height: 64px; min-height: 64px; margin: 6px; font-size: 18px; }
 #level-complete .reward-star { font-size: 54px; margin: 6px 0; }
+.level-heading { position: absolute; top: 0; left: 150px; right: 280px; margin: 0; }

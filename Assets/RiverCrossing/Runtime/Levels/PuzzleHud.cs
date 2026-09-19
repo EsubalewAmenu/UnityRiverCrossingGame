@@ -85,7 +85,6 @@ namespace RiverCrossing.Levels
             credits.text=AdService.Instance.Credits+" CREDITS / HINT / UNDO";
             bannerBackdrop.style.height=Length.Percent(100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height));
             undo.SetEnabled(game.CanUndo);undo.tooltip=AdService.Instance.Credits>0?"Use 1 credit to undo":"Watch an ad for 3 hint / undo credits";
-            AdService.Instance.SetBanner(true);
             if(game.Phase!=lastPhase)
             {
                 lastPhase=game.Phase;

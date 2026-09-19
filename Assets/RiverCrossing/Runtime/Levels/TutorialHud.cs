@@ -90,7 +90,6 @@ namespace RiverCrossing.Levels
             safe.style.left = Length.Percent(100 * area.xMin / Mathf.Max(1, width));
             safe.style.right = Length.Percent(100 * (width - area.xMax) / Mathf.Max(1, width));
             safe.style.top = Length.Percent(Mathf.Max(100 * (height - area.yMax) / Mathf.Max(1, height),100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height)));
-            AdService.Instance.SetBanner(true);
             bannerBackdrop.style.height=Length.Percent(100*AdService.Instance.BannerReservedPixels/Mathf.Max(1,Screen.height));
             safe.style.bottom = Length.Percent(100 * area.yMin / Mathf.Max(1, height));
             fill.style.width = Length.Percent(game.Progress * 100);
