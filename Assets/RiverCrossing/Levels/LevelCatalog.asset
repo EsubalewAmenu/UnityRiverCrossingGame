@@ -133,3 +133,8 @@ MonoBehaviour:
     minimumScore: 5
     title: The Two Rafts
     sceneName: Level23_TwoRafts
+  - number: 24
+    scoreInMinutes: 0
+    minimumScore: 15
+    title: The Vampire Hunters
+    sceneName: Level24_VampireHunters

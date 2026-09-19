@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: VampireHunters
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 24
+  completionId: Level25
+  displayTitle: VAMPIRE HUNTERS
+  objective: Bring everyone and the sealed relic across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 'BOAT: 2 SEATS (RELIC USES 1)'
+  outnumberingFailure: Vampires outnumber Hunters and turn them into Vampires.
+  unattendedRules: []
+  cargoEscortRules:
+  - cargoId: Relic
+    escortIds:
+    - H1
+    - H2
+    - H3
+    explanation: The relic must cross with a Hunter.
+  ruleText:
+  - Vampires must not outnumber Hunters on banks with Hunters.
+  - Only Hunters and the Master Vampire (MV) can row.
+  - The relic takes one seat and must cross with a Hunter.
+  - Cargo does not count as either faction. Vampire-only banks are safe.
+  helpText:
+  - H1-H3 are Hunters; MV is the Master Vampire; V1-V2 cannot row.
+  - The relic is safe on either bank, but only a Hunter can carry it across.
+  completionText: Everyone and the sealed relic are safely across.
+  counterLabel: PEOPLE / CARGO
+  hintNudge: Keep both banks safe, and reserve a Hunter to ferry the relic.
+  failureAdvice: Keep Hunters from being outnumbered. The Master Vampire can row,
+    but cannot carry the relic.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: H1
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 726899418213105317, guid: 0483c0215e5b2794fac94ec4c646b73d, type: 3}
+  - id: H2
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 903366221006280436, guid: deab48e4a4b499d4b83320284287c03c, type: 3}
+  - id: H3
+    role: 0
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 726899418213105317, guid: 0483c0215e5b2794fac94ec4c646b73d, type: 3}
+  - id: MV
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 6533615912553041495, guid: d7f3ac33d45ba884cb2af92381931dac, type: 3}
+  - id: V1
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 6997369390301027519, guid: 9ad25b4e5d4401e44b7d545f52b406dd, type: 3}
+  - id: V2
+    role: 1
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 3090920663652052259, guid: b2673447e6b80be4594dc05f535c72f5, type: 3}
+  - id: Relic
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 7054911751075384531, guid: 390af9f849af5354b9fe6f2988564ab4, type: 3}

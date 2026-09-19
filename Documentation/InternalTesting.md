@@ -1,4 +1,24 @@
-# First internal test
+# Internal and closed testing
+
+## Current release — 2026-09-19
+
+- Version: **1.1.0 (version code 2)**, Levels 0–24.
+- Internal: published and verified **Available to internal testers**.
+- Closed Alpha: submitted; Play shows **Changes in review**, with automated quick checks still running at submission. Closed availability depends on approval.
+- Both tracks use the existing **hermaapps** email list (4 members).
+- Ads: configured production AdMob units, not test units.
+- Bundle: `work/release/RiverCrossing-1.1.0-internal.aab`.
+- SHA-256: `0D91C7E5F5E75740D27402E17890AD89DF95DF173E7256D4AA1CB6089F481708`.
+- Signed non-development arm64 build; minimum API 25, target API 36; landscape orientation.
+- Build completed with zero errors. Native debug symbols uploaded. Java minification is disabled, so no R8 mapping file is produced.
+- Internal opt-in: https://play.google.com/apps/internaltest/4701440052121941472
+- Closed opt-in (after approval): https://play.google.com/apps/testing/com.herma.rivercrossinggame
+
+The English store listing, Puzzle category, icon, feature graphic and gameplay screenshots were supplied for closed review. Existing app-content declarations and country selection were retained. Production was not released.
+
+The release builder now respects the version configured in Player Settings and derives the bundle filename from it. Increment Android version code for each future upload.
+
+## Historical first internal test
 
 - App: River Crossing
 - Package: com.herma.rivercrossinggame

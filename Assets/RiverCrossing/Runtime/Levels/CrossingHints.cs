@@ -54,7 +54,7 @@ namespace RiverCrossing.Levels
                         if(!PopulationCrossingSession.IsProtectedRole(person.role)||(shore&(1<<Array.IndexOf(ids,person.spouseId)))!=0)continue;
                         for(int j=0;j<ids.Length;j++)if((shore&(1<<j))!=0&&PopulationCrossingSession.IsSupervisorRole(population.people[j].role))return false;
                     }
-                    else if(person.role==FerryRole.Missionary)m++;else c++;
+                    else if(person.role==FerryRole.Missionary)m++;else if(person.role!=FerryRole.Cargo)c++;
                 }
                 return population.jealousCouples||m==0||m>=c;
             }
@@ -81,6 +81,7 @@ namespace RiverCrossing.Levels
                         if(weight>population.weightCapacityKg)continue;
                     }
                     if(population!=null&&population.RequiresSupervision&&population.supervision.checkBoat){var aboard=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)aboard.Add(ids[i]);if(!population.supervision.IsSafe(aboard))continue;}
+                    if(population!=null&&population.cargoEscortRules!=null&&population.cargoEscortRules.Length>0){var passengers=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)passengers.Add(ids[i]);if(CargoEscortRule.Restriction(population.cargoEscortRules,passengers)!=null)continue;}
                     int left=(all^node.mask)&~crew,right=node.mask&~crew;
                     if(!Safe(left)||!Safe(right))continue;
                     int next=node.bank==0?node.mask|crew:node.mask&~crew;

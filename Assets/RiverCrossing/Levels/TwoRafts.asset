@@ -20,13 +20,14 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level24_VampireHunters
   capacity: 2
   maxTrips: 0
   fixedRowerId: 
   capacityText: 'TWO RAFTS: 1 PERSON EACH'
   outnumberingFailure: 
   unattendedRules: []
+  cargoEscortRules: []
   ruleText:
   - The tied rafts always move together.
   - Send 1 or 2 people, with one person on each occupied raft.

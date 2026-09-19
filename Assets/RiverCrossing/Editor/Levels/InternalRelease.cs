@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -21,7 +21,6 @@ namespace RiverCrossing.Editor.Levels
             importer.textureCompression=TextureImporterCompression.Uncompressed;importer.mipmapEnabled=false;importer.SaveAndReimport();
             var icon=AssetDatabase.LoadAssetAtPath<Texture2D>(iconPath);
             PlayerSettings.productName="River Crossing";PlayerSettings.companyName="Herma";
-            PlayerSettings.bundleVersion="1.0.0";PlayerSettings.Android.bundleVersionCode=1;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"com.herma.rivercrossinggame");
             PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown,new[]{icon});
             var sizes=PlayerSettings.GetIconSizesForTargetGroup(BuildTargetGroup.Android);
@@ -46,7 +45,8 @@ namespace RiverCrossing.Editor.Levels
             if(!File.Exists(key)||!File.Exists(passwordPath))throw new InvalidOperationException("Local upload signing key is missing.");
             var ads=Resources.Load<RiverCrossing.Ads.AdSettings>("AdSettings");
             // Ad mode follows AdSettings; AdsBuild validates the production IDs.
-            File.WriteAllText(Folder+"build.txt","RUNNING");
+            Directory.CreateDirectory(Folder);
+            File.WriteAllText(Folder+"build.txt","RUNNING "+PlayerSettings.bundleVersion+" ("+PlayerSettings.Android.bundleVersionCode+")");
             bool oldBundle=EditorUserBuildSettings.buildAppBundle;
             PlayerSettings.Android.useCustomKeystore=true;PlayerSettings.Android.keystoreName=key;
             PlayerSettings.Android.keyaliasName="river-crossing-upload";
@@ -56,7 +56,7 @@ namespace RiverCrossing.Editor.Levels
             {
                 var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
                     scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray(),
-                    locationPathName=Folder+"RiverCrossing-1.0.0-internal.aab",target=BuildTarget.Android,options=BuildOptions.None});
+                    locationPathName=Folder+"RiverCrossing-"+PlayerSettings.bundleVersion+"-internal.aab",target=BuildTarget.Android,options=BuildOptions.None});
                 File.WriteAllText(Folder+"build.txt",report.summary.result+"; errors="+report.summary.totalErrors+"; duration="+report.summary.totalTime);
             }
             catch(Exception e){File.WriteAllText(Folder+"build.txt","FAILED: "+e.Message);throw;}

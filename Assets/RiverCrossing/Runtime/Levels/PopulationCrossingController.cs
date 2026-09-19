@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 namespace RiverCrossing.Levels
 {
@@ -50,7 +50,8 @@ namespace RiverCrossing.Levels
             if(Paused||leaving||LandscapeOnly.Blocked||Animation!=FerryAnimation.Idle) return;
             if(Session.IsFixedRower(id)){hud.ShowFeedback("The zookeeper stays in the boat.");return;}
             if(!Session.Toggle(id)) { hud.ShowFeedback(Session.WouldExceedWeight(id)?"That would exceed "+Puzzle.weightCapacityKg+" kg. Unload someone first.":Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
-            if(!Session.HasRower&&Session.Aboard.Count>0)hud.ShowFeedback("A skilled rower must join the passenger before GO.");
+            if(Session.CrewRestriction!=null)hud.ShowFeedback(Session.CrewRestriction);
+            else if(!Session.HasRower&&Session.Aboard.Count>0)hud.ShowFeedback("A skilled rower must join the passenger before GO.");
             changed=id;
             for(int i=0;i<people.Length;i++)
             {

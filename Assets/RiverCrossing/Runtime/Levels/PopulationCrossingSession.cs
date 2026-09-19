@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace RiverCrossing.Levels
 {
-    public enum FerryRole { Missionary, Cannibal, Husband, Wife, Family, Knight, Squire }
+    public enum FerryRole { Missionary, Cannibal, Husband, Wife, Family, Knight, Squire, Cargo }
     /// <summary>Two-group ferry state. Loading is reversible; safety is checked on departure and arrival.</summary>
     public sealed class PopulationCrossingSession
     {
@@ -17,6 +17,8 @@ namespace RiverCrossing.Levels
         private readonly HashSet<string> nonRowers;
         private readonly bool noBankRestrictions;
         private readonly string outnumberingFailure;
+        private readonly CargoEscortRule[] cargoEscortRules;
+        public string CrewRestriction=>CargoEscortRule.Restriction(cargoEscortRules,aboard);
         private readonly SupervisionRule supervision;
         private readonly string fixedRowerId;
         private readonly UnattendedRule[] unattendedRules;
@@ -42,11 +44,11 @@ namespace RiverCrossing.Levels
         public int PassengerCount => banks.Count;
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
-        public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0)
+        public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&CrewRestriction==null&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
-            if(maxTrips<0)throw new ArgumentOutOfRangeException(nameof(maxTrips));MaxTrips=maxTrips;
+            if(maxTrips<0)throw new ArgumentOutOfRangeException(nameof(maxTrips));MaxTrips=maxTrips;this.cargoEscortRules=cargoEscortRules;
             roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;this.supervision=supervision;this.fixedRowerId=fixedRowerId;this.unattendedRules=unattendedRules;
             this.nonRowers=nonRowers==null?new HashSet<string>():new HashSet<string>(nonRowers);this.noBankRestrictions=noBankRestrictions;this.outnumberingFailure=outnumberingFailure;
             this.spouses=spouses==null?null:new Dictionary<string,string>(spouses);
@@ -120,7 +122,7 @@ namespace RiverCrossing.Levels
             foreach(var pair in banks)
             {
                 if(pair.Value!=bank||(excludeAboard&&aboard.Contains(pair.Key))) continue;
-                if(roles[pair.Key]==FerryRole.Missionary) missionaries++; else cannibals++;
+                if(roles[pair.Key]==FerryRole.Missionary) missionaries++; else if(roles[pair.Key]!=FerryRole.Cargo)cannibals++;
             }
             return missionaries>0&&cannibals>missionaries?
                 (bank==RiverBank.Left?"Left":"Right")+" bank: "+(string.IsNullOrEmpty(outnumberingFailure)?cannibals+" cannibals outnumber "+missionaries+" missionaries.":outnumberingFailure):null;
