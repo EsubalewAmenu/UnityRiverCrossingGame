@@ -183,3 +183,8 @@ MonoBehaviour:
     minimumScore: 7
     title: The Unstable Isotope
     sceneName: Level33_UnstableIsotope
+  - number: 34
+    scoreInMinutes: 0
+    minimumScore: 9
+    title: The One-Way Raft
+    sceneName: Level34_OneWayRaft
