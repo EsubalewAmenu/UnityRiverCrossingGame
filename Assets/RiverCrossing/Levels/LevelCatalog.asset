@@ -168,3 +168,8 @@ MonoBehaviour:
     minimumScore: 17
     title: The Ultimate Torch Problem
     sceneName: Level30_UltimateTorch
+  - number: 31
+    scoreInMinutes: 0
+    minimumScore: 11
+    title: The Five Couples
+    sceneName: Level31_FiveCouples

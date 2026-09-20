@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 6
   disembarkingDuration: 1.4
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level31_FiveCouples
   crossingTimes: 0100000002000000070000000a000000
   batteryMinutes: 31
   dualTorches: 1
