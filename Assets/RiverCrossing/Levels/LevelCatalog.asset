@@ -178,3 +178,8 @@ MonoBehaviour:
     minimumScore: 11
     title: The Three-Way Feud
     sceneName: Level32_ThreeWayFeud
+  - number: 33
+    scoreInMinutes: 0
+    minimumScore: 7
+    title: The Unstable Isotope
+    sceneName: Level33_UnstableIsotope

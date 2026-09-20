@@ -121,6 +121,7 @@ namespace RiverCrossing.Levels
                 for(int i=0;i<2;i++){buttons[i].text=(torches.Lit==i?"LIGHTING ":"LIGHT ")+"T"+(i+1)+" - "+torches.Life(i)+"m ("+(torches.Bank(i)==0?"L":"R")+")";buttons[i].SetEnabled(game.Phase==PuzzlePhase.Ready&&torches.Bank(i)==session.TorchBank&&torches.Life(i)>0);buttons[i].EnableInClassList("drain-selected",torches.Lit==i);}
                 carrySpare.text=torches.CarryBoth?"SPARE: CARRYING":"SPARE: LEAVE";carrySpare.SetEnabled(game.Phase==PuzzlePhase.Ready&&torches.Bank(0)==session.TorchBank&&torches.Bank(1)==session.TorchBank);carrySpare.EnableInClassList("drain-selected",torches.CarryBoth);
             }
+            if(game is PopulationCrossingController isotope&&isotope.Session.Isotope!=null){var state=isotope.Session.Isotope;counter.text="I1: "+state.First+"/2 | I2: "+state.Second+"/2 EXPOSURE | SCI ROWS: "+state.RowsLeft+"/2 | "+game.Crossings+" TRIPS";}
             if(game is PopulationCrossingController mission&&mission.Puzzle.maxTrips>0)counter.text=mission.Session.TripsRemaining+" / "+mission.Puzzle.maxTrips+" TRIPS LEFT · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS";
             if(game is PopulationCrossingController potions&&potions.Session.Potion!=null)
             {

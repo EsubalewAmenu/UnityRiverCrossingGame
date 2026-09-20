@@ -27,16 +27,17 @@ namespace RiverCrossing.Levels
         private readonly UnattendedRule[] unattendedRules;
         public bool IsFixedRower(string id)=>!string.IsNullOrEmpty(fixedRowerId)&&id==fixedRowerId;
         private void KeepRower(){if(!string.IsNullOrEmpty(fixedRowerId)&&!aboard.Contains(fixedRowerId))aboard.Insert(0,fixedRowerId); }
-        public bool CanRow(string id)=>roles.ContainsKey(id)&&!nonRowers.Contains(id);
+        public bool CanRow(string id)=>roles.ContainsKey(id)&&!nonRowers.Contains(id)&&(Isotope==null||id!=Isotope.Rule.scientistId||Isotope.RowsLeft>0);
         public bool HasRower { get {foreach(string id in aboard)if(CanRow(id))return true;return false;} }
         private readonly Dictionary<string,string> spouses;
         private readonly Dictionary<string,int> weights;
         public PotionCargo Potion { get; }
+        public IsotopeState Isotope {get;private set;}
         public bool SelectDrain(string id)=>Phase==PuzzlePhase.Ready&&Potion!=null&&Potion.Select(id,Aboard);
         public int WeightCapacityKg { get; }
         public int AboardWeightKg { get {int sum=0;if(weights!=null)foreach(string id in aboard)sum+=weights[id];return sum;} }
         public bool WouldExceedWeight(string id)=>weights!=null&&weights.ContainsKey(id)&&!aboard.Contains(id)&&AboardWeightKg+weights[id]>WeightCapacityKg;
-        private sealed class Snapshot { public Dictionary<string,RiverBank> banks; public RiverBank boat; public int crossings; public Dictionary<string,double> potion; }
+        private sealed class Snapshot { public Dictionary<string,RiverBank> banks; public RiverBank boat; public int crossings; public Dictionary<string,double> potion; public IsotopeState isotope; }
         public PuzzlePhase Phase { get; private set; }
         public RiverBank BoatBank { get; private set; }
         public int Capacity { get; }
@@ -50,11 +51,11 @@ namespace RiverCrossing.Levels
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&CrewRestriction==null&&(Potion==null||Potion.CanDrain(Aboard))&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null,PotionRule potionRule=null,GuardedCargoRule[] guardedCargoRules=null,ElementalWardRule elementalWard=null,ClanFeudRule clanFeud=null)
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null,PotionRule potionRule=null,GuardedCargoRule[] guardedCargoRules=null,ElementalWardRule elementalWard=null,ClanFeudRule clanFeud=null,IsotopeRule isotopeRule=null)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
             if(maxTrips<0)throw new ArgumentOutOfRangeException(nameof(maxTrips));MaxTrips=maxTrips;this.cargoEscortRules=cargoEscortRules;this.guardedCargoRules=guardedCargoRules;
-            Ward=elementalWard;Feud=clanFeud;
+            Ward=elementalWard;Feud=clanFeud;Isotope=isotopeRule==null?null:new IsotopeState(isotopeRule);
             roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;this.supervision=supervision;this.fixedRowerId=fixedRowerId;this.unattendedRules=unattendedRules;
             this.nonRowers=nonRowers==null?new HashSet<string>():new HashSet<string>(nonRowers);this.noBankRestrictions=noBankRestrictions;this.outnumberingFailure=outnumberingFailure;
             this.spouses=spouses==null?null:new Dictionary<string,string>(spouses);
@@ -83,12 +84,13 @@ namespace RiverCrossing.Levels
             if(Ward!=null){var proposed=new List<string>(aboard){id};if(Ward.CrewRestriction(proposed)!=null)return false;}
             aboard.Add(id);
             if(aboard.Count>1&&!CanRow(aboard[0])&&CanRow(id)){aboard.Remove(id);aboard.Insert(0,id);}
+            if(Isotope!=null&&aboard.Contains(Isotope.Rule.assistantId)){aboard.Remove(Isotope.Rule.assistantId);aboard.Insert(0,Isotope.Rule.assistantId);}
             return true;
         }
         public bool BeginTrip()
         {
             if(!CanGo) return false;
-            history.Push(new Snapshot{banks=new Dictionary<string,RiverBank>(banks),boat=BoatBank,crossings=Crossings,potion=Potion?.Snapshot()});
+            history.Push(new Snapshot{banks=new Dictionary<string,RiverBank>(banks),boat=BoatBank,crossings=Crossings,potion=Potion?.Snapshot(),isotope=Isotope?.Copy()});
             Potion?.Drain();
             departureFailure=supervision!=null&&supervision.checkBoat&&!supervision.IsSafe(aboard)?"Boat: "+SupervisionFailure:UnsafeBank(RiverBank.Left,true)??UnsafeBank(RiverBank.Right,true);
             Phase=PuzzlePhase.Travelling; return true;
@@ -98,8 +100,9 @@ namespace RiverCrossing.Levels
             if(Phase!=PuzzlePhase.Travelling) return false;
             BoatBank=BoatBank==RiverBank.Left?RiverBank.Right:RiverBank.Left;
             foreach(string id in aboard) banks[id]=BoatBank;
+            string radiation=null;if(Isotope!=null){var humans=new List<string>();foreach(var p in roles)if(p.Value!=FerryRole.Cargo)humans.Add(p.Key);radiation=Isotope.Arrive(BankOf,aboard,humans);}
             aboard.Clear(); Crossings++;
-            FailureReason=departureFailure??UnsafeBank(RiverBank.Left,false)??UnsafeBank(RiverBank.Right,false);
+            FailureReason=radiation??departureFailure??UnsafeBank(RiverBank.Left,false)??UnsafeBank(RiverBank.Right,false);
             if(FailureReason==null&&Potion!=null&&Potion.Total<Potion.Rule.requiredPower)FailureReason="Too much potion power was lost. At least "+Potion.Rule.requiredPower+" full containers are needed.";
             Potion?.ClearSelection();
             TimerExpired=FailureReason==null&&DeliveredCount<PassengerCount&&MaxTrips>0&&Crossings>=MaxTrips;
@@ -110,6 +113,7 @@ namespace RiverCrossing.Levels
         private string SupervisionFailure=>string.IsNullOrEmpty(supervision.failureExplanation)?"A needs the Adult when other children are present.":supervision.failureExplanation;
         private string UnsafeBank(RiverBank bank,bool excludeAboard)
         {
+            if(Isotope!=null)return null;
             if(Feud!=null){var present=new List<string>();foreach(var p in banks)if(p.Value==bank&&(!excludeAboard||!aboard.Contains(p.Key)))present.Add(p.Key);var failure=Feud.Failure(present);return failure==null?null:(bank==RiverBank.Left?"Left":"Right")+" bank: "+failure;}
             if(Ward!=null){var present=new List<string>();foreach(var p in banks)if(p.Value==bank&&(!excludeAboard||!aboard.Contains(p.Key)))present.Add(p.Key);var failure=Ward.Failure(present);if(failure!=null)return (bank==RiverBank.Left?"Left":"Right")+" bank: "+failure;}
 
@@ -151,13 +155,13 @@ namespace RiverCrossing.Levels
         {
             if(!CanUndo) return false;
             var previous=history.Pop(); foreach(var pair in previous.banks) banks[pair.Key]=pair.Value;
-            if(Potion!=null)Potion.Restore(previous.potion);
+            if(Potion!=null)Potion.Restore(previous.potion);if(Isotope!=null)Isotope=previous.isotope.Copy();
             BoatBank=previous.boat; Crossings=previous.crossings; aboard.Clear(); Phase=PuzzlePhase.Ready; FailureReason=departureFailure=null;TimerExpired=false;KeepRower(); return true;
         }
         public void Reset()
         {
             foreach(string id in new List<string>(banks.Keys)) banks[id]=RiverBank.Left;
-            Potion?.Reset();
+            Potion?.Reset();if(Isotope!=null)Isotope=new IsotopeState(Isotope.Rule);
             BoatBank=RiverBank.Left; Crossings=0; Phase=PuzzlePhase.Ready; aboard.Clear(); history.Clear(); FailureReason=departureFailure=null;TimerExpired=false;KeepRower();
         }
     }

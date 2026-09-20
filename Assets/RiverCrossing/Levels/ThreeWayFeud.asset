@@ -20,11 +20,15 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level33_UnstableIsotope
   capacity: 2
   potionRule:
     containerIds: []
     requiredPower: 2
+  isotopeRule:
+    scientistId:
+    assistantId:
+    containerIds: []
   clanFeud:
     mediatorId: M
     clanA:
