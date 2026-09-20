@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 6
   disembarkingDuration: 1.4
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level36_TieredRowing
   crossingTimes: 0100000001000000010000000100000001000000
   batteryMinutes: 17
   dualTorches: 0

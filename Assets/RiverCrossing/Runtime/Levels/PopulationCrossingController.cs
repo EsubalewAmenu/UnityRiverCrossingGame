@@ -52,7 +52,7 @@ namespace RiverCrossing.Levels
             if(!Session.Toggle(id)) { hud.ShowFeedback(Puzzle.HasElementalWard&&Session.BankOf(id)==Session.BoatBank?"Carry one elemental, plus the totem in its own slot.":Session.WouldExceedWeight(id)?"That would exceed "+Puzzle.weightCapacityKg+" kg. Unload someone first.":Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
             if(Session.CrewRestriction!=null)hud.ShowFeedback(Session.CrewRestriction);
             else if(!Session.HasRower&&Session.Aboard.Count>0)hud.ShowFeedback("A skilled rower must join the passenger before GO.");
-            if(Session.ShiftingRaft!=null&&Session.CrewRestriction==null)hud.ClearFeedback();
+            if((Session.ShiftingRaft!=null||Session.Tiered!=null)&&Session.CrewRestriction==null)hud.ClearFeedback();
             changed=id;
             for(int i=0;i<people.Length;i++)
             {

@@ -193,3 +193,8 @@ MonoBehaviour:
     minimumScore: 9
     title: The Weight-Sensitive Bridge
     sceneName: Level35_WeightBridge
+  - number: 36
+    scoreInMinutes: 0
+    minimumScore: 5
+    title: Tiered Rowing
+    sceneName: Level36_TieredRowing
