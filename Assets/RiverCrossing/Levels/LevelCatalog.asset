@@ -208,3 +208,8 @@ MonoBehaviour:
     minimumScore: 8
     title: Two Boats
     sceneName: Level38_TwoBoats
+  - number: 39
+    scoreInMinutes: 0
+    minimumScore: 5
+    title: The Magnetic Personalities
+    sceneName: Level39_MagneticPersonalities

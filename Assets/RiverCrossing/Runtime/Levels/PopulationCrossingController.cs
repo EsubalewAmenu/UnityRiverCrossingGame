@@ -52,7 +52,7 @@ namespace RiverCrossing.Levels
             if(!Session.Toggle(id)) { hud.ShowFeedback(Puzzle.HasElementalWard&&Session.BankOf(id)==Session.BoatBank?"Carry one elemental, plus the totem in its own slot.":Session.WouldExceedWeight(id)?"That would exceed "+Puzzle.weightCapacityKg+" kg. Unload someone first.":Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
             if(Session.CrewRestriction!=null)hud.ShowFeedback(Session.CrewRestriction);
             else if(!Session.HasRower&&Session.Aboard.Count>0)hud.ShowFeedback("A skilled rower must join the passenger before GO.");
-            if((Session.ShiftingRaft!=null||Session.Tiered!=null)&&Session.CrewRestriction==null||Session.HungryCrew!=null&&Session.CanGo)hud.ClearFeedback();
+            if((Session.ShiftingRaft!=null||Session.Tiered!=null)&&Session.CrewRestriction==null||(Session.HungryCrew!=null||Session.Magnetic)&&Session.CanGo)hud.ClearFeedback();
             changed=id;
             for(int i=0;i<people.Length;i++)
             {
@@ -89,7 +89,7 @@ namespace RiverCrossing.Levels
             }
             else if(Animation==FerryAnimation.Rowing)
             {
-                float t=Mathf.Clamp01(elapsed/definition.crossingDuration); boat.MoveBetween(Mooring(departure),Mooring(destination),t);
+                float t=Mathf.Clamp01(elapsed/(definition.crossingDuration*(Session.Magnetic&&Session.Aboard.Count==1?2:1))); boat.MoveBetween(Mooring(departure),Mooring(destination),t);
                 if(t>=1)
                 {
                     for(int i=0;i<people.Length;i++) if(Session.IsAboard(people[i].id)&&!Session.IsFixedRower(people[i].id)) { people[i].transform.SetParent(null,true); starts[i]=people[i].transform.position; }

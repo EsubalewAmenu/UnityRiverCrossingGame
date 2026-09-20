@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level39_MagneticPersonalities
   weights: 5a00000046000000320000001e000000
   capacities: 0200000001000000
   weightLimits: 6400000046000000

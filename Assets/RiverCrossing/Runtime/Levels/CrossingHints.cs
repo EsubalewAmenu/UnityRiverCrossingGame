@@ -21,6 +21,7 @@ namespace RiverCrossing.Levels
             }
             if(level is PopulationCrossingController population)
             {
+                if(population.Session.Magnetic)return MagneticRules.Hint(population.Session);
                 if(population.Session.Tiered!=null)return TieredRowingState.Hint(population.Puzzle,population.Session);
                 if(population.Session.ShiftingRaft!=null)return ShiftingRaftState.Hint(population.Puzzle,population.Session);
                 if(population.Session.Isotope!=null)return IsotopeState.Hint(population.Puzzle,population.Session);
@@ -33,7 +34,7 @@ namespace RiverCrossing.Levels
             }
             return new Advice{nudge="Board the traveller before pressing GO.",move="Tap the traveller, then press GO."};
         }
-        public static int Minimum(CrossingLevelDefinition definition)=>definition is TwoBoatsDefinition two?new TwoBoatsSession(two).Hint().remaining:definition is PopulationLevelDefinition tiered&&tiered.HasTieredRowing?TieredRowingState.Hint(tiered,tiered.CreateSession()).remaining:definition is PopulationLevelDefinition shifting&&shifting.shiftingRaft?ShiftingRaftState.Hint(shifting,shifting.CreateSession()).remaining:definition is PopulationLevelDefinition isotope&&isotope.HasIsotope?IsotopeState.Hint(isotope,isotope.CreateSession()).remaining:definition is IslandDefinition?new IslandSession().Hint().remaining:definition is PopulationLevelDefinition potion&&potion.HasPotionRule?PotionHints.Solve(potion,potion.CreateSession()).remaining:definition is BridgeDefinition bridgeDefinition?(bridgeDefinition.dualTorches?new DualTorchState().Plan(0,0,bridgeDefinition.crossingTimes).minutes:BridgeSession.Plan(0,0,bridgeDefinition.crossingTimes,bridgeDefinition.weights,bridgeDefinition.weightCapacityKg).minutes):definition.levelNumber==0?1:Solve(definition,0,0).remaining;
+        public static int Minimum(CrossingLevelDefinition definition)=>definition is PopulationLevelDefinition magnetic&&magnetic.magnetic?5:definition is TwoBoatsDefinition two?new TwoBoatsSession(two).Hint().remaining:definition is PopulationLevelDefinition tiered&&tiered.HasTieredRowing?TieredRowingState.Hint(tiered,tiered.CreateSession()).remaining:definition is PopulationLevelDefinition shifting&&shifting.shiftingRaft?ShiftingRaftState.Hint(shifting,shifting.CreateSession()).remaining:definition is PopulationLevelDefinition isotope&&isotope.HasIsotope?IsotopeState.Hint(isotope,isotope.CreateSession()).remaining:definition is IslandDefinition?new IslandSession().Hint().remaining:definition is PopulationLevelDefinition potion&&potion.HasPotionRule?PotionHints.Solve(potion,potion.CreateSession()).remaining:definition is BridgeDefinition bridgeDefinition?(bridgeDefinition.dualTorches?new DualTorchState().Plan(0,0,bridgeDefinition.crossingTimes).minutes:BridgeSession.Plan(0,0,bridgeDefinition.crossingTimes,bridgeDefinition.weights,bridgeDefinition.weightCapacityKg).minutes):definition.levelNumber==0?1:Solve(definition,0,0).remaining;
         private static Advice Solve(CrossingLevelDefinition definition,int mask,int bank)
         {
             var original=definition as RiverPuzzleDefinition; var population=definition as PopulationLevelDefinition;
