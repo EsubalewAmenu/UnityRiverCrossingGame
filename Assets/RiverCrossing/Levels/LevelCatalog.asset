@@ -198,3 +198,8 @@ MonoBehaviour:
     minimumScore: 5
     title: Tiered Rowing
     sceneName: Level36_TieredRowing
+  - number: 37
+    scoreInMinutes: 0
+    minimumScore: 7
+    title: The Hungry Crew
+    sceneName: Level37_HungryCrew

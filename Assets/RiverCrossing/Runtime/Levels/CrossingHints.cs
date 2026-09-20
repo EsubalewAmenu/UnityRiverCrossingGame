@@ -48,6 +48,7 @@ namespace RiverCrossing.Levels
                     return true;
                 }
                 if(population.unattendedRules!=null&&population.unattendedRules.Length>0){if((shore&(1<<Array.IndexOf(ids,population.fixedRowerId)))!=0)return true;foreach(var rule in population.unattendedRules)if((shore&(1<<Array.IndexOf(ids,rule.predator)))!=0&&(shore&(1<<Array.IndexOf(ids,rule.prey)))!=0)return false;return true;}
+                if(population.HasHungryCrew){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);return population.hungryCrew.Failure(present)==null;}
                 if(population.HasClanFeud){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);return population.clanFeud.Failure(present)==null;}
                 if(population.HasElementalWard){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);if(population.elementalWard.Failure(present)!=null)return false;}
                 if(population.RequiresSupervision){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);return population.supervision.IsSafe(present);}

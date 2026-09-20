@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: HungryCrew
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 37
+  completionId: Level38
+  displayTitle: THE HUNGRY CREW
+  objective: Deliver all three sailors and all three rum casks.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  hungryCrew:
+    captainId: Captain
+    sailorIds:
+    - Captain
+    - S1
+    - S2
+    caskIds:
+    - R1
+    - R2
+    - R3
+  shiftingRaft: 0
+  tieredRowing:
+    masterId: 
+    adeptIds: []
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  isotopeRule:
+    scientistId: 
+    assistantId: 
+    containerIds: []
+  clanFeud:
+    mediatorId: 
+    clanA: []
+    clanB: []
+    clanC: []
+  elementalWard:
+    summonerId: 
+    totemId: 
+    elementalIds: []
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 'BOAT: 3 PEOPLE / CASKS'
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules: []
+  ruleText:
+  - On either bank, rum must not outnumber sailors when sailors are present.
+  - A lone ordinary sailor drinks any rum. The Captain can safely guard ONE cask
+    alone.
+  - Rum with no sailors is safe. All sailors can row; every cask uses one seat.
+  helpText:
+  - Captain wears gold; S1 and S2 are ordinary sailors. R1, R2 and R3 are rum casks.
+  - Check both banks before GO. Cargo cannot row; board at least one sailor.
+  completionText: All sailors and all rum arrived safely, with every cask intact.
+  counterLabel: 
+  hintNudge: Use Captain to guard one cask, and keep the other two sailors together
+    around rum.
+  failureAdvice: Keep casks at or below the number of sailors. Only Captain can stay
+    alone with one cask; an empty bank can hold any rum.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: Captain
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: S1
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: S2
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: R1
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 1735214060600451492, guid: be4391c316f3feb4d85d348d92139787, type: 3}
+  - id: R2
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 1735214060600451492, guid: be4391c316f3feb4d85d348d92139787, type: 3}
+  - id: R3
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 1735214060600451492, guid: be4391c316f3feb4d85d348d92139787, type: 3}

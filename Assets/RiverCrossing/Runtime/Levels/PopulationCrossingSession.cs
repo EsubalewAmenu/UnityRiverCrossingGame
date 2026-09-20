@@ -21,6 +21,7 @@ namespace RiverCrossing.Levels
         private readonly GuardedCargoRule[] guardedCargoRules;
         public ElementalWardRule Ward { get; }
         public ClanFeudRule Feud { get; }
+        public HungryCrewRule HungryCrew {get;}
         public ShiftingRaftState ShiftingRaft {get;private set;}
         public TieredRowingState Tiered {get;private set;}
         private void OrderTieredRower(){if(Tiered==null)return;string rower=Tiered.Rower(aboard);if(rower!=null){aboard.Remove(rower);aboard.Insert(0,rower);}}
@@ -54,11 +55,11 @@ namespace RiverCrossing.Levels
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&CrewRestriction==null&&(Potion==null||Potion.CanDrain(Aboard))&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null,PotionRule potionRule=null,GuardedCargoRule[] guardedCargoRules=null,ElementalWardRule elementalWard=null,ClanFeudRule clanFeud=null,IsotopeRule isotopeRule=null,bool shiftingRaft=false,TieredRowingRule tieredRowing=null)
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null,PotionRule potionRule=null,GuardedCargoRule[] guardedCargoRules=null,ElementalWardRule elementalWard=null,ClanFeudRule clanFeud=null,IsotopeRule isotopeRule=null,bool shiftingRaft=false,TieredRowingRule tieredRowing=null,HungryCrewRule hungryCrew=null)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
             if(maxTrips<0)throw new ArgumentOutOfRangeException(nameof(maxTrips));MaxTrips=maxTrips;this.cargoEscortRules=cargoEscortRules;this.guardedCargoRules=guardedCargoRules;
-            Tiered=tieredRowing==null?null:new TieredRowingState(tieredRowing);ShiftingRaft=shiftingRaft?new ShiftingRaftState():null;Ward=elementalWard;Feud=clanFeud;Isotope=isotopeRule==null?null:new IsotopeState(isotopeRule);
+            HungryCrew=hungryCrew;Tiered=tieredRowing==null?null:new TieredRowingState(tieredRowing);ShiftingRaft=shiftingRaft?new ShiftingRaftState():null;Ward=elementalWard;Feud=clanFeud;Isotope=isotopeRule==null?null:new IsotopeState(isotopeRule);
             roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;this.supervision=supervision;this.fixedRowerId=fixedRowerId;this.unattendedRules=unattendedRules;
             this.nonRowers=nonRowers==null?new HashSet<string>():new HashSet<string>(nonRowers);this.noBankRestrictions=noBankRestrictions;this.outnumberingFailure=outnumberingFailure;
             this.spouses=spouses==null?null:new Dictionary<string,string>(spouses);
@@ -117,6 +118,7 @@ namespace RiverCrossing.Levels
         private string SupervisionFailure=>string.IsNullOrEmpty(supervision.failureExplanation)?"A needs the Adult when other children are present.":supervision.failureExplanation;
         private string UnsafeBank(RiverBank bank,bool excludeAboard)
         {
+            if(HungryCrew!=null){var present=new List<string>();foreach(var p in banks)if(p.Value==bank&&(!excludeAboard||!aboard.Contains(p.Key)))present.Add(p.Key);var failure=HungryCrew.Failure(present);return failure==null?null:(bank==RiverBank.Left?"Left":"Right")+" bank: "+failure;}
             if(Isotope!=null)return null;
             if(Feud!=null){var present=new List<string>();foreach(var p in banks)if(p.Value==bank&&(!excludeAboard||!aboard.Contains(p.Key)))present.Add(p.Key);var failure=Feud.Failure(present);return failure==null?null:(bank==RiverBank.Left?"Left":"Right")+" bank: "+failure;}
             if(Ward!=null){var present=new List<string>();foreach(var p in banks)if(p.Value==bank&&(!excludeAboard||!aboard.Contains(p.Key)))present.Add(p.Key);var failure=Ward.Failure(present);if(failure!=null)return (bank==RiverBank.Left?"Left":"Right")+" bank: "+failure;}
