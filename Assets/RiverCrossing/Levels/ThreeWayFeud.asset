@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: ThreeWayFeud
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 32
+  completionId: Level33
+  displayTitle: THE THREE-WAY FEUD
+  objective: Bring all three clans and the Mediator safely across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  clanFeud:
+    mediatorId: M
+    clanA:
+    - A1
+    - A2
+    clanB:
+    - B1
+    - B2
+    clanC:
+    - C1
+    - C2
+  elementalWard:
+    summonerId: 
+    totemId: 
+    elementalIds: []
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules: []
+  ruleText:
+  - 'Without the Mediator: A fights B, B fights C, and C fights A when the attackers
+    outnumber their rivals.'
+  - Equal numbers are safe. An absent clan cannot be attacked.
+  - M protects only the bank they are on, never a bank while aboard.
+  - One or two people can cross. Everyone can row, including M.
+  helpText:
+  - Colors and labels identify Clans A, B and C. M is the neutral Mediator.
+  - Tap up to two people, then press GO. Plan which bank needs M before leaving.
+  completionText: All six clan members and the Mediator are safely across.
+  counterLabel: 
+  hintNudge: M can calm an unequal bank. Keep the other bank balanced, or leave only
+    clans that cannot fight.
+  failureAdvice: Keep the Mediator on the unsafe bank, or change the group sizes.
+    The Mediator cannot protect a bank while aboard.
+  jealousCouples: 0
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: A1
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: A2
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: B1
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: B2
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: C1
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: C2
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: M
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}

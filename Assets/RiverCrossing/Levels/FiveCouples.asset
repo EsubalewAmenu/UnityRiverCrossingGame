@@ -20,19 +20,24 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level32_ThreeWayFeud
   capacity: 3
   potionRule:
     containerIds: []
     requiredPower: 2
+  clanFeud:
+    mediatorId:
+    clanA: []
+    clanB: []
+    clanC: []
   elementalWard:
-    summonerId: 
-    totemId: 
+    summonerId:
+    totemId:
     elementalIds: []
   maxTrips: 0
-  fixedRowerId: 
-  capacityText: 
-  outnumberingFailure: 
+  fixedRowerId:
+  capacityText:
+  outnumberingFailure:
   unattendedRules: []
   cargoEscortRules: []
   guardedCargoRules: []
@@ -45,17 +50,17 @@ MonoBehaviour:
   - Tap up to three people to board or unload, then press GO.
   - Check both banks before leaving. Undo takes back a crossing.
   completionText: All five couples are safely across.
-  counterLabel: 
+  counterLabel:
   hintNudge: Use wives-only banks to regroup. Keep each wife with her own husband
     whenever another husband is present.
-  failureAdvice: 
+  failureAdvice:
   jealousCouples: 1
   noBankRestrictions: 0
   supervision:
-    supervisorId: 
-    subjectId: 
+    supervisorId:
+    subjectId:
     protectedIds: []
-    failureExplanation: 
+    failureExplanation:
     checkBoat: 0
   weightCapacityKg: 0
   people:

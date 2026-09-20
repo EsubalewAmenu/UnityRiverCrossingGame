@@ -173,3 +173,8 @@ MonoBehaviour:
     minimumScore: 11
     title: The Five Couples
     sceneName: Level31_FiveCouples
+  - number: 32
+    scoreInMinutes: 0
+    minimumScore: 11
+    title: The Three-Way Feud
+    sceneName: Level32_ThreeWayFeud
