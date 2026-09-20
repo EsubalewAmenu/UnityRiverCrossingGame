@@ -218,3 +218,8 @@ MonoBehaviour:
     minimumScore: 5
     title: The Amnesiacs
     sceneName: Level40_Amnesiacs
+  - number: 41
+    scoreInMinutes: 0
+    minimumScore: 7
+    title: The Mad Kings Court
+    sceneName: Level41_MadKingsCourt

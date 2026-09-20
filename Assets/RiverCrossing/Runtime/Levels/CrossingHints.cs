@@ -51,6 +51,7 @@ namespace RiverCrossing.Levels
                     return true;
                 }
                 if(population.unattendedRules!=null&&population.unattendedRules.Length>0){if((shore&(1<<Array.IndexOf(ids,population.fixedRowerId)))!=0)return true;foreach(var rule in population.unattendedRules)if((shore&(1<<Array.IndexOf(ids,rule.predator)))!=0&&(shore&(1<<Array.IndexOf(ids,rule.prey)))!=0)return false;return true;}
+                if(population.HasCourt){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);if(population.court.Failure(present,false)!=null)return false;}
                 if(population.HasHungryCrew){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);return population.hungryCrew.Failure(present)==null;}
                 if(population.HasClanFeud){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);return population.clanFeud.Failure(present)==null;}
                 if(population.HasElementalWard){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);if(population.elementalWard.Failure(present)!=null)return false;}
@@ -99,6 +100,7 @@ namespace RiverCrossing.Levels
                     }
                     if(population!=null&&population.RequiresSupervision&&population.supervision.checkBoat){var aboard=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)aboard.Add(ids[i]);if(!population.supervision.IsSafe(aboard))continue;}
                     if(population!=null&&population.cargoEscortRules!=null&&population.cargoEscortRules.Length>0){var passengers=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)passengers.Add(ids[i]);if(CargoEscortRule.Restriction(population.cargoEscortRules,passengers)!=null)continue;}
+                    if(population!=null&&population.HasCourt){var passengers=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)passengers.Add(ids[i]);if(population.court.Failure(passengers,true)!=null)continue;}
                     int left=(all^node.mask)&~crew,right=node.mask&~crew;
                     if(!Safe(left)||!Safe(right))continue;
                     int next=node.bank==0?node.mask|crew:node.mask&~crew;

@@ -20,10 +20,15 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level41_MadKingsCourt
   capacity: 2
   magnetic: 0
   amnesiacs: 1
+  court:
+    king:
+    queen:
+    knight:
+    jester:
   hungryCrew:
     captainId: 
     sailorIds: []
