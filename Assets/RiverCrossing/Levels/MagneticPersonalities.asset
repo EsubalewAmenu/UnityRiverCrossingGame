@@ -20,9 +20,10 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level40_Amnesiacs
   capacity: 2
   magnetic: 1
+  amnesiacs: 0
   hungryCrew:
     captainId: 
     sailorIds: []

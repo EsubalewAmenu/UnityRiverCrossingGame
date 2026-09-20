@@ -213,3 +213,8 @@ MonoBehaviour:
     minimumScore: 5
     title: The Magnetic Personalities
     sceneName: Level39_MagneticPersonalities
+  - number: 40
+    scoreInMinutes: 0
+    minimumScore: 5
+    title: The Amnesiacs
+    sceneName: Level40_Amnesiacs

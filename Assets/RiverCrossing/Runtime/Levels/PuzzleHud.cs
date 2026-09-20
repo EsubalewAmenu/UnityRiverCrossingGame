@@ -133,6 +133,7 @@ namespace RiverCrossing.Levels
                 for(int i=0;i<2;i++){buttons[i].text=(torches.Lit==i?"LIGHTING ":"LIGHT ")+"T"+(i+1)+" - "+torches.Life(i)+"m ("+(torches.Bank(i)==0?"L":"R")+")";buttons[i].SetEnabled(game.Phase==PuzzlePhase.Ready&&torches.Bank(i)==session.TorchBank&&torches.Life(i)>0);buttons[i].EnableInClassList("drain-selected",torches.Lit==i);}
                 carrySpare.text=torches.CarryBoth?"SPARE: CARRYING":"SPARE: LEAVE";carrySpare.SetEnabled(game.Phase==PuzzlePhase.Ready&&torches.Bank(0)==session.TorchBank&&torches.Bank(1)==session.TorchBank);carrySpare.EnableInClassList("drain-selected",torches.CarryBoth);
             }
+            if(game is PopulationCrossingController amnesia&&amnesia.Session.Amnesiacs!=null)counter.text="MISTAKES: "+amnesia.Session.Amnesiacs.Mistakes+"/2 | "+amnesia.Session.Amnesiacs.CandidateLabel+" | "+game.Crossings+" CROSSINGS";
             if(game is PopulationCrossingController magnetic&&magnetic.Session.Magnetic)counter.text="TRIP CREDITS: "+magnetic.Session.CreditsRemaining+"/7 | NEXT: "+(magnetic.Session.SelectedCreditCost==0?"--":magnetic.Session.SelectedCreditCost.ToString())+" | "+game.Crossings+" CROSSINGS";
             if(game is PopulationCrossingController tiered&&tiered.Session.Tiered!=null){var state=tiered.Session.Tiered;counter.text="MASTER: "+(2-state.MasterTrips)+"/2 | SOLO PERMIT: "+(state.PermitUsed?"USED":"READY")+" | ROWER: "+(state.Rower(tiered.Session.Aboard)??"NONE")+" | "+game.Crossings+" TRIPS";}
             if(game is PopulationCrossingController shifting&&shifting.Session.ShiftingRaft!=null){var state=shifting.Session.ShiftingRaft;counter.text="NEXT ACROSS: "+state.NextAcross+" | RETURN: 1 | LAST RETURN: "+(state.LastReturner??"NONE")+" | "+game.Crossings+" TRIPS";}
@@ -195,7 +196,7 @@ namespace RiverCrossing.Levels
         private void FocusFirst() => card.schedule.Execute(()=>card.Q<Button>()?.Focus());
         private void ShowFailure()
         {
-            terminal=true; BeginOverlay("puzzle-failed",game is PopulationCrossingController magnetic&&magnetic.Session.Magnetic?"TRIP CREDITS EXHAUSTED":game is PopulationCrossingController potion&&potion.Session.Potion!=null?"POTION POWER LOST":game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
+            terminal=true; BeginOverlay("puzzle-failed",game is PopulationCrossingController amnesia&&amnesia.Session.Amnesiacs!=null?"THIRD DRIFT":game is PopulationCrossingController magnetic&&magnetic.Session.Magnetic?"TRIP CREDITS EXHAUSTED":game is PopulationCrossingController potion&&potion.Session.Potion!=null?"POTION POWER LOST":game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
             Text(card,"!","failure-mark");
             Text(card,game.FailureReason,"result-copy");
             Text(card,game.FailureAdvice,"result-copy");

@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: Amnesiacs
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 40
+  completionId: Level41
+  displayTitle: THE AMNESIACS
+  objective: Discover the boatman and bring everyone across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  magnetic: 0
+  amnesiacs: 1
+  hungryCrew:
+    captainId: 
+    sailorIds: []
+    caskIds: []
+  shiftingRaft: 0
+  tieredRowing:
+    masterId: 
+    adeptIds: []
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  isotopeRule:
+    scientistId: 
+    assistantId: 
+    containerIds: []
+  clanFeud:
+    mediatorId: 
+    clanA: []
+    clanB: []
+    clanC: []
+  elementalWard:
+    summonerId: 
+    totemId: 
+    elementalIds: []
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 'RIGHT: 2 PEOPLE | LEFT: 1 PERSON | 2 MISTAKES ALLOWED'
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules: []
+  ruleText:
+  - One hidden boatman must be aboard. Their identity stays fixed for this attempt.
+  - Without the boatman, the boat drifts back. Nobody changes banks; you gain a clue
+    and one mistake. The third mistake ends the attempt.
+  - Undo restores positions but keeps clues and mistakes. Restart begins a new mystery.
+  helpText:
+  - One hidden boatman must be aboard. Their identity stays fixed for this attempt.
+  - Without the boatman, the boat drifts back. Nobody changes banks; you gain a clue
+    and one mistake. The third mistake ends the attempt.
+  - Undo restores positions but keeps clues and mistakes. Restart begins a new mystery.
+  completionText: The boatman is discovered and everyone is safely across.
+  counterLabel: 
+  hintNudge: 
+  failureAdvice: Test a pair, then use the clue to narrow down the boatman. The third
+    mistake ends the attempt.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: A
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: B
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: C
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: D
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}

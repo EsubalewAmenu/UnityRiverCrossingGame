@@ -14,6 +14,7 @@ namespace RiverCrossing.Levels
         private string[] crew;
         private RiverBank departure,destination;
         private Quaternion turnStart;
+        private bool drifting;
         public PopulationLevelDefinition Puzzle => (PopulationLevelDefinition)definition;
         public CrossingLevelDefinition Definition=>definition;
         public PuzzlePhase Phase=>Session.Phase;
@@ -52,7 +53,7 @@ namespace RiverCrossing.Levels
             if(!Session.Toggle(id)) { hud.ShowFeedback(Puzzle.HasElementalWard&&Session.BankOf(id)==Session.BoatBank?"Carry one elemental, plus the totem in its own slot.":Session.WouldExceedWeight(id)?"That would exceed "+Puzzle.weightCapacityKg+" kg. Unload someone first.":Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
             if(Session.CrewRestriction!=null)hud.ShowFeedback(Session.CrewRestriction);
             else if(!Session.HasRower&&Session.Aboard.Count>0)hud.ShowFeedback("A skilled rower must join the passenger before GO.");
-            if((Session.ShiftingRaft!=null||Session.Tiered!=null)&&Session.CrewRestriction==null||(Session.HungryCrew!=null||Session.Magnetic)&&Session.CanGo)hud.ClearFeedback();
+            if((Session.ShiftingRaft!=null||Session.Tiered!=null)&&Session.CrewRestriction==null||(Session.HungryCrew!=null||Session.Magnetic||Session.Amnesiacs!=null)&&Session.CanGo)hud.ClearFeedback();
             changed=id;
             for(int i=0;i<people.Length;i++)
             {
@@ -64,7 +65,7 @@ namespace RiverCrossing.Levels
         public override void PrimaryAction()
         {
             if(!CanGo||leaving||!Session.BeginTrip()) return;
-            crew=new List<string>(Session.Aboard).ToArray(); departure=Session.BoatBank; destination=departure==RiverBank.Left?RiverBank.Right:RiverBank.Left;
+            drifting=Session.WillDrift;crew=new List<string>(Session.Aboard).ToArray(); departure=Session.BoatBank; destination=departure==RiverBank.Left?RiverBank.Right:RiverBank.Left;
             turnStart=boat.transform.rotation; elapsed=0; Animation=FerryAnimation.Turning;
         }
         protected override void Advance(float deltaTime)
@@ -89,11 +90,11 @@ namespace RiverCrossing.Levels
             }
             else if(Animation==FerryAnimation.Rowing)
             {
-                float t=Mathf.Clamp01(elapsed/(definition.crossingDuration*(Session.Magnetic&&Session.Aboard.Count==1?2:1))); boat.MoveBetween(Mooring(departure),Mooring(destination),t);
+                float t=Mathf.Clamp01(elapsed/(definition.crossingDuration*(Session.Magnetic&&Session.Aboard.Count==1?2:1))); boat.MoveBetween(Mooring(departure),Mooring(destination),drifting?Mathf.Sin(t*Mathf.PI)*.4f:t);
                 if(t>=1)
                 {
                     for(int i=0;i<people.Length;i++) if(Session.IsAboard(people[i].id)&&!Session.IsFixedRower(people[i].id)) { people[i].transform.SetParent(null,true); starts[i]=people[i].transform.position; }
-                    Animation=FerryAnimation.Landing; elapsed=0;
+                    if(drifting)destination=departure;Animation=FerryAnimation.Landing; elapsed=0;
                 }
             }
             else if(Animation==FerryAnimation.Landing)
@@ -102,7 +103,7 @@ namespace RiverCrossing.Levels
                 for(int i=0;i<people.Length;i++) if(Session.IsAboard(people[i].id)&&!Session.IsFixedRower(people[i].id)) MoveArc(people[i].transform,starts[i],people[i].Slot(destination),t,.16f);
                 if(t>=1)
                 {
-                    Session.FinishTrip(); Animation=FerryAnimation.Idle;
+                    Session.FinishTrip();if(Session.Amnesiacs!=null)hud.ShowFeedback(Session.Amnesiacs.Clue); Animation=FerryAnimation.Idle;
                     foreach(var person in people) PlacePerson(person); crew=null;
                     if(Phase==PuzzlePhase.Completed) CompleteLevel();
                 }
