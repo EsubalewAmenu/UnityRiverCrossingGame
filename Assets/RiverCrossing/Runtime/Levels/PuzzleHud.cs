@@ -18,6 +18,7 @@ namespace RiverCrossing.Levels
         public void ShowFeedback(string message){if(feedback==null)return;feedback.text=message;feedbackUntil=Time.unscaledTime+2.5f;}
         private Button cross,undo;
         private Button islandLeft,islandRight;
+        private Button torchOne,torchTwo,carrySpare;
         private Label islandRoute;
         private VisualElement potionControls;
         private Label potionPower;
@@ -58,6 +59,13 @@ namespace RiverCrossing.Levels
                     var choice=Button(choices,"DRAIN "+id,"drain-"+id,()=>{if(potionGame.Animation==FerryAnimation.Idle&&!game.Paused)potionGame.Session.SelectDrain(id);},"potion-choice");
                     drainButtons.Add(choice);
                 }
+            }
+            if(game is BridgeController dual&&dual.Session.Dual!=null)
+            {
+                var choices=Box(Box(bottom,"potion-controls"),"potion-choices");
+                torchOne=Button(choices,"LIGHT T1","light-t1",()=>{if(!game.Paused)dual.Session.SelectTorch(0);},"potion-choice");
+                torchTwo=Button(choices,"LIGHT T2","light-t2",()=>{if(!game.Paused)dual.Session.SelectTorch(1);},"potion-choice");
+                carrySpare=Button(choices,"CARRY SPARE","carry-spare",()=>{if(!game.Paused)dual.Session.ToggleCarryBoth();},"potion-choice");
             }
             if(game is IslandController island)
             {
@@ -105,6 +113,14 @@ namespace RiverCrossing.Levels
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
             if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
+            if(game is BridgeController dualBridge&&dualBridge.Session.Dual!=null)
+            {
+                var session=dualBridge.Session;var torches=session.Dual;
+                counter.text=session.UsedMinutes+" MIN USED | NEXT "+session.SelectedMinutes+" MIN | "+game.DeliveredCount+" / 4 ACROSS";
+                Button[] buttons={torchOne,torchTwo};
+                for(int i=0;i<2;i++){buttons[i].text=(torches.Lit==i?"LIGHTING ":"LIGHT ")+"T"+(i+1)+" - "+torches.Life(i)+"m ("+(torches.Bank(i)==0?"L":"R")+")";buttons[i].SetEnabled(game.Phase==PuzzlePhase.Ready&&torches.Bank(i)==session.TorchBank&&torches.Life(i)>0);buttons[i].EnableInClassList("drain-selected",torches.Lit==i);}
+                carrySpare.text=torches.CarryBoth?"SPARE: CARRYING":"SPARE: LEAVE";carrySpare.SetEnabled(game.Phase==PuzzlePhase.Ready&&torches.Bank(0)==session.TorchBank&&torches.Bank(1)==session.TorchBank);carrySpare.EnableInClassList("drain-selected",torches.CarryBoth);
+            }
             if(game is PopulationCrossingController mission&&mission.Puzzle.maxTrips>0)counter.text=mission.Session.TripsRemaining+" / "+mission.Puzzle.maxTrips+" TRIPS LEFT · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS";
             if(game is PopulationCrossingController potions&&potions.Session.Potion!=null)
             {

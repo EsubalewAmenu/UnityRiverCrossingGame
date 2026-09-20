@@ -163,3 +163,8 @@ MonoBehaviour:
     minimumScore: 5
     title: Fire, Water & Air
     sceneName: Level29_Elementals
+  - number: 30
+    scoreInMinutes: 1
+    minimumScore: 17
+    title: The Ultimate Torch Problem
+    sceneName: Level30_UltimateTorch

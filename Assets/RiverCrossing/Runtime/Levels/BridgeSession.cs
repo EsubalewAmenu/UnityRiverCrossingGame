@@ -6,16 +6,20 @@ namespace RiverCrossing.Levels
     {
         public readonly string[] Ids; public readonly int[] Times;
         public int BatteryLimit {get;}
-        public BridgeSession(int[] times=null,int battery=17){Times=(int[])(times??new[]{1,2,5,8}).Clone();if(Times.Length<1||Times.Length>12||battery<1)throw new ArgumentException("Invalid bridge configuration.");Ids=new string[Times.Length];for(int i=0;i<Times.Length;i++){if(Times[i]<1)throw new ArgumentException("Crossing times must be positive.");Ids[i]=((char)('A'+i)).ToString();}BatteryLimit=battery;}
+        public BridgeSession(int[] times=null,int battery=17,bool dualTorches=false){Times=(int[])(times??new[]{1,2,5,8}).Clone();if(Times.Length<1||Times.Length>12||battery<1)throw new ArgumentException("Invalid bridge configuration.");Ids=new string[Times.Length];for(int i=0;i<Times.Length;i++){if(Times[i]<1)throw new ArgumentException("Crossing times must be positive.");Ids[i]=((char)('A'+i)).ToString();}BatteryLimit=battery;if(dualTorches)Dual=new DualTorchState();}
+        public DualTorchState Dual {get;private set;}
+        private readonly Stack<DualTorchState> torchHistory=new Stack<DualTorchState>();
+        public bool SelectTorch(int index)=>Phase==PuzzlePhase.Ready&&Dual!=null&&Dual.Select(index,TorchBank);
+        public void ToggleCarryBoth(){if(Phase==PuzzlePhase.Ready)Dual?.ToggleCarry(TorchBank);}
         private int AllMask=>(1<<Times.Length)-1;
         public const int Battery=17;
         public int RightMask {get;private set;} public int TorchBank {get;private set;} public int UsedMinutes {get;private set;} public int Crossings {get;private set;}
         public int SelectedMask {get;private set;} public int TripMinutes {get;private set;}
         public PuzzlePhase Phase {get;private set;}
         private readonly Stack<(int mask,int bank,int minutes,int trips)> history=new Stack<(int,int,int,int)>();
-        public int Remaining=>Math.Max(0,BatteryLimit-UsedMinutes);
+        public int Remaining=>Dual!=null?Dual.Life(Dual.Lit):Math.Max(0,BatteryLimit-UsedMinutes);
         public int SelectedMinutes=>Cost(SelectedMask,Times);
-        public bool CanGo=>Phase==PuzzlePhase.Ready&&SelectedMask!=0;
+        public bool CanGo=>Phase==PuzzlePhase.Ready&&SelectedMask!=0&&(Dual==null||(Dual.Bank(Dual.Lit)==TorchBank&&Remaining>=SelectedMinutes));
         public bool CanUndo=>history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public int BankOf(int i)=>(RightMask>>i)&1;
         public bool Selected(int i)=>(SelectedMask&(1<<i))!=0;
@@ -27,18 +31,19 @@ namespace RiverCrossing.Levels
         }
         public bool Begin()
         {
-            if(!CanGo)return false;history.Push((RightMask,TorchBank,UsedMinutes,Crossings));TripMinutes=SelectedMinutes;Phase=PuzzlePhase.Travelling;return true;
+            if(!CanGo)return false;history.Push((RightMask,TorchBank,UsedMinutes,Crossings));if(Dual!=null)torchHistory.Push(Dual.Copy());TripMinutes=SelectedMinutes;Phase=PuzzlePhase.Travelling;return true;
         }
         public bool Finish()
         {
             if(Phase!=PuzzlePhase.Travelling)return false;
             UsedMinutes+=TripMinutes;Crossings++;
+            if(Dual!=null){Dual.Arrive(1-TorchBank,TripMinutes);RightMask^=SelectedMask;TorchBank=1-TorchBank;SelectedMask=0;Phase=RightMask==AllMask&&Dual.Locations==3?PuzzlePhase.Completed:Dual.First+Dual.Second==0?PuzzlePhase.Failed:PuzzlePhase.Ready;return true;}
             if(UsedMinutes>BatteryLimit){Phase=PuzzlePhase.Failed;SelectedMask=0;return true;}
             RightMask^=SelectedMask;TorchBank=1-TorchBank;SelectedMask=0;
             Phase=RightMask==AllMask?PuzzlePhase.Completed:UsedMinutes==BatteryLimit?PuzzlePhase.Failed:PuzzlePhase.Ready;return true;
         }
-        public bool Undo(){if(!CanUndo)return false;var s=history.Pop();RightMask=s.mask;TorchBank=s.bank;UsedMinutes=s.minutes;Crossings=s.trips;SelectedMask=TripMinutes=0;Phase=PuzzlePhase.Ready;return true;}
-        public void Reset(){RightMask=TorchBank=UsedMinutes=Crossings=SelectedMask=TripMinutes=0;Phase=PuzzlePhase.Ready;history.Clear();}
+        public bool Undo(){if(!CanUndo)return false;var s=history.Pop();if(Dual!=null)Dual=torchHistory.Pop();RightMask=s.mask;TorchBank=s.bank;UsedMinutes=s.minutes;Crossings=s.trips;SelectedMask=TripMinutes=0;Phase=PuzzlePhase.Ready;return true;}
+        public void Reset(){if(Dual!=null)Dual=new DualTorchState();torchHistory.Clear();RightMask=TorchBank=UsedMinutes=Crossings=SelectedMask=TripMinutes=0;Phase=PuzzlePhase.Ready;history.Clear();}
         public static int Count(int mask){int n=0;for(;mask!=0;mask>>=1)n+=mask&1;return n;}
         public static int Cost(int mask,int[] times=null){int max=0;int[] t=times??new[]{1,2,5,8};for(int i=0;i<t.Length;i++)if((mask&(1<<i))!=0)max=Math.Max(max,t[i]);return max;}
         // Dijkstra over bank arrangements and torch locations. Returns time, then first crew.

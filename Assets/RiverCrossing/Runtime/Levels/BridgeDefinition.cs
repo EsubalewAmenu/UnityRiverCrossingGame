@@ -5,6 +5,7 @@ namespace RiverCrossing.Levels
     {
         public int[] crossingTimes={1,2,5,8};
         public int batteryMinutes=17;
-        public BridgeSession CreateSession()=>new BridgeSession(crossingTimes,batteryMinutes);
+        public bool dualTorches;
+        public BridgeSession CreateSession()=>new BridgeSession(crossingTimes,batteryMinutes,dualTorches);
     }
 }
