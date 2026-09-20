@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level38_TwoBoats
   capacity: 3
   hungryCrew:
     captainId: Captain

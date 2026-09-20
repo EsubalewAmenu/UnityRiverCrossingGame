@@ -20,6 +20,8 @@ namespace RiverCrossing.Levels
         private bool TimedBridge=>game is BridgeController bridge&&!bridge.Session.WeightMode;
         private Button cross,undo;
         private Button islandLeft,islandRight;
+        private Button largeBoat,smallBoat;
+        private Label boatLoad;
         private Button torchOne,torchTwo,carrySpare;
         private Label islandRoute;
         private VisualElement potionControls;
@@ -75,6 +77,13 @@ namespace RiverCrossing.Levels
                 var choices=Box(route,"potion-choices");
                 islandLeft=Button(choices,"BANK A","island-left",()=>island.SelectDestination(0),"potion-choice");
                 islandRight=Button(choices,"BANK B","island-right",()=>island.SelectDestination(2),"potion-choice");
+            }
+            if(game is TwoBoatsController two)
+            {
+                var route=Box(bottom,"potion-controls");boatLoad=Text(route,"","potion-power");
+                var choices=Box(route,"potion-choices");
+                largeBoat=Button(choices,"LARGE BOAT","large-boat",()=>two.SelectBoat(0),"potion-choice");
+                smallBoat=Button(choices,"SMALL BOAT","small-boat",()=>two.SelectBoat(1),"potion-choice");
             }
             credits=Text(bottom,"","credit-balance"); credits.name="credit-balance";
             cross=Button(bottom,"GO  >","crossing-action",game.PrimaryAction,"action-button");
@@ -151,6 +160,13 @@ namespace RiverCrossing.Levels
                 islandLeft.parent.style.display=island.Session.Boat==1?DisplayStyle.Flex:DisplayStyle.None;
                 islandLeft.SetEnabled(island.Animation==FerryAnimation.Idle);islandRight.SetEnabled(island.Animation==FerryAnimation.Idle);
                 islandLeft.EnableInClassList("drain-selected",island.Session.Destination==0);islandRight.EnableInClassList("drain-selected",island.Session.Destination==2);
+            }
+            if(game is TwoBoatsController two)
+            {
+                var session=two.Session;Button[] choices={largeBoat,smallBoat};
+                for(int i=0;i<2;i++){choices[i].text=(i==0?"LARGE":"SMALL")+" - "+(session.BoatLocation(i)==0?"LEFT":"RIGHT");choices[i].EnableInClassList("drain-selected",session.Selected==i);choices[i].SetEnabled(two.Animation==FerryAnimation.Idle&&game.Phase==PuzzlePhase.Ready);}
+                boatLoad.text=(session.Selected==0?"LARGE":"SMALL")+": "+session.Aboard.Count+"/"+two.Puzzle.capacities[session.Selected]+" PEOPLE | "+session.Weight+"/"+two.Puzzle.weightLimits[session.Selected]+" KG";
+                counter.text=game.DeliveredCount+"/4 PEOPLE | "+session.BoatsDelivered+"/2 BOATS | "+game.Crossings+" TRIPS";
             }
             cross.SetEnabled(game.CanGo); cross.text="GO  >";
             credits.text=AdService.Instance.Credits+" CREDITS / HINT / UNDO";

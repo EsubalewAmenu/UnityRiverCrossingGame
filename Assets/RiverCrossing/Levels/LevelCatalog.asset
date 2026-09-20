@@ -203,3 +203,8 @@ MonoBehaviour:
     minimumScore: 7
     title: The Hungry Crew
     sceneName: Level37_HungryCrew
+  - number: 38
+    scoreInMinutes: 0
+    minimumScore: 8
+    title: Two Boats
+    sceneName: Level38_TwoBoats
