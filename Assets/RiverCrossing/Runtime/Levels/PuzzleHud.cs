@@ -20,6 +20,7 @@ namespace RiverCrossing.Levels
         private bool TimedBridge=>game is BridgeController bridge&&!bridge.Session.WeightMode;
         private Button cross,undo;
         private Button islandLeft,islandRight;
+        private Button lanternCarry;
         private Button largeBoat,smallBoat;
         private Label boatLoad;
         private Button torchOne,torchTwo,carrySpare;
@@ -84,6 +85,10 @@ namespace RiverCrossing.Levels
                 var choices=Box(route,"potion-choices");
                 largeBoat=Button(choices,"LARGE BOAT","large-boat",()=>two.SelectBoat(0),"potion-choice");
                 smallBoat=Button(choices,"SMALL BOAT","small-boat",()=>two.SelectBoat(1),"potion-choice");
+            }
+            if(game is PopulationCrossingController shark&&shark.Session.SharkLantern!=null)
+            {
+                lanternCarry=Button(bottom,"LANTERN: LEAVE","lantern-carry",()=>{if(!game.Paused&&shark.Animation==FerryAnimation.Idle){shark.Session.SelectLantern(!shark.Session.SharkLantern.Carry);ClearFeedback();}},"potion-choice");
             }
             credits=Text(bottom,"","credit-balance"); credits.name="credit-balance";
             cross=Button(bottom,"GO  >","crossing-action",game.PrimaryAction,"action-button");
@@ -169,6 +174,11 @@ namespace RiverCrossing.Levels
                 for(int i=0;i<2;i++){choices[i].text=(i==0?"LARGE":"SMALL")+" - "+(session.BoatLocation(i)==0?"LEFT":"RIGHT");choices[i].EnableInClassList("drain-selected",session.Selected==i);choices[i].SetEnabled(two.Animation==FerryAnimation.Idle&&game.Phase==PuzzlePhase.Ready);}
                 boatLoad.text=(session.Selected==0?"LARGE":"SMALL")+": "+session.Aboard.Count+"/"+two.Puzzle.capacities[session.Selected]+" PEOPLE | "+session.Weight+"/"+two.Puzzle.weightLimits[session.Selected]+" KG";
                 counter.text=game.DeliveredCount+"/4 PEOPLE | "+session.BoatsDelivered+"/2 BOATS | "+game.Crossings+" TRIPS";
+            }
+            if(game is PopulationCrossingController shark&&shark.Session.SharkLantern!=null)
+            {
+                var light=shark.Session.SharkLantern;counter.text="LANTERN: "+light.Charges+"/4 | "+(light.Bank==RiverBank.Left?"LEFT":"RIGHT")+" | "+game.Crossings+" CROSSINGS";
+                lanternCarry.text=light.Carry?"LANTERN: CARRYING":"LANTERN: LEAVE";lanternCarry.EnableInClassList("drain-selected",light.Carry);lanternCarry.SetEnabled(shark.Animation==FerryAnimation.Idle&&game.Phase==PuzzlePhase.Ready&&light.Bank==shark.Session.BoatBank);
             }
             cross.SetEnabled(game.CanGo); cross.text="GO  >";
             credits.text=AdService.Instance.Credits+" CREDITS / HINT / UNDO";

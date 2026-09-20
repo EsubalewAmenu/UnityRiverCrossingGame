@@ -223,3 +223,8 @@ MonoBehaviour:
     minimumScore: 7
     title: The Mad Kings Court
     sceneName: Level41_MadKingsCourt
+  - number: 42
+    scoreInMinutes: 0
+    minimumScore: 11
+    title: The Island of Distrust
+    sceneName: Level42_IslandDistrust

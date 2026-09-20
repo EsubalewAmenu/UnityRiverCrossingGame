@@ -20,10 +20,11 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level42_IslandDistrust
   capacity: 2
   magnetic: 0
   amnesiacs: 0
+  sharkLantern: 0
   court:
     king: King
     queen: Queen
