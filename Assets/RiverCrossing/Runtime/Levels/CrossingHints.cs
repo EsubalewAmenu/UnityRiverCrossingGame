@@ -45,6 +45,7 @@ namespace RiverCrossing.Levels
                     return true;
                 }
                 if(population.unattendedRules!=null&&population.unattendedRules.Length>0){if((shore&(1<<Array.IndexOf(ids,population.fixedRowerId)))!=0)return true;foreach(var rule in population.unattendedRules)if((shore&(1<<Array.IndexOf(ids,rule.predator)))!=0&&(shore&(1<<Array.IndexOf(ids,rule.prey)))!=0)return false;return true;}
+                if(population.HasElementalWard){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);if(population.elementalWard.Failure(present)!=null)return false;}
                 if(population.RequiresSupervision){var present=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)present.Add(ids[i]);return population.supervision.IsSafe(present);}
                 if(population.guardedCargoRules!=null&&population.guardedCargoRules.Length>0)
                 {
@@ -82,6 +83,7 @@ namespace RiverCrossing.Levels
                     if((crew&shore)!=crew)continue;int count=0;for(int bits=crew;bits!=0;bits>>=1)count+=bits&1;
                     if(original!=null?count>1:count<1||count>population.capacity)continue;
                     if(population!=null){bool rower=false;for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0&&!population.people[i].cannotRow)rower=true;if(!rower)continue;}
+                    if(population!=null&&population.HasElementalWard){var aboard=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)aboard.Add(ids[i]);if(!aboard.Contains(population.fixedRowerId)||population.elementalWard.CrewRestriction(aboard)!=null)continue;}
                     if(population!=null&&population.weightCapacityKg>0)
                     {
                         int weight=0;for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)weight+=population.people[i].weightKg;

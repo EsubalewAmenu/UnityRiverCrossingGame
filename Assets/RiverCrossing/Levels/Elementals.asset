@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: Elementals
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 29
+  completionId: Level30
+  displayTitle: FIRE, WATER & AIR
+  objective: Bring all three elementals and the Warding Totem across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  elementalWard:
+    summonerId: Summoner
+    totemId: Totem
+    elementalIds:
+    - Fire
+    - Water
+    - Air
+  maxTrips: 0
+  fixedRowerId: Summoner
+  capacityText: 'BOAT: SUMMONER + 1 ELEMENTAL + TOTEM'
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules: []
+  ruleText:
+  - Any two elementals cause a disaster without protection.
+  - You or the totem protect the bank you are on.
+  - 'The totem has its own slot: carry it with one elemental.'
+  - Deliver Fire, Water, Air and the totem. You may return alone.
+  helpText:
+  - Fire + Water extinguish; Fire + Air cause a firestorm; Water + Air cause a hurricane.
+  - A totem aboard cannot protect either shore during a crossing.
+  completionText: All three elementals and the Warding Totem are safely across.
+  counterLabel: TRAVELLERS / TOTEM
+  hintNudge: Move the ward when each shore has only one elemental left behind.
+  failureAdvice: Leave the totem with any pair you leave behind. Its own cargo slot
+    keeps the elemental seat free.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: Summoner
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: Fire
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 2033094571648656003, guid: a69c83163846e5845ac0185423d1167d, type: 3}
+  - id: Water
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 3283335195786877214, guid: 1435f4b6c4eca694badbef7391cb775a, type: 3}
+  - id: Air
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 659435589820491571, guid: f74ebbcd1540b2e4ea647b4adb9a177c, type: 3}
+  - id: Totem
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 2281267253524173917, guid: 1fd074ba7c1a39547894630ac5333ffd, type: 3}

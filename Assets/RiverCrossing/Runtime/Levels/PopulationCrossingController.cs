@@ -44,12 +44,12 @@ namespace RiverCrossing.Levels
         private Transform Seat(int index)=>boat.PersonSeat(index);
         private Vector3 Mooring(RiverBank bank)=>(bank==RiverBank.Left?leftMooring:rightMooring).position;
         private int SeatIndex(string id)
-        { for(int i=0;i<Session.Aboard.Count;i++) if(Session.Aboard[i]==id) return !Session.HasRower&&Session.Aboard.Count==1?1:i; return -1; }
+        { if(Puzzle.HasElementalWard&&Session.IsAboard(id))return Session.IsFixedRower(id)?0:id==Puzzle.elementalWard.totemId?2:1; for(int i=0;i<Session.Aboard.Count;i++) if(Session.Aboard[i]==id) return !Session.HasRower&&Session.Aboard.Count==1?1:i; return -1; }
         public void TapPerson(string id)
         {
             if(Paused||leaving||LandscapeOnly.Blocked||Animation!=FerryAnimation.Idle) return;
-            if(Session.IsFixedRower(id)){hud.ShowFeedback(Session.Potion!=null?"You stay at the oars. Board a potion, then choose DRAIN.":"The zookeeper stays in the boat.");return;}
-            if(!Session.Toggle(id)) { hud.ShowFeedback(Session.WouldExceedWeight(id)?"That would exceed "+Puzzle.weightCapacityKg+" kg. Unload someone first.":Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
+            if(Session.IsFixedRower(id)){hud.ShowFeedback(Puzzle.HasElementalWard?"The Summoner stays at the oars.":Session.Potion!=null?"You stay at the oars. Board a potion, then choose DRAIN.":"The zookeeper stays in the boat.");return;}
+            if(!Session.Toggle(id)) { hud.ShowFeedback(Puzzle.HasElementalWard&&Session.BankOf(id)==Session.BoatBank?"Carry one elemental, plus the totem in its own slot.":Session.WouldExceedWeight(id)?"That would exceed "+Puzzle.weightCapacityKg+" kg. Unload someone first.":Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
             if(Session.CrewRestriction!=null)hud.ShowFeedback(Session.CrewRestriction);
             else if(!Session.HasRower&&Session.Aboard.Count>0)hud.ShowFeedback("A skilled rower must join the passenger before GO.");
             changed=id;
@@ -124,6 +124,11 @@ namespace RiverCrossing.Levels
                     person.badge.text=person.id+"  "+(power*100).ToString("0.##")+"%";
                     var liquid=person.transform.Find("Potion liquid");
                     if(liquid!=null)liquid.localScale=new Vector3(.58f,Mathf.Max(.06f,.8f*(float)power),.58f);
+                }
+                if(Puzzle.HasElementalWard&&person.id==Puzzle.elementalWard.totemId)
+                {
+                    bool wardActive=!Session.IsAboard(person.id);var ring=person.transform.Find("Ward halo");if(ring!=null)ring.gameObject.SetActive(wardActive);
+                    person.badge.text=wardActive?"TOTEM - WARD":"TOTEM";
                 }
                 person.FaceBadge(levelCamera);
             }

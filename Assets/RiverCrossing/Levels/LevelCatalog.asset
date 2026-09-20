@@ -158,3 +158,8 @@ MonoBehaviour:
     minimumScore: 14
     title: The Island Stop
     sceneName: Level28_IslandStop
+  - number: 29
+    scoreInMinutes: 0
+    minimumScore: 5
+    title: Fire, Water & Air
+    sceneName: Level29_Elementals

@@ -118,6 +118,11 @@ namespace RiverCrossing.Levels
                     button.SetEnabled(potions.Session.IsAboard(id)&&potions.Animation==FerryAnimation.Idle&&game.Phase==PuzzlePhase.Ready);
                 }
             }
+            if(game is PopulationCrossingController ward&&ward.Puzzle.HasElementalWard)
+            {
+                string id=ward.Puzzle.elementalWard.totemId;
+                counter.text+=" - TOTEM "+(ward.Session.IsAboard(id)?"ABOARD":ward.Session.BankOf(id)==RiverBank.Left?"LEFT WARD":"RIGHT WARD");
+            }
             if(game is IslandController island)
             {
                 islandRoute.text="AT "+IslandSession.Name(island.Session.Boat).ToUpperInvariant()+" - "+(island.Session.Destination<0?"CHOOSE DESTINATION":"TO "+IslandSession.Name(island.Session.Destination).ToUpperInvariant());

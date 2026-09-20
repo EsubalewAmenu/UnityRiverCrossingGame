@@ -17,6 +17,8 @@ namespace RiverCrossing.Levels
     {
         public int capacity=2;
         public PotionRule potionRule;
+        public ElementalWardRule elementalWard;
+        public bool HasElementalWard=>elementalWard!=null&&elementalWard.Active;
         public bool HasPotionRule=>potionRule!=null&&potionRule.containerIds!=null&&potionRule.containerIds.Length>0;
         [Min(0)] public int maxTrips; // Zero means unlimited.
         public string fixedRowerId, capacityText;
@@ -56,7 +58,7 @@ namespace RiverCrossing.Levels
                 foreach(var person in people) { if(person.weightKg<=0) throw new InvalidOperationException("Every passenger needs a positive weight."); weights.Add(person.id,person.weightKg); }
             }
             var nonRowers=new List<string>();foreach(var person in people)if(person.cannotRow)nonRowers.Add(person.id);
-            return new PopulationCrossingSession(roles,capacity,spouses,weights,weightCapacityKg,nonRowers,noBankRestrictions,RequiresSupervision?supervision:null,fixedRowerId,unattendedRules,outnumberingFailure,maxTrips,cargoEscortRules,HasPotionRule?potionRule:null,guardedCargoRules);
+            return new PopulationCrossingSession(roles,capacity,spouses,weights,weightCapacityKg,nonRowers,noBankRestrictions,RequiresSupervision?supervision:null,fixedRowerId,unattendedRules,outnumberingFailure,maxTrips,cargoEscortRules,HasPotionRule?potionRule:null,guardedCargoRules,HasElementalWard?elementalWard:null);
         }
     }
 }
