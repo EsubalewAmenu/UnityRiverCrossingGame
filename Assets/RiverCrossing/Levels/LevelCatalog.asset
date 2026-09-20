@@ -188,3 +188,8 @@ MonoBehaviour:
     minimumScore: 9
     title: The One-Way Raft
     sceneName: Level34_OneWayRaft
+  - number: 35
+    scoreInMinutes: 0
+    minimumScore: 9
+    title: The Weight-Sensitive Bridge
+    sceneName: Level35_WeightBridge

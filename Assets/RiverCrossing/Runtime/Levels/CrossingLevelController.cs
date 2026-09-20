@@ -141,7 +141,7 @@ namespace RiverCrossing.Levels
         }
         protected void CompleteLevel()
         {
-            CrossingRecords.Record(definition,this is BridgeController bridge?bridge.Session.UsedMinutes:this is IPuzzleLevel puzzle?puzzle.Crossings:1);
+            CrossingRecords.Record(definition,this is BridgeController bridge&&!bridge.Session.WeightMode?bridge.Session.UsedMinutes:this is IPuzzleLevel puzzle?puzzle.Crossings:1);
             PlayerPrefs.SetInt(definition.CompletionKey,1); PlayerPrefs.Save();
             effects.PlayOneShot(arrivalChime); if(traveller!=null) traveller.transform.rotation=Quaternion.Euler(0,165,0);
         }

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b7a594a0dcdf2443b005be0c54bf873, type: 3}
+  m_Name: WeightBridge
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.BridgeDefinition
+  levelNumber: 35
+  completionId: Level36
+  displayTitle: THE WEIGHT-SENSITIVE BRIDGE
+  objective: Bring all five travelers across with the shared lantern.
+  boardingDuration: 1.4
+  crossingDuration: 6
+  disembarkingDuration: 1.4
+  menuScene: LandingPage
+  nextLevelScene: 
+  crossingTimes: 0100000001000000010000000100000001000000
+  batteryMinutes: 17
+  dualTorches: 0
+  weightCapacityKg: 140
+  weights: 5500000037000000460000007800000032000000
+  travelerNames:
+  - Knight
+  - Sorceress
+  - Rogue
+  - Dwarf
+  - Elf

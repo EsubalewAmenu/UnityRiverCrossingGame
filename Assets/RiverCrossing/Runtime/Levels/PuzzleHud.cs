@@ -17,6 +17,7 @@ namespace RiverCrossing.Levels
         private CrossingLevelController Controller => (CrossingLevelController)game;
         public void ShowFeedback(string message){if(feedback==null)return;feedback.text=message;feedbackUntil=Time.unscaledTime+2.5f;}
         public void ClearFeedback(){feedbackUntil=0;}
+        private bool TimedBridge=>game is BridgeController bridge&&!bridge.Session.WeightMode;
         private Button cross,undo;
         private Button islandLeft,islandRight;
         private Button torchOne,torchTwo,carrySpare;
@@ -113,7 +114,8 @@ namespace RiverCrossing.Levels
             feedback.style.display=Time.unscaledTime<feedbackUntil?DisplayStyle.Flex:DisplayStyle.None;
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
-            if(game is BridgeController bridge)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
+            if(game is BridgeController bridge&&!bridge.Session.WeightMode)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
+            if(game is BridgeController weighted&&weighted.Session.WeightMode)counter.text=weighted.Session.SelectedWeight+" / "+weighted.Session.WeightCapacityKg+" KG | LANTERN: "+(weighted.Session.TorchBank==0?"LEFT":"RIGHT")+" | "+game.Crossings+" CROSSINGS";
             if(game is BridgeController dualBridge&&dualBridge.Session.Dual!=null)
             {
                 var session=dualBridge.Session;var torches=session.Dual;
@@ -189,7 +191,7 @@ namespace RiverCrossing.Levels
             var stars=Text(card,"","reward-star");stars.name="completion-stars"; Text(card,"EVERYONE IS SAFE!","result-heading");
             Text(card,game.CompletionCopy,"result-copy");
             int minimum=Controller.MinimumCrossings;
-            int score=game is BridgeController bridge?bridge.Session.UsedMinutes:game.Crossings;string unit=game is BridgeController?"MINUTES":"CROSSINGS";
+            int score=game is BridgeController bridge&&!bridge.Session.WeightMode?bridge.Session.UsedMinutes:game.Crossings;string unit=TimedBridge?"MINUTES":"CROSSINGS";
             int earned=CrossingRecords.Stars(score,minimum);stars.text=CrossingRecords.StarText(earned);stars.tooltip=earned+" out of 3 stars";
             Text(card,score+" "+unit,"result-stat");
             if(Controller.ChallengeMode) Text(card,score<=minimum?"OPTIMAL CHALLENGE COMPLETE!":"GOAL: "+minimum+" "+unit+" · TRY ANOTHER ROUTE","result-copy");
@@ -214,7 +216,7 @@ namespace RiverCrossing.Levels
                 Text(card,game.Definition.objective,"result-copy");
                 Text(card,game.CapacityCopy,"result-stat");
                 foreach(var line in game.RuleCopy) Text(card,line,"result-copy");
-                if(openingRules) Text(card,game is BridgeController?"Tap one or two people to select, then press GO. Planning does not use battery.":"Tap passengers to board, then press GO.","result-copy");
+                if(openingRules) Text(card,TimedBridge?"Tap one or two people to select, then press GO. Planning does not use battery.":game is BridgeController?"Select travelers, then press GO to carry the lantern across.":"Tap passengers to board, then press GO.","result-copy");
             }
             else if(helpRequested)
             {
@@ -227,7 +229,7 @@ namespace RiverCrossing.Levels
             {
                 Text(card,"Your crossing is paused.","result-copy");
                 if(PlayerPrefs.GetInt(game.Definition.CompletionKey,0)==1&&Controller.MinimumCrossings>0)
-                    Button(card,"TRY THE "+Controller.MinimumCrossings+(game is BridgeController?"-MINUTE":"-CROSSING")+" CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
+                    Button(card,"TRY THE "+Controller.MinimumCrossings+(TimedBridge?"-MINUTE":"-CROSSING")+" CHALLENGE","challenge-level",Controller.StartChallenge,"secondary-button");
             }
             Button(card,openingRules?"START CROSSING  ›":"KEEP GOING  ›","resume-level",()=>game.SetPaused(false),"action-button");
             if(!rulesRequested&&!openingRules) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
