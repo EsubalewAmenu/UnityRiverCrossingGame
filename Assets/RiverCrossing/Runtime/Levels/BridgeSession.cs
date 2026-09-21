@@ -6,7 +6,10 @@ namespace RiverCrossing.Levels
     {
         public readonly string[] Ids; public readonly int[] Times;
         public int BatteryLimit {get;}
-        public BridgeSession(int[] times=null,int battery=17,bool dualTorches=false,int[] weights=null,int weightCapacityKg=0,string[] names=null){Times=(int[])(times??new[]{1,2,5,8}).Clone();if(Times.Length<1||Times.Length>12||battery<1)throw new ArgumentException("Invalid bridge configuration.");Ids=new string[Times.Length];for(int i=0;i<Times.Length;i++){if(Times[i]<1)throw new ArgumentException("Crossing times must be positive.");Ids[i]=((char)('A'+i)).ToString();}BatteryLimit=battery;WeightCapacityKg=weightCapacityKg;Weights=weights==null?null:(int[])weights.Clone();if(WeightMode){if(dualTorches||Weights==null||Weights.Length!=Times.Length)throw new ArgumentException("Invalid weighted bridge configuration.");foreach(int weight in Weights)if(weight<=0)throw new ArgumentException("Weights must be positive.");if(names!=null&&names.Length==Ids.Length)Array.Copy(names,Ids,Ids.Length);}if(dualTorches)Dual=new DualTorchState();}
+        public BridgeSession(int[] times=null,int battery=17,bool dualTorches=false,int[] weights=null,int weightCapacityKg=0,string[] names=null,bool timeBomb=false){TimeBomb=timeBomb;if(timeBomb&&(dualTorches||weightCapacityKg>0||times==null||times.Length!=5||times[4]!=0))throw new ArgumentException("Invalid time bomb configuration.");Times=(int[])(times??new[]{1,2,5,8}).Clone();if(Times.Length<1||Times.Length>12||battery<1)throw new ArgumentException("Invalid bridge configuration.");Ids=new string[Times.Length];for(int i=0;i<Times.Length;i++){if(Times[i]<1&&!(TimeBomb&&i==BombIndex&&Times[i]==0))throw new ArgumentException("Crossing times must be positive.");Ids[i]=((char)('A'+i)).ToString();}BatteryLimit=battery;WeightCapacityKg=weightCapacityKg;Weights=weights==null?null:(int[])weights.Clone();if(WeightMode){if(dualTorches||Weights==null||Weights.Length!=Times.Length)throw new ArgumentException("Invalid weighted bridge configuration.");foreach(int weight in Weights)if(weight<=0)throw new ArgumentException("Weights must be positive.");if(names!=null&&names.Length==Ids.Length)Array.Copy(names,Ids,Ids.Length);}if(names!=null&&names.Length==Ids.Length)Array.Copy(names,Ids,Ids.Length);if(dualTorches)Dual=new DualTorchState();}
+        public const int BombIndex=4, EngineerIndex=1;
+        public bool TimeBomb {get;}
+        public static bool ValidBombCrew(int crew)=> (crew&(1<<BombIndex))==0||(crew&(1<<EngineerIndex))!=0;
         public readonly int[] Weights;
         public int WeightCapacityKg {get;}
         public bool WeightMode=>WeightCapacityKg>0;
@@ -24,7 +27,7 @@ namespace RiverCrossing.Levels
         private readonly Stack<(int mask,int bank,int minutes,int trips)> history=new Stack<(int,int,int,int)>();
         public int Remaining=>Dual!=null?Dual.Life(Dual.Lit):Math.Max(0,BatteryLimit-UsedMinutes);
         public int SelectedMinutes=>Cost(SelectedMask,Times);
-        public bool CanGo=>Phase==PuzzlePhase.Ready&&SelectedMask!=0&&(!WeightMode||SelectedWeight<=WeightCapacityKg)&&(Dual==null||(Dual.Bank(Dual.Lit)==TorchBank&&Remaining>=SelectedMinutes));
+        public bool CanGo=>Phase==PuzzlePhase.Ready&&SelectedMask!=0&&(!TimeBomb||ValidBombCrew(SelectedMask))&&(!WeightMode||SelectedWeight<=WeightCapacityKg)&&(Dual==null||(Dual.Bank(Dual.Lit)==TorchBank&&Remaining>=SelectedMinutes));
         public bool CanUndo=>history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public int BankOf(int i)=>(RightMask>>i)&1;
         public bool Selected(int i)=>(SelectedMask&(1<<i))!=0;
@@ -53,7 +56,7 @@ namespace RiverCrossing.Levels
         public static int Count(int mask){int n=0;for(;mask!=0;mask>>=1)n+=mask&1;return n;}
         public static int Cost(int mask,int[] times=null){int max=0;int[] t=times??new[]{1,2,5,8};for(int i=0;i<t.Length;i++)if((mask&(1<<i))!=0)max=Math.Max(max,t[i]);return max;}
         // Dijkstra over bank arrangements and torch locations. Returns time, then first crew.
-        public static (int minutes,int crew) Plan(int mask,int bank,int[] times=null,int[] weights=null,int weightCapacityKg=0)
+        public static (int minutes,int crew) Plan(int mask,int bank,int[] times=null,int[] weights=null,int weightCapacityKg=0,bool timeBomb=false)
         {
             times=times??new[]{1,2,5,8};int states=1<<times.Length,all=states-1,total=states*2;
             var distance=new int[total];var first=new int[total];var visited=new bool[total];for(int i=0;i<total;i++)distance[i]=10000;
@@ -63,7 +66,7 @@ namespace RiverCrossing.Levels
                 int node=-1;for(int i=0;i<total;i++)if(!visited[i]&&(node<0||distance[i]<distance[node]))node=i;
                 if(node<0||distance[node]==10000)break;if(node==total-1)return(distance[node],first[node]);visited[node]=true;
                 int right=node%states,side=node/states,shore=side==1?right:all^right;
-                for(int crew=1;crew<states;crew++)if((crew&shore)==crew&&Count(crew)<=2&&(weightCapacityKg<=0||Weight(crew,weights)<=weightCapacityKg))
+                for(int crew=1;crew<states;crew++)if((crew&shore)==crew&&Count(crew)<=2&&(!timeBomb||ValidBombCrew(crew))&&(weightCapacityKg<=0||Weight(crew,weights)<=weightCapacityKg))
                 {
                     int next=(right^crew)+states*(1-side),cost=distance[node]+(weightCapacityKg>0?1:Cost(crew,times));
                     if(cost<distance[next]){distance[next]=cost;first[next]=first[node]==0?crew:first[node];}

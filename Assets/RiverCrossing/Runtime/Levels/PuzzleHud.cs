@@ -129,6 +129,7 @@ namespace RiverCrossing.Levels
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
             if(game is BridgeController bridge&&!bridge.Session.WeightMode)counter.text=bridge.Session.Remaining+" / "+bridge.Session.BatteryLimit+" MIN LEFT · NEXT "+bridge.Session.SelectedMinutes+" MIN · "+game.DeliveredCount+" / "+game.PassengerCount+" ACROSS"+(Controller.ChallengeMode?" · GOAL "+Controller.MinimumCrossings+" MIN":"");
+            if(game is BridgeController bombBridge&&bombBridge.Session.TimeBomb)counter.text="FUSE "+bombBridge.Session.Remaining+" / 21 MIN | NEXT "+bombBridge.Session.SelectedMinutes+" MIN | "+game.DeliveredCount+" / 5 ACROSS";
             if(game is BridgeController weighted&&weighted.Session.WeightMode)counter.text=weighted.Session.SelectedWeight+" / "+weighted.Session.WeightCapacityKg+" KG | LANTERN: "+(weighted.Session.TorchBank==0?"LEFT":"RIGHT")+" | "+game.Crossings+" CROSSINGS";
             if(game is BridgeController dualBridge&&dualBridge.Session.Dual!=null)
             {
@@ -206,7 +207,7 @@ namespace RiverCrossing.Levels
         private void FocusFirst() => card.schedule.Execute(()=>card.Q<Button>()?.Focus());
         private void ShowFailure()
         {
-            terminal=true; BeginOverlay("puzzle-failed",game is PopulationCrossingController amnesia&&amnesia.Session.Amnesiacs!=null?"THIRD DRIFT":game is PopulationCrossingController magnetic&&magnetic.Session.Magnetic?"TRIP CREDITS EXHAUSTED":game is PopulationCrossingController potion&&potion.Session.Potion!=null?"POTION POWER LOST":game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
+            terminal=true; BeginOverlay("puzzle-failed",game is PopulationCrossingController amnesia&&amnesia.Session.Amnesiacs!=null?"THIRD DRIFT":game is PopulationCrossingController magnetic&&magnetic.Session.Magnetic?"TRIP CREDITS EXHAUSTED":game is PopulationCrossingController potion&&potion.Session.Potion!=null?"POTION POWER LOST":game is BridgeController bomb&&bomb.Session.TimeBomb?"THE BOMB DETONATED":game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
             Text(card,"!","failure-mark");
             Text(card,game.FailureReason,"result-copy");
             Text(card,game.FailureAdvice,"result-copy");
@@ -245,7 +246,7 @@ namespace RiverCrossing.Levels
                 Text(card,game.Definition.objective,"result-copy");
                 Text(card,game.CapacityCopy,"result-stat");
                 foreach(var line in game.RuleCopy) Text(card,line,"result-copy");
-                if(openingRules) Text(card,TimedBridge?"Tap one or two people to select, then press GO. Planning does not use battery.":game is BridgeController?"Select travelers, then press GO to carry the lantern across.":"Tap passengers to board, then press GO.","result-copy");
+                if(openingRules) Text(card,game is BridgeController bomb&&bomb.Session.TimeBomb?"Select travelers or Engineer + Bomb, then press GO. Planning uses no fuse time.":TimedBridge?"Tap one or two people to select, then press GO. Planning does not use battery.":game is BridgeController?"Select travelers, then press GO to carry the lantern across.":"Tap passengers to board, then press GO.","result-copy");
             }
             else if(helpRequested)
             {

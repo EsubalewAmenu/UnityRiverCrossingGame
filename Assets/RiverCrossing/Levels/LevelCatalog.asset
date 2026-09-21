@@ -228,3 +228,8 @@ MonoBehaviour:
     minimumScore: 11
     title: The Island of Distrust
     sceneName: Level42_IslandDistrust
+  - number: 43
+    scoreInMinutes: 1
+    minimumScore: 21
+    title: Time Bomb & Torch
+    sceneName: Level43_TimeBomb
