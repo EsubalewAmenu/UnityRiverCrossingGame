@@ -248,3 +248,8 @@ MonoBehaviour:
     minimumScore: 7
     title: The Chain of Command
     sceneName: Level46_ChainOfCommand
+  - number: 47
+    scoreInMinutes: 0
+    minimumScore: 15
+    title: The Island Relay
+    sceneName: Level47_IslandRelay

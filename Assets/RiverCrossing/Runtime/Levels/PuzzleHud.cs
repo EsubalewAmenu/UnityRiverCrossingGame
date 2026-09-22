@@ -19,7 +19,7 @@ namespace RiverCrossing.Levels
         public void ClearFeedback(){feedbackUntil=0;}
         private bool TimedBridge=>game is BridgeController bridge&&!bridge.Session.WeightMode;
         private Button cross,undo;
-        private Button islandLeft,islandRight;
+        private Button islandLeft,islandRight,rowA,rowB;
         private Button lanternCarry;
         private Button[] fuelButtons;
         private Button largeBoat,smallBoat;
@@ -77,8 +77,9 @@ namespace RiverCrossing.Levels
             {
                 var route=Box(bottom,"potion-controls");islandRoute=Text(route,"","potion-power");
                 var choices=Box(route,"potion-choices");
-                islandLeft=Button(choices,"BANK A","island-left",()=>island.SelectDestination(0),"potion-choice");
-                islandRight=Button(choices,"BANK B","island-right",()=>island.SelectDestination(2),"potion-choice");
+                islandLeft=Button(choices,"BANK A","island-left",()=>island.SelectDestination(island.Session.Boat-1),"potion-choice");
+                islandRight=Button(choices,"BANK B","island-right",()=>island.SelectDestination(island.Session.Boat+1),"potion-choice");
+                if(island.Session.Relay){rowA=Button(choices,"ROW A","row-a",()=>island.SelectRower(0),"potion-choice");rowB=Button(choices,"ROW B","row-b",()=>island.SelectRower(1),"potion-choice");}
             }
             if(game is TwoBoatsController two)
             {
@@ -176,10 +177,13 @@ namespace RiverCrossing.Levels
             }
             if(game is IslandController island)
             {
-                islandRoute.text="AT "+IslandSession.Name(island.Session.Boat).ToUpperInvariant()+" - "+(island.Session.Destination<0?"CHOOSE DESTINATION":"TO "+IslandSession.Name(island.Session.Destination).ToUpperInvariant());
-                islandLeft.parent.style.display=island.Session.Boat==1?DisplayStyle.Flex:DisplayStyle.None;
-                islandLeft.SetEnabled(island.Animation==FerryAnimation.Idle);islandRight.SetEnabled(island.Animation==FerryAnimation.Idle);
-                islandLeft.EnableInClassList("drain-selected",island.Session.Destination==0);islandRight.EnableInClassList("drain-selected",island.Session.Destination==2);
+                islandRoute.text="AT "+island.Session.StopName(island.Session.Boat).ToUpperInvariant()+" - "+(island.Session.Destination<0?"CHOOSE DESTINATION":"TO "+island.Session.StopName(island.Session.Destination).ToUpperInvariant());
+                islandLeft.parent.style.display=(island.Session.Relay||island.Session.Boat==1)?DisplayStyle.Flex:DisplayStyle.None;
+                islandLeft.text=island.Session.Boat>0?island.Session.StopName(island.Session.Boat-1).ToUpperInvariant():"START";
+                islandRight.text=island.Session.Boat<island.Session.End?island.Session.StopName(island.Session.Boat+1).ToUpperInvariant():"END";
+                islandLeft.SetEnabled(island.Animation==FerryAnimation.Idle&&island.Session.Boat>0);islandRight.SetEnabled(island.Animation==FerryAnimation.Idle&&island.Session.Boat<island.Session.End);
+                if(rowA!=null){rowA.text="ROW A: "+island.Session.ChargesA;rowB.text="ROW B: "+island.Session.ChargesB;rowA.SetEnabled(island.Animation==FerryAnimation.Idle&&island.SeatIndex(0)>=0&&island.Session.ChargesA>0);rowB.SetEnabled(island.Animation==FerryAnimation.Idle&&island.SeatIndex(1)>=0&&island.Session.ChargesB>0);rowA.EnableInClassList("drain-selected",island.Session.Rower==0);rowB.EnableInClassList("drain-selected",island.Session.Rower==1);}
+                islandLeft.EnableInClassList("drain-selected",island.Session.Destination==island.Session.Boat-1);islandRight.EnableInClassList("drain-selected",island.Session.Destination==island.Session.Boat+1);
             }
             if(game is TwoBoatsController two)
             {
