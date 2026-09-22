@@ -233,3 +233,8 @@ MonoBehaviour:
     minimumScore: 21
     title: Time Bomb & Torch
     sceneName: Level43_TimeBomb
+  - number: 44
+    scoreInMinutes: 0
+    minimumScore: 3
+    title: The Picky Boat
+    sceneName: Level44_PickyBoat

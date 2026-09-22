@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: PickyBoat
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 44
+  completionId: Level45
+  displayTitle: THE PICKY BOAT
+  objective: Bring all five people to the right bank.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  incompatibleCrew:
+  - firstId: A
+    secondId: B
+  magnetic: 0
+  amnesiacs: 0
+  sharkLantern: 0
+  court:
+    king: 
+    queen: 
+    knight: 
+    jester: 
+  hungryCrew:
+    captainId: 
+    sailorIds: []
+    caskIds: []
+  shiftingRaft: 0
+  tieredRowing:
+    masterId: 
+    adeptIds: []
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  isotopeRule:
+    scientistId: 
+    assistantId: 
+    containerIds: []
+  clanFeud:
+    mediatorId: 
+    clanA: []
+    clanB: []
+    clanC: []
+  elementalWard:
+    summonerId: 
+    totemId: 
+    elementalIds: []
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: "BOAT: 1\u20133 PEOPLE | EVERYONE CAN ROW"
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules: []
+  ruleText:
+  - A and B cannot travel in the boat together, even with a third person.
+  - They may share either bank. Everyone can row; the boat cannot cross empty.
+  helpText:
+  - Tap up to three people to board, then press GO. Tap someone aboard to unload.
+  - If A and B are both aboard, unload one to enable GO. No trips are lost while
+    choosing.
+  completionText: All five people are safely across!
+  counterLabel: 
+  hintNudge: Send A and B on separate trips. Use someone else to return the boat.
+  failureAdvice: Keep A and B on separate boat trips.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: A
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: B
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: C
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 9070830244173194333, guid: d55749bd0532e00429d90dff1fb4a530, type: 3}
+  - id: D
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 346403818330193334, guid: 5e2511ab8878efe4cab3c40e996f612b, type: 3}
+  - id: E
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 486777040559427259, guid: e0176b8bb83dc644091d2ad6c2a98af9, type: 3}

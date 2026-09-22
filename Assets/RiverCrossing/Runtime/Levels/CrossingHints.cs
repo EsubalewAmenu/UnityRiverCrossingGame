@@ -102,6 +102,7 @@ namespace RiverCrossing.Levels
                     if(population!=null&&population.RequiresSupervision&&population.supervision.checkBoat){var aboard=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)aboard.Add(ids[i]);if(!population.supervision.IsSafe(aboard))continue;}
                     if(population!=null&&population.cargoEscortRules!=null&&population.cargoEscortRules.Length>0){var passengers=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)passengers.Add(ids[i]);if(CargoEscortRule.Restriction(population.cargoEscortRules,passengers)!=null)continue;}
                     if(population!=null&&population.HasCourt){var passengers=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)passengers.Add(ids[i]);if(population.court.Failure(passengers,true)!=null)continue;}
+                    if(population!=null&&population.incompatibleCrew!=null&&population.incompatibleCrew.Length>0){var passengers=new List<string>();for(int i=0;i<ids.Length;i++)if((crew&(1<<i))!=0)passengers.Add(ids[i]);if(IncompatibleCrewRule.Restriction(population.incompatibleCrew,passengers)!=null)continue;}
                     int left=(all^node.mask)&~crew,right=node.mask&~crew;
                     if(!Safe(left)||!Safe(right))continue;
                     int next=node.bank==0?node.mask|crew:node.mask&~crew;

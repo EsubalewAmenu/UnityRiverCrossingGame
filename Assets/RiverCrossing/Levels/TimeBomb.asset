@@ -20,7 +20,7 @@ MonoBehaviour:
   crossingDuration: 6
   disembarkingDuration: 1.4
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level44_PickyBoat
   crossingTimes: 0100000002000000050000000a00000000000000
   batteryMinutes: 21
   dualTorches: 0
