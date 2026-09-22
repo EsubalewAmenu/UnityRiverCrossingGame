@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: FuelCrisis
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 45
+  completionId: Level46
+  displayTitle: THE FUEL CRISIS
+  objective: Bring all four people and both fuel cans to the right bank.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  fuelCrisis: 1
+  incompatibleCrew: []
+  magnetic: 0
+  amnesiacs: 0
+  sharkLantern: 0
+  court:
+    king: 
+    queen: 
+    knight: 
+    jester: 
+  hungryCrew:
+    captainId: 
+    sailorIds: []
+    caskIds: []
+  shiftingRaft: 0
+  tieredRowing:
+    masterId: 
+    adeptIds: []
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  isotopeRule:
+    scientistId: 
+    assistantId: 
+    containerIds: []
+  clanFeud:
+    mediatorId: 
+    clanA: []
+    clanB: []
+    clanC: []
+  elementalWard:
+    summonerId: 
+    totemId: 
+    elementalIds: []
+  maxTrips: 0
+  fixedRowerId: 
+  capacityText: 'BOAT: 2 PEOPLE / CANS | TANK: 6 L'
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules: []
+  ruleText:
+  - Start with 3 L in the tank. Every one-way crossing uses 1 L; anyone can row.
+  - F1 and F2 each hold 3 L and take one seat, even when empty.
+  - Refuel only at the right dock with a can there. Its full 3 L must fit in the
+    tank.
+  - Bring everyone AND both cans across. Arriving on zero is allowed. Planning uses
+    no fuel.
+  helpText:
+  - Start with 3 L in the tank. Every one-way crossing uses 1 L; anyone can row.
+  - F1 and F2 each hold 3 L and take one seat, even when empty.
+  - Refuel only at the right dock with a can there. Its full 3 L must fit in the
+    tank.
+  - Bring everyone AND both cans across. Arriving on zero is allowed. Planning uses
+    no fuel.
+  completionText: Everyone and both cans are safely across!
+  counterLabel: PEOPLE / CANS
+  hintNudge: Deliver fuel to the right dock before the tank runs dry.
+  failureAdvice: Undo to recover fuel or bring a full can to the right dock.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: A
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: B
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: C
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 9070830244173194333, guid: d55749bd0532e00429d90dff1fb4a530, type: 3}
+  - id: D
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 346403818330193334, guid: 5e2511ab8878efe4cab3c40e996f612b, type: 3}
+  - id: F1
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 8305009327432231857, guid: 922c5f910f80e9d439153019828dfa9a, type: 3}
+  - id: F2
+    role: 7
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 8305009327432231857, guid: 922c5f910f80e9d439153019828dfa9a, type: 3}

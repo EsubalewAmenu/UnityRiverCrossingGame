@@ -20,8 +20,9 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level45_FuelCrisis
   capacity: 3
+  fuelCrisis: 0
   incompatibleCrew:
   - firstId: A
     secondId: B

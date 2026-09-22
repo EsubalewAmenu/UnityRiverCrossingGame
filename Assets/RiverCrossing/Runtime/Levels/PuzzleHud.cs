@@ -21,6 +21,7 @@ namespace RiverCrossing.Levels
         private Button cross,undo;
         private Button islandLeft,islandRight;
         private Button lanternCarry;
+        private Button[] fuelButtons;
         private Button largeBoat,smallBoat;
         private Label boatLoad;
         private Button torchOne,torchTwo,carrySpare;
@@ -90,6 +91,12 @@ namespace RiverCrossing.Levels
             {
                 lanternCarry=Button(bottom,"LANTERN: LEAVE","lantern-carry",()=>{if(!game.Paused&&shark.Animation==FerryAnimation.Idle){shark.Session.SelectLantern(!shark.Session.SharkLantern.Carry);ClearFeedback();}},"potion-choice");
             }
+            if(game is PopulationCrossingController fuelGame&&fuelGame.Session.Fuel!=null)
+            {
+                var choices=Box(Box(bottom,"potion-controls"),"potion-choices");fuelButtons=new Button[2];
+                for(int i=0;i<2;i++){int index=i;fuelButtons[i]=Button(choices,"REFUEL F"+(i+1),"refuel-"+i,()=>fuelGame.Refuel(index),"potion-choice");}
+                undo.tooltip="Undo the last crossing or refueling action";
+            }
             credits=Text(bottom,"","credit-balance"); credits.name="credit-balance";
             cross=Button(bottom,"GO  >","crossing-action",game.PrimaryAction,"action-button");
             feedback=Text(safe,"","feedback-toast");
@@ -138,6 +145,11 @@ namespace RiverCrossing.Levels
                 Button[] buttons={torchOne,torchTwo};
                 for(int i=0;i<2;i++){buttons[i].text=(torches.Lit==i?"LIGHTING ":"LIGHT ")+"T"+(i+1)+" - "+torches.Life(i)+"m ("+(torches.Bank(i)==0?"L":"R")+")";buttons[i].SetEnabled(game.Phase==PuzzlePhase.Ready&&torches.Bank(i)==session.TorchBank&&torches.Life(i)>0);buttons[i].EnableInClassList("drain-selected",torches.Lit==i);}
                 carrySpare.text=torches.CarryBoth?"SPARE: CARRYING":"SPARE: LEAVE";carrySpare.SetEnabled(game.Phase==PuzzlePhase.Ready&&torches.Bank(0)==session.TorchBank&&torches.Bank(1)==session.TorchBank);carrySpare.EnableInClassList("drain-selected",torches.CarryBoth);
+            }
+            if(game is PopulationCrossingController fuelGame&&fuelGame.Session.Fuel!=null)
+            {
+                var fuel=fuelGame.Session.Fuel;counter.text="TANK "+fuel.Liters+" / 6 L | "+game.Crossings+" TRIPS | "+game.DeliveredCount+" / 6 ACROSS";
+                for(int i=0;i<2;i++){fuelButtons[i].text=fuel.Full(i)?"REFUEL F"+(i+1)+" (+3 L)":"F"+(i+1)+": EMPTY";fuelButtons[i].SetEnabled(!game.Paused&&fuelGame.Animation==FerryAnimation.Idle&&fuel.CanRefuel(fuelGame.Session,i));fuelButtons[i].tooltip="Right dock only. Bring the full can here; tank must have space for 3 liters.";}
             }
             if(game is PopulationCrossingController amnesia&&amnesia.Session.Amnesiacs!=null)counter.text="MISTAKES: "+amnesia.Session.Amnesiacs.Mistakes+"/2 | "+amnesia.Session.Amnesiacs.CandidateLabel+" | "+game.Crossings+" CROSSINGS";
             if(game is PopulationCrossingController magnetic&&magnetic.Session.Magnetic)counter.text="TRIP CREDITS: "+magnetic.Session.CreditsRemaining+"/7 | NEXT: "+(magnetic.Session.SelectedCreditCost==0?"--":magnetic.Session.SelectedCreditCost.ToString())+" | "+game.Crossings+" CROSSINGS";

@@ -238,3 +238,8 @@ MonoBehaviour:
     minimumScore: 3
     title: The Picky Boat
     sceneName: Level44_PickyBoat
+  - number: 45
+    scoreInMinutes: 0
+    minimumScore: 9
+    title: The Fuel Crisis
+    sceneName: Level45_FuelCrisis

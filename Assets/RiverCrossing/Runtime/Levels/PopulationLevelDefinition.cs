@@ -16,6 +16,7 @@ namespace RiverCrossing.Levels
     public sealed class PopulationLevelDefinition : CrossingLevelDefinition
     {
         public int capacity=2;
+        public bool fuelCrisis;
         public IncompatibleCrewRule[] incompatibleCrew;
         public bool magnetic;
         public bool amnesiacs;
@@ -73,7 +74,7 @@ namespace RiverCrossing.Levels
                 foreach(var person in people) { if(person.weightKg<=0) throw new InvalidOperationException("Every passenger needs a positive weight."); weights.Add(person.id,person.weightKg); }
             }
             var nonRowers=new List<string>();foreach(var person in people)if(person.cannotRow)nonRowers.Add(person.id);
-            return new PopulationCrossingSession(roles,capacity,spouses,weights,weightCapacityKg,nonRowers,noBankRestrictions,RequiresSupervision?supervision:null,fixedRowerId,unattendedRules,outnumberingFailure,maxTrips,cargoEscortRules,HasPotionRule?potionRule:null,guardedCargoRules,HasElementalWard?elementalWard:null,HasClanFeud?clanFeud:null,HasIsotope?isotopeRule:null,shiftingRaft,HasTieredRowing?tieredRowing:null,HasHungryCrew?hungryCrew:null,magnetic,amnesiacs,HasCourt?court:null,sharkLantern,incompatibleCrew);
+            return new PopulationCrossingSession(roles,capacity,spouses,weights,weightCapacityKg,nonRowers,noBankRestrictions,RequiresSupervision?supervision:null,fixedRowerId,unattendedRules,outnumberingFailure,maxTrips,cargoEscortRules,HasPotionRule?potionRule:null,guardedCargoRules,HasElementalWard?elementalWard:null,HasClanFeud?clanFeud:null,HasIsotope?isotopeRule:null,shiftingRaft,HasTieredRowing?tieredRowing:null,HasHungryCrew?hungryCrew:null,magnetic,amnesiacs,HasCourt?court:null,sharkLantern,incompatibleCrew,fuelCrisis);
         }
     }
 }

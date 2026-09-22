@@ -53,7 +53,7 @@ namespace RiverCrossing.Levels
             if(!Session.Toggle(id)) { hud.ShowFeedback(Puzzle.HasElementalWard&&Session.BankOf(id)==Session.BoatBank?"Carry one elemental, plus the totem in its own slot.":Session.WouldExceedWeight(id)?"That would exceed "+Puzzle.weightCapacityKg+" kg. Unload someone first.":Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
             if(Session.CrewRestriction!=null)hud.ShowFeedback(Session.CrewRestriction);
             else if(!Session.HasRower&&Session.Aboard.Count>0)hud.ShowFeedback("A skilled rower must join the passenger before GO.");
-            if((Session.ShiftingRaft!=null||Session.Tiered!=null)&&Session.CrewRestriction==null||(Session.HungryCrew!=null||Session.Magnetic||Session.Amnesiacs!=null||Session.Court!=null||Session.SharkLantern!=null||Session.IncompatibleCrew!=null)&&Session.CanGo)hud.ClearFeedback();
+            if((Session.ShiftingRaft!=null||Session.Tiered!=null)&&Session.CrewRestriction==null||(Session.HungryCrew!=null||Session.Magnetic||Session.Amnesiacs!=null||Session.Court!=null||Session.SharkLantern!=null||Session.IncompatibleCrew!=null||Session.Fuel!=null)&&Session.CanGo)hud.ClearFeedback();
             changed=id;
             for(int i=0;i<people.Length;i++)
             {
@@ -114,6 +114,7 @@ namespace RiverCrossing.Levels
         {
             foreach(var person in people)
             {
+                if(Session.Fuel!=null&&Session.Fuel.CanIndex(person.id)>=0)person.badge.text=person.id+(Session.Fuel.Full(Session.Fuel.CanIndex(person.id))?" - 3 L":" - EMPTY");
                 int index=SeatIndex(person.id);
                 bool seated=Session.IsFixedRower(person.id)||index>=0&&(Animation==FerryAnimation.Idle||Animation==FerryAnimation.Turning||Animation==FerryAnimation.Rowing);
                 bool walking=(Animation==FerryAnimation.Loading&&(index>=0||person.id==changed))||(Animation==FerryAnimation.Landing&&index>=0);
@@ -141,6 +142,7 @@ namespace RiverCrossing.Levels
             Session.Reset(); Animation=FerryAnimation.Idle; changed=null; crew=null; base.Restart(); boat.transform.rotation=Quaternion.identity;
             foreach(var person in people) { PlacePerson(person); person.Pose(Session.IsFixedRower(person.id),false,false,0,true); if(Session.IsFixedRower(person.id))person.Character.HoldOars(boat); person.FaceBadge(levelCamera); }
         }
+        public void Refuel(int index){if(Paused||leaving||Animation!=FerryAnimation.Idle||!Session.Refuel(index))return;hud.ClearFeedback();AnimateActors();hud.Refresh();}
         public void Undo()
         {
             if(!CanUndo||leaving||!Session.Undo()) return;
