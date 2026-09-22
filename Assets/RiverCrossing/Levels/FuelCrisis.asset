@@ -20,9 +20,13 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level46_ChainOfCommand
   capacity: 2
   fuelCrisis: 1
+  commandSupervision:
+    commanderId:
+    radioId:
+    soldierIds: []
   incompatibleCrew: []
   magnetic: 0
   amnesiacs: 0

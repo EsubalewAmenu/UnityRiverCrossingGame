@@ -243,3 +243,8 @@ MonoBehaviour:
     minimumScore: 9
     title: The Fuel Crisis
     sceneName: Level45_FuelCrisis
+  - number: 46
+    scoreInMinutes: 0
+    minimumScore: 7
+    title: The Chain of Command
+    sceneName: Level46_ChainOfCommand
