@@ -2,7 +2,7 @@
 using UnityEngine;
 namespace RiverCrossing.Levels
 {
-    public enum FerryAnimation { Idle, Loading, Turning, Rowing, Landing }
+    public enum FerryAnimation { Idle, Loading, Turning, Rowing, Landing, StormWarning, StormReturn }
     public sealed class PopulationCrossingController : CrossingLevelController,IPuzzleLevel
     {
         public PuzzleHud hud;
@@ -105,8 +105,19 @@ namespace RiverCrossing.Levels
                 {
                     Session.FinishTrip();if(Session.Amnesiacs!=null)hud.ShowFeedback(Session.Amnesiacs.Clue); Animation=FerryAnimation.Idle;
                     foreach(var person in people) PlacePerson(person); crew=null;
+                    if(Session.Storm!=null&&Session.Storm.Pending){for(int i=0;i<people.Length;i++)starts[i]=people[i].transform.position;Animation=FerryAnimation.StormWarning;elapsed=0;}
                     if(Phase==PuzzlePhase.Completed) CompleteLevel();
                 }
+            }
+            else if(Animation==FerryAnimation.StormWarning)
+            {
+                if(elapsed>=2.5f){Animation=FerryAnimation.StormReturn;elapsed=0;}
+            }
+            else if(Animation==FerryAnimation.StormReturn)
+            {
+                float t=Mathf.Clamp01(elapsed/(ReducedMotion?.8f:2.5f));
+                for(int i=0;i<people.Length;i++)if(Session.Storm.Returns(people[i].id))MoveArc(people[i].transform,starts[i],people[i].Slot(RiverBank.Left),t,ReducedMotion?0:.7f);
+                if(t>=1){Session.ResolveStorm();foreach(var person in people)PlacePerson(person);Animation=FerryAnimation.Idle;hud.ShowFeedback("Storm passed. The boat stays on the right bank.");}
             }
             Progress=DeliveredCount/(float)PassengerCount;
         }
@@ -115,6 +126,7 @@ namespace RiverCrossing.Levels
             foreach(var person in people)
             {
                 if(Session.Fuel!=null&&Session.Fuel.CanIndex(person.id)>=0)person.badge.text=person.id+(Session.Fuel.Full(Session.Fuel.CanIndex(person.id))?" - 3 L":" - EMPTY");
+                if(Session.Storm!=null){bool selected=Session.Storm.Pending&&Session.Storm.Returns(person.id);person.badge.text=person.id+(selected?"  WIND":"");person.badge.color=selected?new Color(1,.8f,.25f):Color.white;}
                 int index=SeatIndex(person.id);
                 bool seated=Session.IsFixedRower(person.id)||index>=0&&(Animation==FerryAnimation.Idle||Animation==FerryAnimation.Turning||Animation==FerryAnimation.Rowing);
                 bool walking=(Animation==FerryAnimation.Loading&&(index>=0||person.id==changed))||(Animation==FerryAnimation.Landing&&index>=0);

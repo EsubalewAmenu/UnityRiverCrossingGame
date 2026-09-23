@@ -253,3 +253,8 @@ MonoBehaviour:
     minimumScore: 15
     title: The Island Relay
     sceneName: Level47_IslandRelay
+  - number: 48
+    scoreInMinutes: 0
+    minimumScore: 11
+    title: The Shifting Goal
+    sceneName: Level48_ShiftingGoal

@@ -20,5 +20,5 @@ MonoBehaviour:
   crossingDuration: 2.5
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level48_ShiftingGoal
   relay: 1

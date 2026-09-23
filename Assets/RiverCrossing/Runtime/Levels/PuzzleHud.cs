@@ -11,7 +11,7 @@ namespace RiverCrossing.Levels
         private IPuzzleLevel game;
         private UIDocument document;
         private VisualElement root,safe,overlay,card,fill;
-        private Label counter,feedback,credits;
+        private Label counter,feedback,credits,stormStatus;
         private VisualElement bannerBackdrop;
         private float feedbackUntil;
         private CrossingLevelController Controller => (CrossingLevelController)game;
@@ -98,6 +98,7 @@ namespace RiverCrossing.Levels
                 for(int i=0;i<2;i++){int index=i;fuelButtons[i]=Button(choices,"REFUEL F"+(i+1),"refuel-"+i,()=>fuelGame.Refuel(index),"potion-choice");}
                 undo.tooltip="Undo the last crossing or refueling action";
             }
+            if(game is PopulationCrossingController stormGame&&stormGame.Session.Storm!=null){stormStatus=Text(Box(bottom,"potion-controls"),"","potion-power");stormStatus.name="storm-status";}
             credits=Text(bottom,"","credit-balance"); credits.name="credit-balance";
             cross=Button(bottom,"GO  >","crossing-action",game.PrimaryAction,"action-button");
             feedback=Text(safe,"","feedback-toast");
@@ -133,6 +134,7 @@ namespace RiverCrossing.Levels
 
             fill.style.width=Length.Percent(game.Progress*100);
             counter.text=game.DeliveredCount+" / "+game.PassengerCount+" "+game.CounterNoun+" ACROSS  ·  "+game.Crossings+" CROSSINGS";
+            if(stormStatus!=null&&game is PopulationCrossingController stormGame){var storm=stormGame.Session.Storm;stormStatus.text=storm.Pending?"STORM: "+storm.PairNames+" RETURN TO START":storm.Used?"STORM PASSED - NO MORE RETURNS":"STORM AT 4 ACROSS - TWO WILL RETURN";}
             feedback.style.display=Time.unscaledTime<feedbackUntil?DisplayStyle.Flex:DisplayStyle.None;
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
