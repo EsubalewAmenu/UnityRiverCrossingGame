@@ -66,7 +66,7 @@ namespace RiverCrossing.Levels
                     var occupants=new List<string>();for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)occupants.Add(ids[i]);
                     if(GuardedCargoRule.Failure(population.guardedCargoRules,occupants)!=null)return false;
                 }
-                if(population.weightCapacityKg>0||population.noBankRestrictions)return true;
+                if(population.noBankRestrictions||(population.weightCapacityKg>0&&!population.jealousCouples))return true;
                 int m=0,c=0;
                 for(int i=0;i<ids.Length;i++)if((shore&(1<<i))!=0)
                 {

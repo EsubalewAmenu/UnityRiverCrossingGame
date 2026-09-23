@@ -17,6 +17,7 @@ namespace RiverCrossing.Levels
         private readonly HashSet<string> nonRowers;
         private readonly bool noBankRestrictions;
         private readonly string outnumberingFailure;
+        private readonly string tripLimitFailure;
         private readonly CargoEscortRule[] cargoEscortRules;
         private readonly GuardedCargoRule[] guardedCargoRules;
         public ElementalWardRule Ward { get; }
@@ -72,9 +73,10 @@ namespace RiverCrossing.Levels
         public int DeliveredCount { get { int count=0; foreach(var b in banks.Values) if(b==RiverBank.Right) count++; return count; } }
         public bool CanUndo => (Amnesiacs==null||Amnesiacs.Mistakes<=2)&&history.Count>0&&(Phase==PuzzlePhase.Ready||Phase==PuzzlePhase.Failed);
         public bool CanGo => Phase==PuzzlePhase.Ready&&aboard.Count>0&&HasRower&&CrewRestriction==null&&(Potion==null||Potion.CanDrain(Aboard))&&aboard.Count<=Capacity&&(weights==null||AboardWeightKg<=WeightCapacityKg);
-        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null,PotionRule potionRule=null,GuardedCargoRule[] guardedCargoRules=null,ElementalWardRule elementalWard=null,ClanFeudRule clanFeud=null,IsotopeRule isotopeRule=null,bool shiftingRaft=false,TieredRowingRule tieredRowing=null,HungryCrewRule hungryCrew=null,bool magnetic=false,bool amnesiacs=false,CourtRule court=null,bool sharkLantern=false,IncompatibleCrewRule[] incompatibleCrew=null,bool fuelCrisis=false,CommandSupervisionRule commandSupervision=null,bool shiftingGoal=false,bool lyingGuards=false)
+        public PopulationCrossingSession(IDictionary<string,FerryRole> people,int capacity=2,IDictionary<string,string> spouses=null,IDictionary<string,int> weights=null,int weightCapacityKg=0,IEnumerable<string> nonRowers=null,bool noBankRestrictions=false,SupervisionRule supervision=null,string fixedRowerId=null,UnattendedRule[] unattendedRules=null,string outnumberingFailure=null,int maxTrips=0,CargoEscortRule[] cargoEscortRules=null,PotionRule potionRule=null,GuardedCargoRule[] guardedCargoRules=null,ElementalWardRule elementalWard=null,ClanFeudRule clanFeud=null,IsotopeRule isotopeRule=null,bool shiftingRaft=false,TieredRowingRule tieredRowing=null,HungryCrewRule hungryCrew=null,bool magnetic=false,bool amnesiacs=false,CourtRule court=null,bool sharkLantern=false,IncompatibleCrewRule[] incompatibleCrew=null,bool fuelCrisis=false,CommandSupervisionRule commandSupervision=null,bool shiftingGoal=false,bool lyingGuards=false,string tripLimitFailure=null)
         {
             if(people==null||people.Count==0||capacity<1) throw new ArgumentException("People and a positive boat capacity are required.");
+            this.tripLimitFailure=tripLimitFailure;
             if(maxTrips<0)throw new ArgumentOutOfRangeException(nameof(maxTrips));MaxTrips=maxTrips;this.cargoEscortRules=cargoEscortRules;this.guardedCargoRules=guardedCargoRules;
             Guards=lyingGuards?new LyingGuardsState(0):null;Storm=shiftingGoal?new ShiftingGoalState(UnityEngine.Random.Range(0,int.MaxValue)):null;CommandSupervision=commandSupervision;Fuel=fuelCrisis?new FuelState():null;IncompatibleCrew=incompatibleCrew;SharkLantern=sharkLantern?new SharkLanternState():null;Court=court;Amnesiacs=amnesiacs?new AmnesiacState():null;Magnetic=magnetic;HungryCrew=hungryCrew;Tiered=tieredRowing==null?null:new TieredRowingState(tieredRowing);ShiftingRaft=shiftingRaft?new ShiftingRaftState():null;Ward=elementalWard;Feud=clanFeud;Isotope=isotopeRule==null?null:new IsotopeState(isotopeRule);
             roles=new Dictionary<string,FerryRole>(people); Capacity=capacity;this.supervision=supervision;this.fixedRowerId=fixedRowerId;this.unattendedRules=unattendedRules;
@@ -133,7 +135,7 @@ namespace RiverCrossing.Levels
             if(FailureReason==null&&Potion!=null&&Potion.Total<Potion.Rule.requiredPower)FailureReason="Too much potion power was lost. At least "+Potion.Rule.requiredPower+" full containers are needed.";
             Potion?.ClearSelection();
             TimerExpired=FailureReason==null&&DeliveredCount<PassengerCount&&MaxTrips>0&&Crossings>=MaxTrips;
-            if(TimerExpired)FailureReason="The boat self-destructed after "+MaxTrips+" trips. The mission is incomplete.";
+            if(TimerExpired)FailureReason=string.IsNullOrEmpty(tripLimitFailure)?"The boat self-destructed after "+MaxTrips+" trips. The mission is incomplete.":tripLimitFailure;
             if(Magnetic&&(CreditsUsed>7||CreditsUsed==7&&DeliveredCount<PassengerCount))FailureReason="No trip credits remain. Everyone must arrive within 7 credits.";
             Phase=FailureReason!=null?PuzzlePhase.Failed:DeliveredCount==PassengerCount?PuzzlePhase.Completed:PuzzlePhase.Ready;
             if(FailureReason==null&&Storm!=null&&Storm.Prepare(ShiftingGoalState.Mask(this)))Phase=PuzzlePhase.Travelling;
@@ -168,7 +170,7 @@ namespace RiverCrossing.Levels
                 var theft=GuardedCargoRule.Failure(guardedCargoRules,occupants);
                 if(theft!=null)return (bank==RiverBank.Left?"Left":"Right")+" bank: "+theft;
             }
-            if(weights!=null||noBankRestrictions)return null;
+            if(noBankRestrictions)return null;
             if(spouses!=null)
             {
                 var present=new HashSet<string>();
@@ -181,6 +183,7 @@ namespace RiverCrossing.Levels
                 }
                 return null;
             }
+            if(weights!=null)return null;
             int missionaries=0,cannibals=0;
             foreach(var pair in banks)
             {

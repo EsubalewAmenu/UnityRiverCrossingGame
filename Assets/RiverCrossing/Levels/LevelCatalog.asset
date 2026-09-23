@@ -263,3 +263,8 @@ MonoBehaviour:
     minimumScore: 3
     title: The Lying Guards
     sceneName: Level49_LyingGuards
+  - number: 50
+    scoreInMinutes: 0
+    minimumScore: 9
+    title: The Ultimate Challenge
+    sceneName: Level50_UltimateChallenge

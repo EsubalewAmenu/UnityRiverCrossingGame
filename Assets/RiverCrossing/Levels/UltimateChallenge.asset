@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: UltimateChallenge
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 50
+  completionId: Level51
+  displayTitle: THE ULTIMATE CHALLENGE
+  objective: Bring all four couples across within 9 crossings.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 3
+  fuelCrisis: 0
+  shiftingGoal: 0
+  lyingGuards: 0
+  commandSupervision:
+    commanderId: 
+    radioId: 
+    soldierIds: []
+  incompatibleCrew: []
+  magnetic: 0
+  amnesiacs: 0
+  sharkLantern: 0
+  court:
+    king: 
+    queen: 
+    knight: 
+    jester: 
+  hungryCrew:
+    captainId: 
+    sailorIds: []
+    caskIds: []
+  shiftingRaft: 0
+  tieredRowing:
+    masterId: 
+    adeptIds: []
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  isotopeRule:
+    scientistId: 
+    assistantId: 
+    containerIds: []
+  clanFeud:
+    mediatorId: 
+    clanA: []
+    clanB: []
+    clanC: []
+  elementalWard:
+    summonerId: 
+    totemId: 
+    elementalIds: []
+  maxTrips: 9
+  fixedRowerId: 
+  capacityText: 'BOAT: 3 PEOPLE / 240 KG | HUSBANDS + W1 CAN ROW'
+  tripLimitFailure: Nine crossings used, but not everyone is across. Undo or restart
+    to find the optimal route.
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules: []
+  ruleText:
+  - A wife cannot share a bank with another husband unless her own husband is present.
+    Wives-only banks are safe.
+  - Only H1-H4 and W1 can row. W2-W4 need a rower aboard.
+  - Husbands weigh 80 kg; wives weigh 50 kg. Carry up to 3 people (240 kg).
+  - Finish within 9 one-way crossings, including returns. Planning and boarding use
+    no crossings.
+  helpText:
+  - A wife cannot share a bank with another husband unless her own husband is present.
+    Wives-only banks are safe.
+  - Only H1-H4 and W1 can row. W2-W4 need a rower aboard.
+  - Husbands weigh 80 kg; wives weigh 50 kg. Carry up to 3 people (240 kg).
+  - Finish within 9 one-way crossings, including returns. Planning and boarding use
+    no crossings.
+  completionText: All four couples are safe! You completed the final challenge and
+    all 50 levels.
+  counterLabel: 
+  hintNudge: W1 is the only wife who can bring the boat back. Every crossing counts.
+  failureAdvice: Check both banks and keep a rower available. Complete all eight
+    deliveries within 9 crossings.
+  jealousCouples: 1
+  noBankRestrictions: 0
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 240
+  people:
+  - id: H1
+    role: 2
+    spouseId: W1
+    weightKg: 80
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: H2
+    role: 2
+    spouseId: W2
+    weightKg: 80
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: H3
+    role: 2
+    spouseId: W3
+    weightKg: 80
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: H4
+    role: 2
+    spouseId: W4
+    weightKg: 80
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: W1
+    role: 3
+    spouseId: H1
+    weightKg: 50
+    cannotRow: 0
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: W2
+    role: 3
+    spouseId: H2
+    weightKg: 50
+    cannotRow: 1
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: W3
+    role: 3
+    spouseId: H3
+    weightKg: 50
+    cannotRow: 1
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
+  - id: W4
+    role: 3
+    spouseId: H4
+    weightKg: 50
+    cannotRow: 1
+    prefab: {fileID: 1990616397193361180, guid: 75946523386f0b1418823f676e35d6e2, type: 3}
