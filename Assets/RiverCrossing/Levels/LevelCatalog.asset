@@ -258,3 +258,8 @@ MonoBehaviour:
     minimumScore: 11
     title: The Shifting Goal
     sceneName: Level48_ShiftingGoal
+  - number: 49
+    scoreInMinutes: 0
+    minimumScore: 3
+    title: The Lying Guards
+    sceneName: Level49_LyingGuards

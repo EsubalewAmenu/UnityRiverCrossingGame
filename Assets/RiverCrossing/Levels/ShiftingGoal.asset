@@ -20,10 +20,11 @@ MonoBehaviour:
   crossingDuration: 3.3
   disembarkingDuration: 0.85
   menuScene: LandingPage
-  nextLevelScene: 
+  nextLevelScene: Level49_LyingGuards
   capacity: 3
   fuelCrisis: 0
   shiftingGoal: 1
+  lyingGuards: 0
   commandSupervision:
     commanderId: 
     radioId: 

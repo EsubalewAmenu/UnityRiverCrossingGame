@@ -49,7 +49,7 @@ namespace RiverCrossing.Levels
         public void TapPerson(string id)
         {
             if(Paused||leaving||LandscapeOnly.Blocked||Animation!=FerryAnimation.Idle) return;
-            if(Session.IsFixedRower(id)){hud.ShowFeedback(Puzzle.HasElementalWard?"The Summoner stays at the oars.":Session.Potion!=null?"You stay at the oars. Board a potion, then choose DRAIN.":"The zookeeper stays in the boat.");return;}
+            if(Session.IsFixedRower(id)){hud.ShowFeedback(Session.Guards!=null?"You stay at the controls. Board one guard, then choose a lever.":Puzzle.HasElementalWard?"The Summoner stays at the oars.":Session.Potion!=null?"You stay at the oars. Board a potion, then choose DRAIN.":"The zookeeper stays in the boat.");return;}
             if(!Session.Toggle(id)) { hud.ShowFeedback(Puzzle.HasElementalWard&&Session.BankOf(id)==Session.BoatBank?"Carry one elemental, plus the totem in its own slot.":Session.WouldExceedWeight(id)?"That would exceed "+Puzzle.weightCapacityKg+" kg. Unload someone first.":Session.Aboard.Count>=Puzzle.capacity?"The boat is full. Tap someone aboard to unload.":"That person is on the other bank."); return; }
             if(Session.CrewRestriction!=null)hud.ShowFeedback(Session.CrewRestriction);
             else if(!Session.HasRower&&Session.Aboard.Count>0)hud.ShowFeedback("A skilled rower must join the passenger before GO.");
@@ -90,7 +90,9 @@ namespace RiverCrossing.Levels
             }
             else if(Animation==FerryAnimation.Rowing)
             {
-                float t=Mathf.Clamp01(elapsed/(definition.crossingDuration*(Session.Magnetic&&Session.Aboard.Count==1?2:1))); boat.MoveBetween(Mooring(departure),Mooring(destination),drifting?Mathf.Sin(t*Mathf.PI)*.4f:t);
+                float t=Mathf.Clamp01(elapsed/(definition.crossingDuration*(Session.Magnetic&&Session.Aboard.Count==1?2:1)));
+                if(Session.Guards!=null&&!Session.Guards.SelectedIsSafe){boat.MoveBetween(Mooring(departure),Mooring(destination),t*.18f);boat.transform.position+=Vector3.down*(t*1.8f);if(t>=1){Session.FinishTrip();Animation=FerryAnimation.Idle;crew=null;foreach(var person in people)if(!Session.IsFixedRower(person.id))PlacePerson(person);}return;}
+                boat.MoveBetween(Mooring(departure),Mooring(destination),drifting?Mathf.Sin(t*Mathf.PI)*.4f:t);
                 if(t>=1)
                 {
                     for(int i=0;i<people.Length;i++) if(Session.IsAboard(people[i].id)&&!Session.IsFixedRower(people[i].id)) { people[i].transform.SetParent(null,true); starts[i]=people[i].transform.position; }

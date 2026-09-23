@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9657f301aa15ca84aa9081188e15e1ba, type: 3}
+  m_Name: LyingGuards
+  m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Levels.PopulationLevelDefinition
+  levelNumber: 49
+  completionId: Level50
+  displayTitle: THE LYING GUARDS
+  objective: Deduce the safe lever and bring both guards across.
+  boardingDuration: 0.85
+  crossingDuration: 3.3
+  disembarkingDuration: 0.85
+  menuScene: LandingPage
+  nextLevelScene: 
+  capacity: 2
+  fuelCrisis: 0
+  shiftingGoal: 0
+  lyingGuards: 1
+  commandSupervision:
+    commanderId: 
+    radioId: 
+    soldierIds: []
+  incompatibleCrew: []
+  magnetic: 0
+  amnesiacs: 0
+  sharkLantern: 0
+  court:
+    king: 
+    queen: 
+    knight: 
+    jester: 
+  hungryCrew:
+    captainId: 
+    sailorIds: []
+    caskIds: []
+  shiftingRaft: 0
+  tieredRowing:
+    masterId: 
+    adeptIds: []
+  potionRule:
+    containerIds: []
+    requiredPower: 2
+  isotopeRule:
+    scientistId: 
+    assistantId: 
+    containerIds: []
+  clanFeud:
+    mediatorId: 
+    clanA: []
+    clanB: []
+    clanC: []
+  elementalWard:
+    summonerId: 
+    totemId: 
+    elementalIds: []
+  maxTrips: 0
+  fixedRowerId: You
+  capacityText: 'BOAT: YOU + ONE GUARD - ONLY YOU CAN ROW'
+  outnumberingFailure: 
+  unattendedRules: []
+  cargoEscortRules: []
+  guardedCargoRules: []
+  ruleText:
+  - One guard always tells the truth; the other always lies. Their identities are
+    hidden.
+  - Ask ONE yes/no question for the whole attempt. Choose a guard ashore on your
+    bank, then a question.
+  - One lever is safe; the other sinks the boat. Select a lever before GO. Levers
+    stay fixed for this attempt.
+  - Your answer stays visible. Undo keeps it and never changes the guards or levers.
+    Restart gives a fresh puzzle.
+  helpText:
+  - One guard always tells the truth; the other always lies. Their identities are
+    hidden.
+  - Ask ONE yes/no question for the whole attempt. Choose a guard ashore on your
+    bank, then a question.
+  - One lever is safe; the other sinks the boat. Select a lever before GO. Levers
+    stay fixed for this attempt.
+  - Your answer stays visible. Undo keeps it and never changes the guards or levers.
+    Restart gives a fresh puzzle.
+  completionText: You and both guards are safely across!
+  counterLabel: 
+  hintNudge: 
+  failureAdvice: Undo to try the other lever, or restart for a fresh question. Undo
+    does not restore your question.
+  jealousCouples: 0
+  noBankRestrictions: 1
+  supervision:
+    supervisorId: 
+    subjectId: 
+    protectedIds: []
+    failureExplanation: 
+    checkBoat: 0
+  weightCapacityKg: 0
+  people:
+  - id: You
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 0
+    prefab: {fileID: 4094101922059294323, guid: 94b291d9a58b88944b2364b2306b64d9, type: 3}
+  - id: A
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 5342385260718916137, guid: 2323c468277abcb4e9e888239f50aea6, type: 3}
+  - id: B
+    role: 4
+    spouseId: 
+    weightKg: 0
+    cannotRow: 1
+    prefab: {fileID: 5342385260718916137, guid: 2323c468277abcb4e9e888239f50aea6, type: 3}

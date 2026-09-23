@@ -20,7 +20,10 @@ namespace RiverCrossing.Levels
         private bool TimedBridge=>game is BridgeController bridge&&!bridge.Session.WeightMode;
         private Button cross,undo;
         private Button islandLeft,islandRight,rowA,rowB;
-        private Button lanternCarry;
+        private Button lanternCarry,askGuard,leftLever,rightLever;
+        private Label guardRecord;
+        private bool questionRequested;
+        private string chosenGuard="A";
         private Button[] fuelButtons;
         private Button largeBoat,smallBoat;
         private Label boatLoad;
@@ -99,13 +102,14 @@ namespace RiverCrossing.Levels
                 undo.tooltip="Undo the last crossing or refueling action";
             }
             if(game is PopulationCrossingController stormGame&&stormGame.Session.Storm!=null){stormStatus=Text(Box(bottom,"potion-controls"),"","potion-power");stormStatus.name="storm-status";}
+            if(game is PopulationCrossingController guards&&guards.Session.Guards!=null){var panel=Box(bottom,"potion-controls");guardRecord=Text(panel,"","potion-power");guardRecord.name="guard-record";guardRecord.style.whiteSpace=WhiteSpace.Normal;guardRecord.style.maxWidth=760;var choices=Box(panel,"potion-choices");askGuard=Button(choices,"? ASK","ask-guard",OpenGuardQuestions,"potion-choice");leftLever=Button(choices,"LEFT LEVER","left-lever",()=>guards.Session.SelectLever(0),"potion-choice");rightLever=Button(choices,"RIGHT LEVER","right-lever",()=>guards.Session.SelectLever(1),"potion-choice");leftLever.style.minWidth=170;rightLever.style.minWidth=170;}
             credits=Text(bottom,"","credit-balance"); credits.name="credit-balance";
             cross=Button(bottom,"GO  >","crossing-action",game.PrimaryAction,"action-button");
             feedback=Text(safe,"","feedback-toast");
             overlay=Box(root,"tutorial-overlay"); overlay.style.display=DisplayStyle.None;
             overlay.RegisterCallback<PointerUpEvent>(evt=>{
                 if(!game.Paused||terminal)return;
-                if(rulesRequested||(helpRequested&&evt.target==overlay)){evt.StopPropagation();game.SetPaused(false);Refresh();}
+                if(rulesRequested||((helpRequested||questionRequested)&&evt.target==overlay)){evt.StopPropagation();game.SetPaused(false);Refresh();}
             },TrickleDown.TrickleDown);
             root.RegisterCallback<KeyDownEvent>(TrapFocus,TrickleDown.TrickleDown);
             openingRules=rulesRequested=true; game.SetPaused(true); Refresh();
@@ -135,6 +139,7 @@ namespace RiverCrossing.Levels
             fill.style.width=Length.Percent(game.Progress*100);
             counter.text=game.DeliveredCount+" / "+game.PassengerCount+" "+game.CounterNoun+" ACROSS  ·  "+game.Crossings+" CROSSINGS";
             if(stormStatus!=null&&game is PopulationCrossingController stormGame){var storm=stormGame.Session.Storm;stormStatus.text=storm.Pending?"STORM: "+storm.PairNames+" RETURN TO START":storm.Used?"STORM PASSED - NO MORE RETURNS":"STORM AT 4 ACROSS - TWO WILL RETURN";}
+            if(guardRecord!=null&&game is PopulationCrossingController guards){var state=guards.Session.Guards;guardRecord.text=state.Record;bool ready=guards.Animation==FerryAnimation.Idle&&game.Phase==PuzzlePhase.Ready&&!game.Paused;askGuard.text=state.Asked?"? ANSWER":"? ASK";askGuard.SetEnabled(ready);leftLever.SetEnabled(ready);rightLever.SetEnabled(ready);leftLever.EnableInClassList("drain-selected",state.Selected==0);rightLever.EnableInClassList("drain-selected",state.Selected==1);}
             feedback.style.display=Time.unscaledTime<feedbackUntil?DisplayStyle.Flex:DisplayStyle.None;
             if(Controller.ChallengeMode) counter.text+=" · GOAL "+Controller.MinimumCrossings;
             if(game is PopulationCrossingController family&&family.Puzzle.weightCapacityKg>0)counter.text+=" · "+family.Session.AboardWeightKg+" / "+family.Puzzle.weightCapacityKg+" KG";
@@ -225,7 +230,7 @@ namespace RiverCrossing.Levels
         private void FocusFirst() => card.schedule.Execute(()=>card.Q<Button>()?.Focus());
         private void ShowFailure()
         {
-            terminal=true; BeginOverlay("puzzle-failed",game is PopulationCrossingController amnesia&&amnesia.Session.Amnesiacs!=null?"THIRD DRIFT":game is PopulationCrossingController magnetic&&magnetic.Session.Magnetic?"TRIP CREDITS EXHAUSTED":game is PopulationCrossingController potion&&potion.Session.Potion!=null?"POTION POWER LOST":game is BridgeController bomb&&bomb.Session.TimeBomb?"THE BOMB DETONATED":game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
+            terminal=true; BeginOverlay("puzzle-failed",game is PopulationCrossingController guardFailure&&guardFailure.Session.Guards!=null?"THE BOAT SANK":game is PopulationCrossingController amnesia&&amnesia.Session.Amnesiacs!=null?"THIRD DRIFT":game is PopulationCrossingController magnetic&&magnetic.Session.Magnetic?"TRIP CREDITS EXHAUSTED":game is PopulationCrossingController potion&&potion.Session.Potion!=null?"POTION POWER LOST":game is BridgeController bomb&&bomb.Session.TimeBomb?"THE BOMB DETONATED":game is BridgeController?"THE TORCH RAN OUT":game is PopulationCrossingController timed&&timed.Session.TimerExpired?"SELF-DESTRUCT · MISSION FAILED":"A BANK WAS LEFT UNSAFE");
             Text(card,"!","failure-mark");
             Text(card,game.FailureReason,"result-copy");
             Text(card,game.FailureAdvice,"result-copy");
@@ -283,6 +288,26 @@ namespace RiverCrossing.Levels
             if(!rulesRequested&&!openingRules) Button(card,"START AGAIN","pause-restart",game.Restart,"secondary-button");
             if(!rulesRequested) Button(card,"BACK TO THE RIVERBANK","pause-home",game.GoToMenu,"secondary-button"); FocusFirst();
         }
+        private void OpenGuardQuestions()
+        {
+            if(!(game is PopulationCrossingController g)||g.Animation!=FerryAnimation.Idle||game.Phase!=PuzzlePhase.Ready)return;
+            questionRequested=true;rulesRequested=helpRequested=openingRules=false;game.SetPaused(true);lastPaused=true;ShowGuardQuestions();
+        }
+        private void ShowGuardQuestions()
+        {
+            var g=(PopulationCrossingController)game;var state=g.Session.Guards;
+            BeginOverlay("guard-questions",state.Asked?"THE GUARD'S ANSWER":"ONE QUESTION ONLY");
+            if(state.Asked)Text(card,state.Record,"result-copy");
+            else{
+                Text(card,"Choose a guard, then tap a question to use your only question. The guard must be ashore on your bank.","result-copy");
+                var row=Box(card,"potion-choices");
+                bool Available(string id)=>g.Session.BankOf(id)==g.Session.BoatBank&&!g.Session.IsAboard(id);
+                if(!Available(chosenGuard))chosenGuard=Available("A")?"A":"B";
+                foreach(string id in new[]{"A","B"}){string guard=id;var b=Button(row,"GUARD "+id,"question-guard-"+id,()=>{chosenGuard=guard;ShowGuardQuestions();},"potion-choice");b.SetEnabled(Available(id));b.EnableInClassList("drain-selected",chosenGuard==id);}
+                for(int i=0;i<LyingGuardsState.Questions.Length;i++){int question=i;var b=Button(card,LyingGuardsState.Questions[i],"guard-question-"+i,()=>{if(g.Session.AskGuard(chosenGuard,question))ShowGuardQuestions();},"secondary-button");b.style.whiteSpace=WhiteSpace.Normal;b.SetEnabled(Available(chosenGuard));}
+            }
+            Button(card,"OK","close-questions",()=>{game.SetPaused(false);Refresh();},"action-button");FocusFirst();
+        }
         private void RequestHint()
         {
             if(AdService.Instance.Busy)return;
@@ -331,7 +356,7 @@ namespace RiverCrossing.Levels
         }
         private void CloseOverlay()
         {
-            overlay.style.display=DisplayStyle.None; overlay.Clear(); safe.SetEnabled(true); openingRules=rulesRequested=helpRequested=false; cross.Focus();
+            overlay.style.display=DisplayStyle.None; overlay.Clear(); safe.SetEnabled(true); questionRequested=openingRules=rulesRequested=helpRequested=false; cross.Focus();
         }
         public void ResetPanels()
         {
