@@ -36,8 +36,10 @@ namespace RiverCrossing.Editor.Levels
         }
 
         [MenuItem("River Crossing/Release/Build Internal Test AAB")]
-        public static void QueueBuild()=>Build();
-        static void Build()
+        public static void QueueBuild()=>Build(false);
+        [MenuItem("River Crossing/Release/Build Production AAB")]
+        public static void ProductionBuild()=>Build(true);
+        static void Build(bool production)
         {
             if(EditorApplication.isPlaying||EditorApplication.isCompiling)throw new InvalidOperationException("Stop Play mode and allow compilation to finish first.");
             string key=Path.GetFullPath(".local-tools/signing/river-crossing-upload.keystore");
@@ -48,6 +50,11 @@ namespace RiverCrossing.Editor.Levels
             Directory.CreateDirectory(Folder);
             File.WriteAllText(Folder+"build.txt","RUNNING "+PlayerSettings.bundleVersion+" ("+PlayerSettings.Android.bundleVersionCode+")");
             bool oldBundle=EditorUserBuildSettings.buildAppBundle;
+            var oldSymbols=EditorUserBuildSettings.androidCreateSymbols;
+            if(production){
+                if(ads==null||ads.useTestAds)throw new InvalidOperationException("Production build requires live ad configuration.");
+                EditorUserBuildSettings.androidCreateSymbols=AndroidCreateSymbols.Debugging;
+            }
             PlayerSettings.Android.useCustomKeystore=true;PlayerSettings.Android.keystoreName=key;
             PlayerSettings.Android.keyaliasName="river-crossing-upload";
             PlayerSettings.Android.keystorePass=PlayerSettings.Android.keyaliasPass=File.ReadAllText(passwordPath).Trim();
@@ -56,11 +63,11 @@ namespace RiverCrossing.Editor.Levels
             {
                 var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
                     scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray(),
-                    locationPathName=Folder+"RiverCrossing-"+PlayerSettings.bundleVersion+"-internal.aab",target=BuildTarget.Android,options=BuildOptions.None});
+                    locationPathName=Folder+"RiverCrossing-"+PlayerSettings.bundleVersion+(production?"-production.aab":"-internal.aab"),target=BuildTarget.Android,options=BuildOptions.None});
                 File.WriteAllText(Folder+"build.txt",report.summary.result+"; errors="+report.summary.totalErrors+"; duration="+report.summary.totalTime);
             }
             catch(Exception e){File.WriteAllText(Folder+"build.txt","FAILED: "+e.Message);throw;}
-            finally{EditorUserBuildSettings.buildAppBundle=oldBundle;PlayerSettings.Android.keystorePass="";PlayerSettings.Android.keyaliasPass="";}
+            finally{EditorUserBuildSettings.androidCreateSymbols=oldSymbols;EditorUserBuildSettings.buildAppBundle=oldBundle;PlayerSettings.Android.keystorePass="";PlayerSettings.Android.keyaliasPass="";}
         }
     }
 }
