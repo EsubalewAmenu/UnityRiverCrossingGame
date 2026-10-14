@@ -41,7 +41,7 @@ namespace RiverCrossing.Ads
             SceneManager.sceneLoaded+=SceneLoaded;
 #if UNITY_EDITOR
             initialized=sdkReady=true;
-#elif UNITY_ANDROID
+#elif UNITY_ANDROID || UNITY_IOS
             GatherConsent();
 #endif
         }
@@ -57,7 +57,7 @@ namespace RiverCrossing.Ads
         }
         void InitializeIfAllowed()
         {
-            if(initialized||!ConsentInformation.CanRequestAds()||(!settings.useTestAds&&!settings.audienceConfirmed))return;
+            if(initialized||!ConsentInformation.CanRequestAds()||(!settings.CurrentUsesTestAds&&!settings.audienceConfirmed))return;
             MobileAds.SetRequestConfiguration(new RequestConfiguration{
                 TagForChildDirectedTreatment=settings.childDirected?TagForChildDirectedTreatment.True:TagForChildDirectedTreatment.Unspecified,
                 TagForUnderAgeOfConsent=settings.underAgeOfConsent?TagForUnderAgeOfConsent.True:TagForUnderAgeOfConsent.Unspecified,
@@ -77,7 +77,7 @@ namespace RiverCrossing.Ads
         void Update()
         {
             while(callbacks.TryDequeue(out var action))action();
-#if !UNITY_EDITOR && UNITY_ANDROID
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
             if(!initialized){if(!initializing&&Time.unscaledTime>=consentRetry)GatherConsent();return;}
             if(!sdkReady||!ConsentInformation.CanRequestAds())return;
             if(interstitial!=null&&Time.unscaledTime-interstitialLoaded>3300){interstitial.Destroy();interstitial=null;}
@@ -161,7 +161,7 @@ namespace RiverCrossing.Ads
         public void FinishEditorAd(bool earned){var reward=editorReward;var closed=editorClosed;editorReward=null;editorClosed=null;editorInterstitial=false;if(reward!=null)reward(earned);else if(busy){EndFullScreen();closed?.Invoke();}}
         void OnGUI()
         {
-            if(bannerVisible&&wantsBanner&&!busy)GUI.Box(new Rect(0,0,Screen.width,bannerPixels),"TEST BANNER — Editor preview (Google test ads on Android)");
+            if(bannerVisible&&wantsBanner&&!busy)GUI.Box(new Rect(0,0,Screen.width,bannerPixels),"TEST BANNER — Editor preview (device ad mode follows platform settings)");
             if(!busy)return;
             GUI.Box(new Rect(0,0,Screen.width,Screen.height),"");
             GUILayout.BeginArea(new Rect(Screen.width/2-220,Screen.height/2-110,440,220),GUI.skin.box);

@@ -14,7 +14,8 @@ namespace RiverCrossing.Editor.Levels
         {
             var settings=Resources.Load<AdSettings>("AdSettings");
             if(settings==null)throw new BuildFailedException("Create River Crossing ad settings before building.");
-            if(!settings.useTestAds&&(!settings.audienceConfirmed||string.IsNullOrWhiteSpace(settings.Banner)||string.IsNullOrWhiteSpace(settings.Interstitial)||string.IsNullOrWhiteSpace(settings.Hint)||string.IsNullOrWhiteSpace(settings.Undo)))
+            bool ios=report.summary.platform==BuildTarget.iOS;
+            if(!settings.UsesTestAds(ios)&&(!settings.audienceConfirmed||Enumerable.Range(0,4).Any(i=>string.IsNullOrWhiteSpace(settings.Unit(ios,i)))))
                 throw new BuildFailedException("Confirm audience settings and supply all four production ad unit IDs before enabling live ads.");
         }
         [MenuItem("River Crossing/Ads/Build Android Test APK")]

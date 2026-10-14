@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: AdSettings
   m_EditorClassIdentifier: Assembly-CSharp::RiverCrossing.Ads.AdSettings
   useTestAds: 0
+  iosUseTestAds: 1
   audienceConfirmed: 1
   childDirected: 0
   underAgeOfConsent: 0
