@@ -11,3 +11,11 @@ Generation prompt:
 `Gameplay-1.png` through `Gameplay-4.png` are unedited 1920×1080 Unity gameplay captures of The Original, Bridge and Torch, Two Rafts, and Vampire Hunters. Three phone screenshots were present in the saved Play listing at final review. These gameplay captures were not labeled AI-created.
 
 Capture command in Unity Play mode: **River Crossing / Release / Capture Store Screenshots**. The editor utility saves screenshots without making crossings or changing level progress.
+
+## iOS screenshots — November 13, 2026
+
+`iOS/iPhone-1.png` through `iPhone-3.png` are 2622×1206 landscape gameplay renders for Apple's iPhone with Dynamic Island (medium display) slot. `iOS/iPad-1.png` through `iPad-3.png` are 2752×2064 renders for the 13-inch iPad slot. Both sets show The Original, Bridge and Torch, and Vampire Hunters, in that order.
+
+These are unedited captures of the game's actual camera and UI Toolkit HUD, rendered at each target aspect ratio using the existing `LevelRenderCapture` utility. All six images were visually inspected. No puzzle moves or progress changes were made. They are gameplay captures, not generated promotional artwork or physical-device screenshots.
+
+To reproduce, invoke `RiverCrossing.Editor.Levels.IOSStoreScreenshotCapture.Batch` with Unity's normal graphics editor and `-executeMethod`; do not use `-batchmode` or `-nographics`. The helper opens Game view, enters Play Mode, captures both sets, and exits Unity. `iOS/capture-result.txt` records the capture result.

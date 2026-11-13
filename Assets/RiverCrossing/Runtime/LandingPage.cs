@@ -195,6 +195,7 @@ namespace RiverCrossing
             var privacy=ActionButton(dialog,"AD PRIVACY OPTIONS","secondary-button",()=>AdService.Instance.ShowPrivacyOptions(message=>Debug.Log(message)));
             privacy.name="ad-privacy-options";
             privacy.schedule.Execute(()=>privacy.style.display=AdService.Instance.PrivacyRequired?DisplayStyle.Flex:DisplayStyle.None).Every(500);
+            ActionButton(dialog,"PRIVACY POLICY","secondary-button",()=>Application.OpenURL("https://datascienceplc.com/privacy-policy"));
             ActionButton(dialog, "SAVE & BACK", "primary-button", CloseDialog);
         }
 

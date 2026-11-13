@@ -20,3 +20,7 @@ MonoBehaviour:
   androidInterstitial: ca-app-pub-8011674951494696/7266631325
   androidHintReward: ca-app-pub-8011674951494696/4536526207
   androidUndoReward: ca-app-pub-8011674951494696/3223444532
+  iosBanner: ca-app-pub-8011674951494696/2683936175
+  iosInterstitial: ca-app-pub-8011674951494696/2507521406
+  iosHintReward: ca-app-pub-8011674951494696/8435615445
+  iosUndoReward: ca-app-pub-8011674951494696/9916218079

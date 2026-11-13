@@ -1,0 +1,1 @@
+PASS: six unedited gameplay renders; iPhone 2622x1206, iPad 2752x2064. No puzzle moves or progress changes.

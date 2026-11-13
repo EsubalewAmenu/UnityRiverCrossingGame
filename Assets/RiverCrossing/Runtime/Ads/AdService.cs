@@ -41,7 +41,7 @@ namespace RiverCrossing.Ads
             SceneManager.sceneLoaded+=SceneLoaded;
 #if UNITY_EDITOR
             initialized=sdkReady=true;
-#elif UNITY_ANDROID
+#elif UNITY_ANDROID || UNITY_IOS
             GatherConsent();
 #endif
         }
@@ -62,8 +62,14 @@ namespace RiverCrossing.Ads
                 TagForChildDirectedTreatment=settings.childDirected?TagForChildDirectedTreatment.True:TagForChildDirectedTreatment.Unspecified,
                 TagForUnderAgeOfConsent=settings.underAgeOfConsent?TagForUnderAgeOfConsent.True:TagForUnderAgeOfConsent.Unspecified,
                 MaxAdContentRating=MaxAdContentRating.G});
-            initialized=true;MobileAds.Initialize(status=>Main(()=>{if(status==null){initialized=false;return;}sdkReady=true;LoadInterstitial();LoadReward(0);LoadReward(1);RefreshBanner();}));
+            initialized=true;
+#if UNITY_IOS && !UNITY_EDITOR
+            StartCoroutine(IOSTrackingAuthorization.Request(()=>InitializeAds()));
+#else
+            InitializeAds();
+#endif
         }
+        void InitializeAds()=>MobileAds.Initialize(status=>Main(()=>{if(status==null){initialized=false;return;}sdkReady=true;LoadInterstitial();LoadReward(0);LoadReward(1);RefreshBanner();}));
         public void ShowPrivacyOptions(Action<string> done)
         {
             if(busy){done?.Invoke("Please close the current ad first.");return;}
@@ -77,7 +83,7 @@ namespace RiverCrossing.Ads
         void Update()
         {
             while(callbacks.TryDequeue(out var action))action();
-#if !UNITY_EDITOR && UNITY_ANDROID
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
             if(!initialized){if(!initializing&&Time.unscaledTime>=consentRetry)GatherConsent();return;}
             if(!sdkReady||!ConsentInformation.CanRequestAds())return;
             if(interstitial!=null&&Time.unscaledTime-interstitialLoaded>3300){interstitial.Destroy();interstitial=null;}
